@@ -59,6 +59,17 @@
   .amz{background:var(--laranja);color:#1b1b1b}
   .btns span{background:transparent;border:1px dashed var(--linha);color:var(--sub);font-weight:600}
   .btns a:hover{filter:brightness(1.08)}
+  .quem{margin:26px 0 0;background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:18px;text-align:left;display:flex;gap:16px;align-items:flex-start}
+  .quem svg{width:84px;height:84px;flex:none;border-radius:50%;background:var(--card2)}
+  .quem h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--amarelo);margin-bottom:2px}
+  .quem b{display:block;font-size:20px;font-weight:900}
+  .quem .tit{font-size:14px;color:var(--roxo);font-weight:600}
+  .quem p{font-size:15px;color:var(--txt);margin-top:8px}
+  .crit{margin:12px 0 0;text-align:left;background:var(--card);border-radius:18px;padding:14px 18px}
+  .crit h3{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--amarelo);margin-bottom:6px}
+  .crit li{list-style:none;padding-left:26px;position:relative;margin:6px 0;font-size:14px;color:var(--sub)}
+  .crit li:before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:900}
+  @media(max-width:520px){.quem{flex-direction:column;align-items:center;text-align:center}}
   footer{padding:40px 0 50px;text-align:center;color:var(--sub);font-size:13px}
   footer b{color:var(--txt)}
 </style>
@@ -78,6 +89,24 @@
     <h1>As peças dos vídeos, <em>escolhidas com critério</em></h1>
     <p class="lead">Viu um vídeo e quer a peça certa? Aqui estão as dicas de cada um e onde comprar com segurança.</p>
     <div class="redes" id="redes"></div>
+    <div class="quem">
+      <svg viewBox="0 0 84 84" aria-label="Avatar do Giro PC Gamer">
+        <defs><linearGradient id="gav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9184d9"/><stop offset="1" stop-color="#5b4fa8"/></linearGradient></defs>
+        <circle cx="42" cy="42" r="42" fill="#262a40"/>
+        <path d="M14 84c2-16 13-25 28-25s26 9 28 25z" fill="url(#gav)"/>
+        <circle cx="42" cy="36" r="15" fill="#f1d3b3"/>
+        <path d="M27 35c0-11 7-17 15-17s15 6 15 17c-3-6-8-8-15-8s-12 2-15 8z" fill="#2b2233"/>
+        <path d="M24 38a18 18 0 0 1 36 0" fill="none" stroke="#5DCAA5" stroke-width="4"/>
+        <rect x="20" y="34" width="8" height="12" rx="3" fill="#5DCAA5"/>
+        <rect x="56" y="34" width="8" height="12" rx="3" fill="#5DCAA5"/>
+        <path d="M24 44c0 7 4 10 10 11" fill="none" stroke="#5DCAA5" stroke-width="2.5"/>
+        <circle cx="35" cy="55" r="2.5" fill="#EF9F27"/>
+        <circle cx="37" cy="37" r="1.8" fill="#2b2233"/><circle cx="47" cy="37" r="1.8" fill="#2b2233"/>
+        <path d="M37 43q5 4 10 0" fill="none" stroke="#2b2233" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div><h2>Quem faz o Giro</h2><b id="a-nome"></b><span class="tit" id="a-tit"></span><p id="a-txt"></p></div>
+    </div>
+    <div class="crit"><h3>Como escolhemos as peças</h3><ul id="a-crit"></ul></div>
     <p class="aviso">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Preço e estoque mudam; confira na loja antes de comprar.</p>
   </div>
 </header>
@@ -109,6 +138,11 @@ document.getElementById('redes').innerHTML = [['youtube','YouTube'],['instagram'
   .map(([k,n]) => G.redes[k]
     ? `<a href="${esc(G.redes[k])}" target="_blank" rel="noopener">${IC_REDE[k]}${n}</a>`
     : `<span>${IC_REDE[k]}${n} em breve</span>`).join('');
+
+document.getElementById('a-nome').textContent = G.autor.nome;
+document.getElementById('a-tit').textContent = G.autor.titulo;
+document.getElementById('a-txt').textContent = G.autor.texto;
+document.getElementById('a-crit').innerHTML = G.autor.criterios.map(c => `<li>${esc(c)}</li>`).join('');
 
 document.getElementById('menu').innerHTML = G.secoes.map(s => `<a href="#${s.id}">${esc(s.nome)}</a>`).join('');
 

@@ -3,6 +3,16 @@
 // Link vazio ("") = botão aparece como "link em breve".
 window.GIRO = {
   atualizado: "06/12/2026",
+  autor: {
+    nome: "Júlio César",
+    titulo: "Engenheiro da Computação · Unisanta, Santos",
+    texto: "Jogo desde os 9 anos e já montei muitos PCs para lan houses. No Giro, explico hardware sem enrolação, com número de teste de verdade, para você gastar só no que faz diferença.",
+    criterios: [
+      "Só indicamos modelos com análise técnica independente (Tom's Hardware, Hardware Busters, PC Gamer e outras)",
+      "Nenhuma marca paga para aparecer nesta página",
+      "Os números dos vídeos vêm de testes publicados, e a fonte é citada no vídeo"
+    ]
+  },
   redes: {
     youtube: "https://www.youtube.com/@giropcgamer",
     instagram: "https://www.instagram.com/giropcgamer/",
@@ -25,8 +35,8 @@ window.GIRO = {
         "Usada: compre pela plataforma (nunca Pix direto) e teste no GPU-Z antes de confirmar o recebimento"
       ],
       produtos: [
-        { nome: "RTX 5060 Ti 16 GB", porque: "Acima do console e com VRAM de sobra para 1440p", ml: "", amz: "" },
-        { nome: "RX 9060 XT 16 GB", porque: "Alternativa mais barata, com os mesmos 16 GB", ml: "", amz: "" }
+        { nome: "RTX 5060 Ti 16 GB", porque: "Acima do console e com VRAM de sobra para 1440p. Atenção: existe versão de 8 GB com o mesmo nome; confira os 16 GB", ml: "", amz: "" },
+        { nome: "RX 9060 XT 16 GB", porque: "Alternativa mais barata, com os mesmos 16 GB. Também existe de 8 GB: confira antes", ml: "", amz: "" }
       ]
     },
     {
@@ -43,8 +53,8 @@ window.GIRO = {
         "Só modelo com análise técnica mostrando as proteções (pico, sobrecarga e curto)"
       ],
       produtos: [
-        { nome: "Fonte 600 W, 80 Plus, PFC ativo", porque: "Folga para uma RTX 5060 / 5060 Ti", ml: "", amz: "" },
-        { nome: "Fonte 750 W, 80 Plus Gold, PFC ativo", porque: "Para placa mais forte ou upgrade futuro", ml: "", amz: "" }
+        { nome: "XPG Core Reactor II VE 650 W", porque: "80 Plus Gold e Cybenetics Gold, modular, 7 anos de garantia; análise técnica na Hardware Busters. Folga para RTX 5060 / 5060 Ti", ml: "", amz: "" },
+        { nome: "Corsair RM750e", porque: "80 Plus Gold, ATX 3.1, totalmente modular; análises da Tom's Hardware e AnandTech. Para placa mais forte ou upgrade futuro", ml: "", amz: "" }
       ]
     },
     {
@@ -62,8 +72,8 @@ window.GIRO = {
         "Pare nos 32 GB: é o ponto certo para jogar. Use um site de histórico de preço"
       ],
       produtos: [
-        { nome: "Kit DDR5 32 GB (2 x 16) 6000", porque: "Para PC novo: o ponto certo para jogos", ml: "", amz: "" },
-        { nome: "Kit DDR4 16 GB (2 x 8) 3200", porque: "Para quem já tem placa-mãe DDR4", ml: "", amz: "" }
+        { nome: "Kingston Fury Beast DDR5 32 GB (2 x 16) 6000 CL30", porque: "Kit de 2 pentes, perfil EXPO e XMP. Para PC novo: o ponto certo para jogos", ml: "", amz: "" },
+        { nome: "Kingston Fury Beast DDR4 16 GB (2 x 8) 3200", porque: "Para quem já tem placa-mãe DDR4: dois pentes com XMP", ml: "", amz: "" }
       ]
     },
     {
@@ -80,7 +90,7 @@ window.GIRO = {
         "8 núcleos é a régua do console atual"
       ],
       produtos: [
-        { nome: "Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5", ml: "", amz: "" }
+        { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "", amz: "" }
       ]
     },
     {
@@ -96,7 +106,8 @@ window.GIRO = {
         "1 TB no mínimo: só o GTA 6 ocupa cerca de 212 GB no console"
       ],
       produtos: [
-        { nome: "SSD NVMe 1 TB", porque: "Espaço para os jogos grandes", ml: "", amz: "" }
+        { nome: "Kingston NV3 1 TB", porque: "NVMe de entrada mais em conta, rápido o bastante para jogos" , ml: "", amz: "" },
+        { nome: "WD Black SN7100 1 TB", porque: "Melhor desempenho geral na avaliação da PC Gamer", ml: "", amz: "" }
       ]
     }
   ]
