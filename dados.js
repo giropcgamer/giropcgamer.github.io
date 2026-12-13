@@ -35,8 +35,8 @@ window.GIRO = {
         "Usada: compre pela plataforma (nunca Pix direto) e teste no GPU-Z antes de confirmar o recebimento"
       ],
       produtos: [
-        { nome: "RTX 5060 Ti 16 GB", porque: "Acima do console e com VRAM de sobra para 1440p. Atenção: existe versão de 8 GB com o mesmo nome; confira os 16 GB", ml: "", amz: "https://www.amazon.com.br/s?k=RTX+5060+Ti+16GB&tag=giropcgamer-20" },
-        { nome: "RX 9060 XT 16 GB", porque: "Alternativa mais barata, com os mesmos 16 GB. Também existe de 8 GB: confira antes", ml: "", amz: "https://www.amazon.com.br/s?k=RX+9060+XT+16GB&tag=giropcgamer-20" }
+        { nome: "RTX 5060 Ti 16 GB", porque: "Acima do console e com VRAM de sobra para 1440p. Atenção: existe versão de 8 GB com o mesmo nome; confira os 16 GB", ml: "https://meli.la/2od6HRG", amz: "https://www.amazon.com.br/s?k=RTX+5060+Ti+16GB&tag=giropcgamer-20" },
+        { nome: "RX 9060 XT 16 GB", porque: "Alternativa mais barata, com os mesmos 16 GB. Também existe de 8 GB: confira antes", ml: "https://meli.la/1Ru4AYc", amz: "https://www.amazon.com.br/s?k=RX+9060+XT+16GB&tag=giropcgamer-20" }
       ]
     },
     {
@@ -53,8 +53,8 @@ window.GIRO = {
         "Só modelo com análise técnica mostrando as proteções (pico, sobrecarga e curto)"
       ],
       produtos: [
-        { nome: "XPG Core Reactor II VE 650 W", porque: "80 Plus Gold e Cybenetics Gold, modular, 7 anos de garantia; análise técnica na Hardware Busters. Folga para RTX 5060 / 5060 Ti", ml: "", amz: "https://www.amazon.com.br/s?k=XPG+Core+Reactor+II+VE+650W&tag=giropcgamer-20" },
-        { nome: "Corsair RM750e", porque: "80 Plus Gold, ATX 3.1, totalmente modular; análises da Tom's Hardware e AnandTech. Para placa mais forte ou upgrade futuro", ml: "", amz: "https://www.amazon.com.br/s?k=Corsair+RM750e&tag=giropcgamer-20" }
+        { nome: "XPG Core Reactor II VE 650 W", porque: "80 Plus Gold e Cybenetics Gold, modular, 7 anos de garantia; análise técnica na Hardware Busters. Folga para RTX 5060 / 5060 Ti", ml: "https://meli.la/2LxSMw8", amz: "https://www.amazon.com.br/s?k=XPG+Core+Reactor+II+VE+650W&tag=giropcgamer-20" },
+        { nome: "Corsair RM750e", porque: "80 Plus Gold, ATX 3.1, totalmente modular; análises da Tom's Hardware e AnandTech. Para placa mais forte ou upgrade futuro", ml: "https://meli.la/2Xtww56", amz: "https://www.amazon.com.br/s?k=Corsair+RM750e&tag=giropcgamer-20" }
       ]
     },
     {
@@ -72,8 +72,8 @@ window.GIRO = {
         "Pare nos 32 GB: é o ponto certo para jogar. Use um site de histórico de preço"
       ],
       produtos: [
-        { nome: "Kingston Fury Beast DDR5 32 GB (2 x 16) 6000 CL30", porque: "Kit de 2 pentes, perfil EXPO e XMP. Para PC novo: o ponto certo para jogos", ml: "", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR5+32GB+2x16GB+6000+CL30&tag=giropcgamer-20" },
-        { nome: "Kingston Fury Beast DDR4 16 GB (2 x 8) 3200", porque: "Para quem já tem placa-mãe DDR4: dois pentes com XMP", ml: "", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR4+16GB+2x8GB+3200&tag=giropcgamer-20" }
+        { nome: "Kingston Fury Beast DDR5 32 GB (2 x 16) 6000 CL30", porque: "Kit de 2 pentes, perfil EXPO e XMP. Para PC novo: o ponto certo para jogos", ml: "https://meli.la/2dYKNTP", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR5+32GB+2x16GB+6000+CL30&tag=giropcgamer-20" },
+        { nome: "Kingston Fury Beast DDR4 16 GB (2 x 8) 3200", porque: "Para quem já tem placa-mãe DDR4: dois pentes com XMP", ml: "https://meli.la/1LLFKHu", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR4+16GB+2x8GB+3200&tag=giropcgamer-20" }
       ]
     },
     {
@@ -90,7 +90,7 @@ window.GIRO = {
         "8 núcleos é a régua do console atual"
       ],
       produtos: [
-        { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "", amz: "https://www.amazon.com.br/s?k=Ryzen+7+7700&tag=giropcgamer-20" }
+        { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "https://meli.la/2YzYyvR", amz: "https://www.amazon.com.br/s?k=Ryzen+7+7700&tag=giropcgamer-20" }
       ]
     },
     {
@@ -106,8 +106,8 @@ window.GIRO = {
         "1 TB no mínimo: só o GTA 6 ocupa cerca de 212 GB no console"
       ],
       produtos: [
-        { nome: "Kingston NV3 1 TB", porque: "NVMe de entrada mais em conta, rápido o bastante para jogos" , ml: "", amz: "https://www.amazon.com.br/s?k=Kingston+NV3+1TB&tag=giropcgamer-20" },
-        { nome: "WD Black SN7100 1 TB", porque: "Melhor desempenho geral na avaliação da PC Gamer", ml: "", amz: "https://www.amazon.com.br/s?k=WD+Black+SN7100+1TB&tag=giropcgamer-20" }
+        { nome: "Kingston NV3 1 TB", porque: "NVMe de entrada mais em conta, rápido o bastante para jogos" , ml: "https://meli.la/2ba8m7h", amz: "https://www.amazon.com.br/s?k=Kingston+NV3+1TB&tag=giropcgamer-20" },
+        { nome: "WD Black SN7100 1 TB", porque: "Melhor desempenho geral na avaliação da PC Gamer", ml: "https://meli.la/2AMtSxH", amz: "https://www.amazon.com.br/s?k=WD+Black+SN7100+1TB&tag=giropcgamer-20" }
       ]
     }
   ]
