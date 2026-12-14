@@ -18,7 +18,7 @@
     <rect x="818" y="76" width="64" height="12" rx="6" fill="#b8b7cc"/>
     <circle cx="850" cy="245" r="27" fill="none" stroke="#b8b7cc" stroke-width="10"/>
     <g transform="rotate(-15 855 180)"><path d="M695 180A160 48 0 0 0 1015 180" fill="none" stroke="url(#orb)" stroke-width="13" filter="url(#brilho)"/><circle cx="1000" cy="160" r="17" fill="#f3f1ff" filter="url(#brilho)"/></g>
-    <g transform="translate(4 2) rotate(-9 850 30)"><g class="gorro">
+    <g transform="translate(1700 0) scale(-1 1) translate(4 2) rotate(-9 850 30)"><g class="gorro">
       <path d="M782 30Q800-48 878-46Q948-42 985 6L945 26Z" fill="#d6303c"/>
       <path d="M800 20Q830-30 880-36" fill="none" stroke="#ff5a63" stroke-width="7" stroke-linecap="round" opacity=".7"/>
       <rect x="770" y="16" width="176" height="36" rx="18" fill="#f5f5f8"/>
@@ -44,8 +44,8 @@
   .topo-site{position:relative}
   .banner{display:grid;place-items:center;width:100%;height:clamp(96px,17vw,250px);background:radial-gradient(ellipse at 50% 45%,#2d2a46,#1b1c2c 70%);overflow:hidden}
   .logo-banner{height:84%;max-width:94%}
-  .gorro{animation:gorro 3s ease-in-out infinite;transform-box:fill-box;transform-origin:20% 90%}
-  @keyframes gorro{50%{rotate:-4deg}}
+  .gorro{animation:gorro 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:40% 90%}
+  @keyframes gorro{0%,100%{rotate:0deg}25%{rotate:-9deg}75%{rotate:6deg}}
   .banner span{position:absolute;width:1px;height:1px;overflow:hidden}
   .redes-top{position:absolute;top:12px;right:14px;display:flex;gap:8px}
   .redes-top a{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(18,20,31,.75);border:1px solid #33385a;backdrop-filter:blur(4px)}
