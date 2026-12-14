@@ -70,6 +70,10 @@
   .crit li{list-style:none;padding-left:26px;position:relative;margin:6px 0;font-size:14px;color:var(--sub)}
   .crit li:before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:900}
   @media(max-width:520px){.quem{flex-direction:column;align-items:center;text-align:center}}
+  .testa{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#9184d9,#5b4fa8);text-decoration:none;text-align:left}
+  .testa b{display:block;font-size:20px;font-weight:900;color:#fff}
+  .testa span{display:block;font-size:14px;color:#ecebf5}
+  .testa i{margin-left:auto;font-style:normal;font-size:26px;font-weight:900;color:#FAC775}
   footer{padding:40px 0 50px;text-align:center;color:var(--sub);font-size:13px}
   footer b{color:var(--txt)}
 </style>
@@ -89,6 +93,7 @@
     <h1>As peças dos vídeos, <em>escolhidas com critério</em></h1>
     <p class="lead">Viu um vídeo e quer a peça certa? Aqui estão as dicas de cada um e onde comprar com segurança.</p>
     <div class="redes" id="redes"></div>
+    <a class="testa" href="testa.html"><div><b>Meu PC roda? Testa aqui</b><span>Escolha suas peças e o jogo: veja o ajuste grátis, o gargalo e o que trocar.</span></div><i>→</i></a>
     <div class="quem">
       <svg viewBox="0 0 84 84" aria-label="Avatar do Giro PC Gamer">
         <defs><linearGradient id="gav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9184d9"/><stop offset="1" stop-color="#5b4fa8"/></linearGradient></defs>
@@ -123,6 +128,7 @@ const ICONES = {
   ram:'<svg viewBox="0 0 40 40"><rect x="3" y="13" width="34" height="12" rx="2" fill="#262a40" stroke="COR" stroke-width="2"/><g fill="COR"><rect x="7" y="16" width="5" height="6"/><rect x="14" y="16" width="5" height="6"/><rect x="21" y="16" width="5" height="6"/><rect x="28" y="16" width="5" height="6"/></g><path d="M5 28h30" stroke="#FAC775" stroke-width="3" stroke-dasharray="2 1.5"/></svg>',
   cpu:'<svg viewBox="0 0 40 40"><rect x="9" y="9" width="22" height="22" rx="3" fill="#262a40" stroke="COR" stroke-width="2"/><rect x="15" y="15" width="10" height="10" rx="1" fill="COR"/><g stroke="#FAC775" stroke-width="2"><path d="M14 4v4M20 4v4M26 4v4M14 32v4M20 32v4M26 32v4M4 14h4M4 20h4M4 26h4M32 14h4M32 20h4M32 26h4"/></g></svg>',
   ssd:'<svg viewBox="0 0 40 40"><rect x="3" y="14" width="34" height="11" rx="2" fill="#262a40" stroke="COR" stroke-width="2"/><rect x="8" y="17" width="8" height="5" fill="COR"/><rect x="19" y="17" width="8" height="5" fill="COR"/><path d="M31 16v7" stroke="#FAC775" stroke-width="3"/></svg>'
+  pasta:'<svg viewBox="0 0 40 40"><rect x="8" y="14" width="22" height="12" rx="3" fill="#262a40" stroke="COR" stroke-width="2"/><path d="M30 17h4v6h-4" fill="none" stroke="COR" stroke-width="2"/><path d="M8 16L4 18v4l4 2" fill="none" stroke="#FAC775" stroke-width="2"/></svg>',
 };
 const IC_REDE = {
   youtube:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#e33"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>',

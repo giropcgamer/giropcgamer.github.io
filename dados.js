@@ -83,14 +83,17 @@ window.GIRO = {
       icone: "cpu",
       videos: [
         { titulo: "GTA 6 no PC: o seu vai rodar?", yt: "BLLvTuSi-4M" },
-        { titulo: "Trocou de placa e o FPS não subiu? É gargalo", yt: "0sC2Rr-3PLA" }
+        { titulo: "Trocou de placa e o FPS não subiu? É gargalo", yt: "0sC2Rr-3PLA" },
+        { titulo: "Ryzen G, X ou X3D: qual comprar?", yt: "3qB4VDuRP6I" }
       ],
       dicas: [
         "Em 1080p o processador pesa mais; em 1440p e 4K quem manda é a placa",
         "8 núcleos é a régua do console atual"
       ],
       produtos: [
-        { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "https://meli.la/2YzYyvR", amz: "https://www.amazon.com.br/s?k=Ryzen+7+7700&tag=giropcgamer-20" }
+        { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "https://meli.la/2YzYyvR", amz: "https://www.amazon.com.br/s?k=Ryzen+7+7700&tag=giropcgamer-20" },
+        { nome: "AMD Ryzen 7 9800X3D", porque: "96 MB de cache L3, o triplo do 9700X: o queridinho de quem quer o máximo de FPS (análise da Tom's Hardware)", ml: "https://meli.la/178uvGq", amz: "https://www.amazon.com.br/s?k=Ryzen+7+9800X3D&tag=giropcgamer-20" },
+        { nome: "AMD Ryzen 5 9600", porque: "Orçamento apertado: rende só uns 2% a menos que o 9600X e já vem com cooler na caixa", ml: "https://meli.la/1mPzQgj", amz: "https://www.amazon.com.br/s?k=Ryzen+5+9600+box&tag=giropcgamer-20" }
       ]
     },
     {
@@ -108,6 +111,24 @@ window.GIRO = {
       produtos: [
         { nome: "Kingston NV3 1 TB", porque: "NVMe de entrada mais em conta, rápido o bastante para jogos" , ml: "https://meli.la/2ba8m7h", amz: "https://www.amazon.com.br/s?k=Kingston+NV3+1TB&tag=giropcgamer-20" },
         { nome: "WD Black SN7100 1 TB", porque: "Melhor desempenho geral na avaliação da PC Gamer", ml: "https://meli.la/2AMtSxH", amz: "https://www.amazon.com.br/s?k=WD+Black+SN7100+1TB&tag=giropcgamer-20" }
+      ]
+    },
+    {
+      id: "pasta",
+      nome: "Pasta térmica",
+      cor: "#5DCAA5",
+      icone: "pasta",
+      videos: [
+        { titulo: "Pasta térmica: quando trocar e qual usar?", yt: "31evpsuqgNY" },
+        { titulo: "Seu PC está virando uma air fryer?", yt: "9THUL2DDzog" }
+      ],
+      dicas: [
+        "Pasta boa dura anos: tirou o cooler, limpe e reaplique",
+        "Prefira pasta não condutiva; metal líquido pode dar curto"
+      ],
+      produtos: [
+        { nome: "Arctic MX-4", porque: "Não condutiva e dura até 8 anos, segundo a Arctic", ml: "https://meli.la/2EL9obE", amz: "https://www.amazon.com.br/s?k=Arctic+MX-4&tag=giropcgamer-20" },
+        { nome: "Noctua NT-H2", porque: "Citada no vídeo; dura até 5 anos, segundo a Noctua", ml: "https://meli.la/2rfMU4w", amz: "https://www.amazon.com.br/s?k=Noctua+NT-H2&tag=giropcgamer-20" }
       ]
     }
   ]
