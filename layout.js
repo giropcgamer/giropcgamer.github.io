@@ -1,63 +1,80 @@
-// Menu lateral comum às páginas do site (Meu PC roda?, Quem sou eu, Produtos validados).
-// Cada página inclui: <script src="dados.js"></script><script src="layout.js"></script>
+// Topo comum às páginas do site: banner de ponta a ponta + 3 cartões de navegação
+// (Meu PC roda?, Quem sou eu, Produtos validados). Cada página inclui:
+// <script src="dados.js"></script><script src="layout.js"></script>
 (function () {
   const G = window.GIRO || {};
+  // Ilustrações desenhadas (sem marcas), na paleta do canal.
+  const IL = {
+    testa: `<svg viewBox="0 0 120 100"><rect x="10" y="10" width="92" height="60" rx="6" fill="#262a40" stroke="#9184d9" stroke-width="3"/><rect x="16" y="16" width="80" height="48" rx="3" fill="#161826"/><path d="M22 54l14-12 12 8 14-18 12 10 16-16" fill="none" stroke="#5DCAA5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="48" y="70" width="16" height="10" fill="#33385a"/><rect x="34" y="80" width="44" height="6" rx="3" fill="#9184d9"/><circle cx="96" cy="70" r="18" fill="#EF9F27"/><path d="M88 70l6 6 11-12" fill="none" stroke="#161826" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    sobre: `<svg viewBox="0 0 120 100"><circle cx="56" cy="50" r="42" fill="#262a40" stroke="#9184d9" stroke-width="3"/><path d="M26 86c4-15 15-23 30-23s26 8 30 23" fill="#7a6cc9"/><circle cx="56" cy="42" r="15" fill="#f1d3b3"/><path d="M41 41c0-11 7-17 15-17s15 6 15 17c-3-6-8-8-15-8s-12 2-15 8z" fill="#2b2233"/><path d="M38 44a18 18 0 0 1 36 0" fill="none" stroke="#5DCAA5" stroke-width="4"/><rect x="34" y="40" width="8" height="12" rx="3" fill="#5DCAA5"/><rect x="70" y="40" width="8" height="12" rx="3" fill="#5DCAA5"/><circle cx="51" cy="43" r="1.8" fill="#2b2233"/><circle cx="61" cy="43" r="1.8" fill="#2b2233"/><path d="M51 49q5 4 10 0" fill="none" stroke="#2b2233" stroke-width="2" stroke-linecap="round"/><rect x="84" y="10" width="30" height="20" rx="6" fill="#EF9F27"/><path d="M92 30l-4 7 10-7" fill="#EF9F27"/><text x="99" y="25" font-family="Inter,sans-serif" font-size="13" font-weight="900" fill="#161826" text-anchor="middle">oi!</text></svg>`,
+    produtos: `<svg viewBox="0 0 120 100"><rect x="18" y="20" width="62" height="34" rx="4" fill="#262a40" stroke="#9184d9" stroke-width="3"/><circle cx="36" cy="37" r="10" fill="none" stroke="#9184d9" stroke-width="3"/><circle cx="62" cy="37" r="10" fill="none" stroke="#9184d9" stroke-width="3"/><rect x="26" y="54" width="34" height="5" fill="#FAC775"/><path d="M6 46h10l9 38h52l9-28H30" fill="none" stroke="#ecebf5" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="36" cy="92" r="5" fill="#ecebf5"/><circle cx="72" cy="92" r="5" fill="#ecebf5"/><circle cx="98" cy="26" r="17" fill="#5DCAA5"/><path d="M90 26l6 6 10-11" fill="none" stroke="#161826" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  };
   const PAGINAS = [
-    { href: 'testa.html', nome: 'Meu PC roda?', sub: 'Teste seu PC num jogo', ic: '<path d="M4 6h16v10H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="2"/><path d="M8 12l2.5-2.5L13 12l3-3" fill="none" stroke="#FAC775" stroke-width="2"/>' },
-    { href: 'sobre.html', nome: 'Quem sou eu', sub: 'Quem faz o Giro e o critério', ic: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4.5 4-7 8-7s7 2.5 8 7" fill="none" stroke="currentColor" stroke-width="2"/>' },
-    { href: 'index.html', nome: 'Produtos validados', sub: 'Amazon, Mercado Livre e KaBuM!', ic: '<path d="M3 4h3l2.5 11h10L21 7H7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="19.5" r="1.6" fill="currentColor"/><circle cx="17" cy="19.5" r="1.6" fill="currentColor"/>' }
+    { href: 'testa.html', pre: 'Teste o seu PC', nome: 'Meu PC roda?', il: IL.testa },
+    { href: 'sobre.html', pre: 'Conheça o canal', nome: 'Quem sou eu', il: IL.sobre },
+    { href: 'index.html', pre: 'Compre com segurança', nome: 'Produtos validados', il: IL.produtos }
   ];
   const REDES = {
     youtube: ['YouTube', '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#e33"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>'],
     instagram: ['Instagram', '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#e4a" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#e4a" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="#e4a"/></svg>'],
     tiktok: ['TikTok', '<svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" fill="none" stroke="#5DCAA5" stroke-width="2.2"/><path d="M14 3c.5 2.5 2.5 4.5 5 4.8" fill="none" stroke="#5DCAA5" stroke-width="2.2"/></svg>']
   };
-  const MARCA = '<svg viewBox="0 0 54 54" aria-hidden="true"><rect x="16" y="9" width="22" height="36" rx="4" fill="#262a40" stroke="#9184d9" stroke-width="2.5"/><circle cx="27" cy="22" r="5" fill="none" stroke="#5DCAA5" stroke-width="2.5"/><rect x="21" y="33" width="12" height="2.5" rx="1" fill="#EF9F27"/><ellipse cx="27" cy="27" rx="25" ry="9" fill="none" stroke="#9184d9" stroke-width="2" transform="rotate(-20 27 27)" opacity=".85"/></svg>';
 
   const css = `
-  .lat{position:fixed;top:0;left:0;bottom:0;width:260px;z-index:20;background:#12141f;border-right:1px solid #33385a;display:flex;flex-direction:column;padding:22px 14px;overflow-y:auto;transition:transform .25s}
-  .lat .marca{display:flex;align-items:center;gap:10px;text-decoration:none;padding:0 8px 18px}
-  .lat .marca svg{width:44px;height:44px}
-  .lat .marca b{display:block;font-size:26px;font-weight:900;color:#9184d9;line-height:1}
-  .lat .marca small{display:block;font-size:11px;font-weight:600;color:#a9a8c2;letter-spacing:3px;text-transform:uppercase}
-  .lat nav{display:flex;flex-direction:column;gap:6px}
-  .lat nav a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;text-decoration:none;color:#ecebf5;border:1px solid transparent}
-  .lat nav a svg{width:24px;height:24px;flex:none;color:#9184d9}
-  .lat nav a b{display:block;font-size:16px;font-weight:800;line-height:1.2}
-  .lat nav a span{display:block;font-size:12.5px;color:#a9a8c2}
-  .lat nav a:hover{background:#1f2235}
-  .lat nav a.on{background:linear-gradient(135deg,rgba(145,132,217,.28),rgba(91,79,168,.18));border-color:#9184d9}
-  .lat .redes-lat{margin-top:auto;padding-top:18px;display:flex;gap:8px;flex-wrap:wrap}
-  .lat .redes-lat a{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#1f2235;border:1px solid #33385a}
-  .lat .redes-lat a:hover{border-color:#9184d9}
-  .lat .redes-lat svg{width:20px;height:20px}
-  .topo-m{display:none}
-  .veu{display:none}
-  @media(min-width:900px){body{padding-left:260px}}
-  @media(max-width:899px){
-    .lat{transform:translateX(-100%)}
-    body.menu-aberto .lat{transform:none;box-shadow:0 0 40px rgba(0,0,0,.6)}
-    body.menu-aberto .veu{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.5)}
-    .topo-m{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;padding:10px 14px;background:rgba(22,24,38,.95);backdrop-filter:blur(8px);border-bottom:1px solid #33385a}
-    .topo-m button{width:44px;height:44px;border-radius:12px;border:1px solid #33385a;background:#1f2235;color:#ecebf5;font-size:22px;cursor:pointer}
-    .topo-m b{font-size:17px;font-weight:800}
-  }`;
+  .topo-site{position:relative}
+  .banner{display:block;width:100%;height:clamp(96px,17vw,250px);background:#1c1d30 url(banner.jpg) center/cover no-repeat;border-bottom:1px solid #33385a}
+  .banner span{position:absolute;width:1px;height:1px;overflow:hidden}
+  .redes-top{position:absolute;top:12px;right:14px;display:flex;gap:8px}
+  .redes-top a{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(18,20,31,.75);border:1px solid #33385a;backdrop-filter:blur(4px)}
+  .redes-top a:hover{border-color:#9184d9}
+  .redes-top svg{width:19px;height:19px}
+  .cards-nav{max-width:1100px;margin:0 auto;padding:34px 18px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .cards-nav a{position:relative;display:flex;align-items:center;gap:6px;min-height:104px;margin-top:14px;padding:10px 16px 10px 0;border-radius:16px;background:#1f2235;border:2px solid #EF9F27;text-decoration:none;color:#ecebf5;transition:transform .15s,box-shadow .15s}
+  .cards-nav a:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(239,159,39,.18)}
+  .cards-nav a.on{background:linear-gradient(135deg,rgba(145,132,217,.30),rgba(31,34,53,1) 70%);border-color:#9184d9}
+  .cards-nav svg{width:132px;height:110px;flex:none;margin:-30px 0 -6px -10px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+  .cards-nav small{display:block;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#a9a8c2}
+  .cards-nav b{display:block;font-size:22px;line-height:1.1;font-weight:900;text-transform:uppercase;color:#EF9F27}
+  .cards-nav a.on b{color:#FAC775}
+  @media(max-width:860px){
+    .cards-nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(250px,78%);overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 14px 4px;gap:12px;scrollbar-width:none}
+    .cards-nav a{scroll-snap-align:start;min-height:88px}
+    .cards-nav svg{width:104px;height:88px;margin-top:-24px}
+    .cards-nav b{font-size:18px}
+    .redes-top{display:none}
+  }
+  /* tema claro e vivo (Júlio, 14/12/2026) */
+  :root{--bg:#f2f3f8;--card:#ffffff;--card2:#f7f7fb;--linha:#e3e4ee;--txt:#1b1d2b;--sub:#5f6278;--amarelo:#e08a00;--roxo:#7d6fd6}
+  body{background:var(--bg)!important;background-image:radial-gradient(circle at 10% 0,rgba(125,111,214,.10),transparent 40%),radial-gradient(circle at 95% 20%,rgba(239,159,39,.10),transparent 40%)!important;color:var(--txt)}
+  .aviso{background:#fff7e6!important;border:1px solid #f5d08a!important;color:#6b4e12!important}
+  h1 em{background:linear-gradient(90deg,#EF9F27,#7d6fd6);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+  .banner-faixa{height:6px;background:linear-gradient(90deg,#7d6fd6,#5DCAA5,#EF9F27,#7d6fd6);background-size:200% 100%;animation:faixa 6s linear infinite}
+  @keyframes faixa{to{background-position:200% 0}}
+  .cards-nav a{background:#fff;color:var(--txt);box-shadow:0 6px 18px rgba(27,29,43,.08)}
+  .cards-nav a.on{background:linear-gradient(135deg,#efeaff,#fff 70%)}
+  .cards-nav small{color:#6b6e85}
+  .cards-nav a.on b{color:#7d6fd6}
+  .cards-nav svg{animation:flutua 4s ease-in-out infinite}
+  .cards-nav a:nth-child(2) svg{animation-delay:-1.3s}.cards-nav a:nth-child(3) svg{animation-delay:-2.6s}
+  @keyframes flutua{50%{transform:translateY(-6px)}}
+  .surge{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+  .surge.visto{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.cards-nav svg,.banner-faixa{animation:none}.surge{opacity:1;transform:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const aqui = (location.pathname.split('/').pop() || 'index.html');
-  const atual = PAGINAS.find(p => p.href === aqui) || PAGINAS[2];
   const redes = G.redes || {};
-  const lat = document.createElement('aside');
-  lat.className = 'lat';
-  lat.innerHTML =
-    `<a class="marca" href="index.html">${MARCA}<span><b>Giro</b><small>PC Gamer</small></span></a>
-     <nav>${PAGINAS.map(p => `<a href="${p.href}" class="${p === atual ? 'on' : ''}"><svg viewBox="0 0 24 24">${p.ic}</svg><span><b>${p.nome}</b><span>${p.sub}</span></span></a>`).join('')}</nav>
-     <div class="redes-lat">${Object.keys(REDES).filter(k => redes[k]).map(k => `<a href="${redes[k]}" target="_blank" rel="noopener" aria-label="${REDES[k][0]}" title="${REDES[k][0]}">${REDES[k][1]}</a>`).join('')}</div>`;
   const topo = document.createElement('div');
-  topo.className = 'topo-m';
-  topo.innerHTML = `<button aria-label="Abrir menu">☰</button><b>${atual.nome}</b>`;
-  const veu = document.createElement('div'); veu.className = 'veu';
-  document.body.prepend(veu); document.body.prepend(lat); document.body.prepend(topo);
-  topo.querySelector('button').onclick = () => document.body.classList.add('menu-aberto');
-  veu.onclick = () => document.body.classList.remove('menu-aberto');
+  topo.className = 'topo-site';
+  topo.innerHTML =
+    `<a class="banner" href="index.html" aria-label="Giro PC Gamer: início"><span>Giro PC Gamer</span></a><div class="banner-faixa"></div>
+     <div class="redes-top">${Object.keys(REDES).filter(k => redes[k]).map(k => `<a href="${redes[k]}" target="_blank" rel="noopener" aria-label="${REDES[k][0]}" title="${REDES[k][0]}">${REDES[k][1]}</a>`).join('')}</div>
+     <nav class="cards-nav">${PAGINAS.map(p => `<a href="${p.href}" class="${p.href === aqui ? 'on' : ''}">${p.il}<span><small>${p.pre}</small><b>${p.nome}</b></span></a>`).join('')}</nav>`;
+  document.body.prepend(topo);
+  const on = topo.querySelector('.cards-nav a.on');
+  // animação de entrada ao rolar
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+  window.girosurge = el => { el.classList.add('surge'); io ? io.observe(el) : el.classList.add('visto'); };
+  setTimeout(() => document.querySelectorAll('main section, main .perfil, main .crit, main form').forEach(window.girosurge), 0);
+  if (on && window.innerWidth <= 860) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 })();
