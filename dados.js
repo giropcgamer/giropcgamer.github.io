@@ -2,10 +2,10 @@
 // Para atualizar: edite só este arquivo. Cada seção é uma peça; cada produto tem os links de afiliado.
 // Link vazio ("") = botão aparece como "link em breve".
 window.GIRO = {
-  atualizado: "13/12/2026",
+  atualizado: "14/12/2026",
   autor: {
     nome: "Júlio César",
-    titulo: "Engenheiro da Computação · Unisanta, Santos",
+    titulo: "Engenheiro da Computação · Santos - SP",
     texto: "Jogo desde os 9 anos e já montei muitos PCs para lan houses. No Giro, explico hardware sem enrolação, com número de teste de verdade, para você gastar só no que faz diferença.",
     criterios: [
       "Só indicamos modelos com análise técnica independente (Tom's Hardware, Hardware Busters, PC Gamer e outras)",
@@ -16,7 +16,7 @@ window.GIRO = {
   redes: {
     youtube: "https://www.youtube.com/@giropcgamer",
     instagram: "https://www.instagram.com/giropcgamer/",
-    tiktok: "" // preencher quando a conta existir
+    tiktok: "https://www.tiktok.com/@giropcgamer"
   },
   secoes: [
     {

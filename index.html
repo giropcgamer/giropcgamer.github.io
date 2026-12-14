@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Giro PC Gamer: as peças dos vídeos</title>
+<title>Produtos validados | Giro PC Gamer</title>
 <meta name="description" content="As peças que o Giro PC Gamer explica nos vídeos, com as dicas de como escolher e onde comprar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
        background-image:radial-gradient(circle at 50% -10%,rgba(145,132,217,.28),transparent 55%)}
   a{color:inherit}
   .wrap{max-width:760px;margin:0 auto;padding:0 18px}
-  header{padding:40px 0 18px;text-align:center}
+  header{padding:34px 0 10px}
   .marca{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
   .marca svg{width:54px;height:54px}
   .marca b{font-size:34px;font-weight:900;letter-spacing:-.5px}
@@ -24,16 +24,18 @@
   h1{font-size:28px;font-weight:900;margin:22px 0 6px;line-height:1.2}
   h1 em{font-style:normal;color:var(--amarelo)}
   .lead{color:var(--sub);font-size:16px}
+  .lead a{color:var(--roxo);font-weight:700}
   .redes{display:flex;gap:10px;justify-content:center;margin:20px 0 4px;flex-wrap:wrap}
   .redes a,.redes span{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--card);border:1px solid var(--linha);text-decoration:none;font-weight:600;font-size:14px}
   .redes a:hover{border-color:var(--roxo)}
   .redes span{opacity:.5}
   .redes svg{width:18px;height:18px}
   .aviso{margin:20px 0 0;padding:12px 14px;border-radius:12px;background:rgba(250,199,117,.08);border:1px solid rgba(250,199,117,.25);color:#e9d9b8;font-size:13px}
-  nav{position:sticky;top:0;z-index:5;background:rgba(22,24,38,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);margin-top:22px}
-  nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
-  nav a{flex:none;padding:8px 14px;border-radius:999px;background:var(--card2);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
-  nav a:hover{background:var(--roxo);color:#fff}
+  nav.cats{position:sticky;top:0;z-index:5;background:rgba(22,24,38,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);margin-top:22px}
+  nav.cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+  nav.cats a{flex:none;padding:8px 14px;border-radius:999px;background:var(--card2);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+  nav.cats a:hover{background:var(--roxo);color:#fff}
+  @media(max-width:899px){nav.cats{top:65px}html{scroll-padding-top:135px}}
   section{padding:34px 0 8px}
   .sec-topo{display:flex;align-items:center;gap:14px;margin-bottom:14px}
   .sec-topo .ic{width:58px;height:58px;flex:none;border-radius:16px;display:grid;place-items:center;background:var(--card)}
@@ -53,10 +55,11 @@
   .prod{background:var(--card2);border:1px solid var(--linha);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
   .prod b{font-size:18px;font-weight:800}
   .prod p{color:var(--sub);font-size:14px;flex:1}
-  .btns{display:flex;gap:8px;margin-top:8px}
-  .btns a,.btns span{flex:1;text-align:center;padding:11px 8px;border-radius:10px;font-weight:800;font-size:14px;text-decoration:none}
+  .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .btns a,.btns span{flex:1 1 30%;min-width:96px;text-align:center;padding:11px 8px;border-radius:10px;font-weight:800;font-size:14px;text-decoration:none}
   .ml{background:#FFE600;color:#2d3277}
   .amz{background:var(--laranja);color:#1b1b1b}
+  .kb{background:#0060b1;color:#fff}
   .btns span{background:transparent;border:1px dashed var(--linha);color:var(--sub);font-weight:600}
   .btns a:hover{filter:brightness(1.08)}
   .quem{margin:26px 0 0;background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:18px;text-align:left;display:flex;gap:16px;align-items:flex-start}
@@ -81,45 +84,17 @@
 <body>
 <header>
   <div class="wrap">
-    <a class="marca" href="#">
-      <svg viewBox="0 0 54 54" aria-hidden="true">
-        <rect x="16" y="9" width="22" height="36" rx="4" fill="#262a40" stroke="#9184d9" stroke-width="2.5"/>
-        <circle cx="27" cy="22" r="5" fill="none" stroke="#5DCAA5" stroke-width="2.5"/>
-        <rect x="21" y="33" width="12" height="2.5" rx="1" fill="#EF9F27"/>
-        <ellipse cx="27" cy="27" rx="25" ry="9" fill="none" stroke="#9184d9" stroke-width="2" transform="rotate(-20 27 27)" opacity=".85"/>
-      </svg>
-      <span><b><span>Giro</span></b><small>PC Gamer</small></span>
-    </a>
-    <h1>As peças dos vídeos, <em>escolhidas com critério</em></h1>
-    <p class="lead">Viu um vídeo e quer a peça certa? Aqui estão as dicas de cada um e onde comprar com segurança.</p>
-    <div class="redes" id="redes"></div>
-    <a class="testa" href="testa.html"><div><b>Meu PC roda? Testa aqui</b><span>Escolha suas peças e o jogo: veja o ajuste grátis, o gargalo e o que trocar.</span></div><i>→</i></a>
-    <div class="quem">
-      <svg viewBox="0 0 84 84" aria-label="Avatar do Giro PC Gamer">
-        <defs><linearGradient id="gav" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9184d9"/><stop offset="1" stop-color="#5b4fa8"/></linearGradient></defs>
-        <circle cx="42" cy="42" r="42" fill="#262a40"/>
-        <path d="M14 84c2-16 13-25 28-25s26 9 28 25z" fill="url(#gav)"/>
-        <circle cx="42" cy="36" r="15" fill="#f1d3b3"/>
-        <path d="M27 35c0-11 7-17 15-17s15 6 15 17c-3-6-8-8-15-8s-12 2-15 8z" fill="#2b2233"/>
-        <path d="M24 38a18 18 0 0 1 36 0" fill="none" stroke="#5DCAA5" stroke-width="4"/>
-        <rect x="20" y="34" width="8" height="12" rx="3" fill="#5DCAA5"/>
-        <rect x="56" y="34" width="8" height="12" rx="3" fill="#5DCAA5"/>
-        <path d="M24 44c0 7 4 10 10 11" fill="none" stroke="#5DCAA5" stroke-width="2.5"/>
-        <circle cx="35" cy="55" r="2.5" fill="#EF9F27"/>
-        <circle cx="37" cy="37" r="1.8" fill="#2b2233"/><circle cx="47" cy="37" r="1.8" fill="#2b2233"/>
-        <path d="M37 43q5 4 10 0" fill="none" stroke="#2b2233" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <div><h2>Quem faz o Giro</h2><b id="a-nome"></b><span class="tit" id="a-tit"></span><p id="a-txt"></p></div>
-    </div>
-    <div class="crit"><h3>Como escolhemos as peças</h3><ul id="a-crit"></ul></div>
+    <h1>Produtos <em>validados</em></h1>
+    <p class="lead">As peças que indicamos nos vídeos, com as dicas de como escolher e onde comprar: Amazon, Mercado Livre e KaBuM!. <a href="sobre.html#criterio">Como escolhemos as peças</a></p>
     <p class="aviso">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Preço e estoque mudam; confira na loja antes de comprar. Como Associado da Amazon, recebo por compras qualificadas.</p>
   </div>
 </header>
-<nav><div class="wrap" id="menu"></div></nav>
+<nav class="cats"><div class="wrap" id="menu"></div></nav>
 <main class="wrap" id="conteudo"></main>
 <footer><div class="wrap"><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games<br><span id="atual"></span></div></footer>
 
 <script src="dados.js"></script>
+<script src="layout.js"></script>
 <script>
 const G = window.GIRO;
 const ICONES = {
@@ -140,16 +115,6 @@ const btn = (url, cls, txt) => url
   ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="sponsored noopener">${txt}</a>`
   : `<span>${txt}: em breve</span>`;
 
-document.getElementById('redes').innerHTML = [['youtube','YouTube'],['instagram','Instagram'],['tiktok','TikTok']]
-  .map(([k,n]) => G.redes[k]
-    ? `<a href="${esc(G.redes[k])}" target="_blank" rel="noopener">${IC_REDE[k]}${n}</a>`
-    : `<span>${IC_REDE[k]}${n} em breve</span>`).join('');
-
-document.getElementById('a-nome').textContent = G.autor.nome;
-document.getElementById('a-tit').textContent = G.autor.titulo;
-document.getElementById('a-txt').textContent = G.autor.texto;
-document.getElementById('a-crit').innerHTML = G.autor.criterios.map(c => `<li>${esc(c)}</li>`).join('');
-
 document.getElementById('menu').innerHTML = G.secoes.map(s => `<a href="#${s.id}">${esc(s.nome)}</a>`).join('');
 
 document.getElementById('conteudo').innerHTML = G.secoes.map(s => `
@@ -159,7 +124,7 @@ document.getElementById('conteudo').innerHTML = G.secoes.map(s => `
     <div class="dicas"><h3>Como escolher</h3><ul>${s.dicas.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
     <div class="prods">${s.produtos.map(p => `
       <div class="prod"><b>${esc(p.nome)}</b><p>${esc(p.porque)}</p>
-        <div class="btns">${btn(p.ml,'ml','Mercado Livre')}${btn(p.amz,'amz','Amazon')}</div></div>`).join('')}
+        <div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div></div>`).join('')}
     </div>
   </section>`).join('');
 

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem sou eu | Giro PC Gamer</title>
+<meta name="description" content="Quem faz o Giro PC Gamer e como escolhemos as peças indicadas nos vídeos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#161826;--card:#1f2235;--card2:#262a40;--linha:#33385a;--roxo:#9184d9;--laranja:#EF9F27;--verde:#5DCAA5;--amarelo:#FAC775;--txt:#ecebf5;--sub:#a9a8c2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;line-height:1.5;
+       background-image:radial-gradient(circle at 50% -10%,rgba(145,132,217,.28),transparent 55%)}
+  a{color:inherit}
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px}
+  header{padding:34px 0 10px}
+  h1{font-size:28px;font-weight:900;margin:0 0 6px;line-height:1.2}
+  h1 em{font-style:normal;color:var(--amarelo)}
+  .perfil{margin:18px 0 0;background:var(--card);border:1px solid var(--linha);border-radius:20px;padding:22px;display:flex;gap:20px;align-items:center}
+  .av{width:132px;height:132px;flex:none;border-radius:50%;padding:4px;background:linear-gradient(135deg,#9184d9,#5DCAA5)}
+  .av img,.av svg{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover;background:var(--card2)}
+  .perfil b{display:block;font-size:26px;font-weight:900}
+  .perfil .tit{font-size:15px;color:var(--roxo);font-weight:700}
+  .perfil p{font-size:16px;margin-top:10px}
+  .redes{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .redes a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--card2);border:1px solid var(--linha);text-decoration:none;font-weight:600;font-size:14px}
+  .redes a:hover{border-color:var(--roxo)}
+  .redes svg{width:18px;height:18px}
+  .crit{margin:16px 0 0;background:var(--card);border-radius:20px;padding:20px 22px}
+  .crit h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--amarelo);margin-bottom:8px}
+  .crit li{list-style:none;padding-left:28px;position:relative;margin:9px 0;font-size:16px}
+  .crit li:before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:900}
+  .crit .ver{display:inline-block;margin-top:12px;padding:11px 16px;border-radius:12px;background:var(--roxo);color:#fff;font-weight:800;text-decoration:none}
+  @media(max-width:560px){.perfil{flex-direction:column;text-align:center}.redes{justify-content:center}}
+  footer{padding:40px 0 50px;text-align:center;color:var(--sub);font-size:13px}
+  footer b{color:var(--txt)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Quem <em>sou eu</em></h1></div></header>
+<main class="wrap">
+  <div class="perfil">
+    <div class="av" id="av"></div>
+    <div><b id="a-nome"></b><span class="tit" id="a-tit"></span><p id="a-txt"></p><div class="redes" id="redes"></div></div>
+  </div>
+  <div class="crit" id="criterio"><h2>Como escolhemos as peças</h2><ul id="a-crit"></ul><a class="ver" href="index.html">Ver os produtos validados →</a></div>
+</main>
+<footer><div class="wrap"><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games</div></footer>
+<script src="dados.js"></script>
+<script src="layout.js"></script>
+<script>
+const G = window.GIRO, A = G.autor;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('a-nome').textContent = A.nome;
+document.getElementById('a-tit').textContent = A.titulo;
+document.getElementById('a-txt').textContent = A.texto;
+document.getElementById('a-crit').innerHTML = A.criterios.map(c => `<li>${esc(c)}</li>`).join('');
+// Foto: se A.foto estiver preenchido (ex.: "foto-julio.jpg"), usa a foto; senão, o avatar desenhado.
+document.getElementById('av').innerHTML = A.foto
+  ? `<img src="${esc(A.foto)}" alt="${esc(A.nome)}">`
+  : `<svg viewBox="0 0 84 84" aria-label="Avatar"><circle cx="42" cy="42" r="42" fill="#262a40"/><path d="M14 84c2-16 13-25 28-25s26 9 28 25z" fill="#7a6cc9"/><circle cx="42" cy="36" r="15" fill="#f1d3b3"/><path d="M27 35c0-11 7-17 15-17s15 6 15 17c-3-6-8-8-15-8s-12 2-15 8z" fill="#2b2233"/><path d="M24 38a18 18 0 0 1 36 0" fill="none" stroke="#5DCAA5" stroke-width="4"/><rect x="20" y="34" width="8" height="12" rx="3" fill="#5DCAA5"/><rect x="56" y="34" width="8" height="12" rx="3" fill="#5DCAA5"/><circle cx="37" cy="37" r="1.8" fill="#2b2233"/><circle cx="47" cy="37" r="1.8" fill="#2b2233"/><path d="M37 43q5 4 10 0" fill="none" stroke="#2b2233" stroke-width="2" stroke-linecap="round"/></svg>`;
+const NOMES = {youtube:'YouTube', instagram:'Instagram', tiktok:'TikTok'};
+document.getElementById('redes').innerHTML = Object.keys(NOMES).filter(k => G.redes[k])
+  .map(k => `<a href="${esc(G.redes[k])}" target="_blank" rel="noopener">${NOMES[k]}</a>`).join('');
+</script>
+</body>
+</html>
