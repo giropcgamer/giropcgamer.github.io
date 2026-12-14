@@ -9,6 +9,26 @@
     sobre: `<svg viewBox="0 0 120 100"><circle cx="56" cy="50" r="42" fill="#262a40" stroke="#9184d9" stroke-width="3"/><path d="M26 86c4-15 15-23 30-23s26 8 30 23" fill="#7a6cc9"/><circle cx="56" cy="42" r="15" fill="#f1d3b3"/><path d="M41 41c0-11 7-17 15-17s15 6 15 17c-3-6-8-8-15-8s-12 2-15 8z" fill="#2b2233"/><path d="M38 44a18 18 0 0 1 36 0" fill="none" stroke="#5DCAA5" stroke-width="4"/><rect x="34" y="40" width="8" height="12" rx="3" fill="#5DCAA5"/><rect x="70" y="40" width="8" height="12" rx="3" fill="#5DCAA5"/><circle cx="51" cy="43" r="1.8" fill="#2b2233"/><circle cx="61" cy="43" r="1.8" fill="#2b2233"/><path d="M51 49q5 4 10 0" fill="none" stroke="#2b2233" stroke-width="2" stroke-linecap="round"/><rect x="84" y="10" width="30" height="20" rx="6" fill="#EF9F27"/><path d="M92 30l-4 7 10-7" fill="#EF9F27"/><text x="99" y="25" font-family="Inter,sans-serif" font-size="13" font-weight="900" fill="#161826" text-anchor="middle">oi!</text></svg>`,
     produtos: `<svg viewBox="0 0 120 100"><rect x="18" y="20" width="62" height="34" rx="4" fill="#262a40" stroke="#9184d9" stroke-width="3"/><circle cx="36" cy="37" r="10" fill="none" stroke="#9184d9" stroke-width="3"/><circle cx="62" cy="37" r="10" fill="none" stroke="#9184d9" stroke-width="3"/><rect x="26" y="54" width="34" height="5" fill="#FAC775"/><path d="M6 46h10l9 38h52l9-28H30" fill="none" stroke="#ecebf5" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="36" cy="92" r="5" fill="#ecebf5"/><circle cx="72" cy="92" r="5" fill="#ecebf5"/><circle cx="98" cy="26" r="17" fill="#5DCAA5"/><path d="M90 26l6 6 10-11" fill="none" stroke="#161826" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   };
+  // Logo do banner (redesenho do banner do canal) com gorro de Papai Noel (dezembro).
+  const LOGO = `<svg class="logo-banner" viewBox="660 -70 1100 410" role="img" aria-label="Giro PC Gamer">
+    <defs><linearGradient id="orb" x1="0" x2="1"><stop offset="0" stop-color="#7f72d0"/><stop offset="1" stop-color="#a99cf0"/></linearGradient>
+    <filter id="brilho" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g transform="rotate(-15 855 180)"><ellipse cx="855" cy="180" rx="160" ry="48" fill="none" stroke="url(#orb)" stroke-width="13" opacity=".9" filter="url(#brilho)"/></g>
+    <rect x="788" y="38" width="124" height="274" rx="30" fill="#191a29" stroke="#ecebf3" stroke-width="16"/>
+    <rect x="818" y="76" width="64" height="12" rx="6" fill="#b8b7cc"/>
+    <circle cx="850" cy="245" r="27" fill="none" stroke="#b8b7cc" stroke-width="10"/>
+    <g transform="rotate(-15 855 180)"><path d="M695 180A160 48 0 0 0 1015 180" fill="none" stroke="url(#orb)" stroke-width="13" filter="url(#brilho)"/><circle cx="1000" cy="160" r="17" fill="#f3f1ff" filter="url(#brilho)"/></g>
+    <g transform="translate(4 2) rotate(-9 850 30)"><g class="gorro">
+      <path d="M782 30Q800-48 878-46Q948-42 985 6L945 26Z" fill="#d6303c"/>
+      <path d="M800 20Q830-30 880-36" fill="none" stroke="#ff5a63" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+      <rect x="770" y="16" width="176" height="36" rx="18" fill="#f5f5f8"/>
+      <circle cx="986" cy="10" r="20" fill="#f5f5f8"/>
+    </g></g>
+    <text x="1080" y="245" font-family="Inter,system-ui,sans-serif" font-size="205" font-weight="600" fill="#e9e8f0" letter-spacing="-4">Giro</text>
+    <line x1="1482" y1="105" x2="1482" y2="250" stroke="#6b6a85" stroke-width="3"/>
+    <text x="1522" y="165" font-family="Inter,system-ui,sans-serif" font-size="46" fill="#cfcde3">PC</text>
+    <text x="1522" y="230" font-family="Inter,system-ui,sans-serif" font-size="46" fill="#cfcde3">Gamer</text>
+  </svg>`;
   const PAGINAS = [
     { href: 'testa.html', pre: 'Teste o seu PC', nome: 'Meu PC roda?', il: IL.testa },
     { href: 'sobre.html', pre: 'Conheça o canal', nome: 'Quem sou eu', il: IL.sobre },
@@ -22,7 +42,10 @@
 
   const css = `
   .topo-site{position:relative}
-  .banner{display:block;width:100%;height:clamp(96px,17vw,250px);background:#1c1d30 url(banner.jpg) center/cover no-repeat;border-bottom:1px solid #33385a}
+  .banner{display:grid;place-items:center;width:100%;height:clamp(96px,17vw,250px);background:radial-gradient(ellipse at 50% 45%,#2d2a46,#1b1c2c 70%);overflow:hidden}
+  .logo-banner{height:84%;max-width:94%}
+  .gorro{animation:gorro 3s ease-in-out infinite;transform-box:fill-box;transform-origin:20% 90%}
+  @keyframes gorro{50%{rotate:-4deg}}
   .banner span{position:absolute;width:1px;height:1px;overflow:hidden}
   .redes-top{position:absolute;top:12px;right:14px;display:flex;gap:8px}
   .redes-top a{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(18,20,31,.75);border:1px solid #33385a;backdrop-filter:blur(4px)}
@@ -67,7 +90,7 @@
   const topo = document.createElement('div');
   topo.className = 'topo-site';
   topo.innerHTML =
-    `<a class="banner" href="index.html" aria-label="Giro PC Gamer: início"><span>Giro PC Gamer</span></a><div class="banner-faixa"></div>
+    `<a class="banner" href="index.html" aria-label="Giro PC Gamer: início">${LOGO}</a><div class="banner-faixa"></div>
      <div class="redes-top">${Object.keys(REDES).filter(k => redes[k]).map(k => `<a href="${redes[k]}" target="_blank" rel="noopener" aria-label="${REDES[k][0]}" title="${REDES[k][0]}">${REDES[k][1]}</a>`).join('')}</div>
      <nav class="cards-nav">${PAGINAS.map(p => `<a href="${p.href}" class="${p.href === aqui ? 'on' : ''}">${p.il}<span><small>${p.pre}</small><b>${p.nome}</b></span></a>`).join('')}</nav>`;
   document.body.prepend(topo);
