@@ -6,7 +6,7 @@
 <title>Produtos validados | Giro PC Gamer</title>
 <meta name="description" content="As peças que o Giro PC Gamer explica nos vídeos, com as dicas de como escolher e onde comprar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#161826;--card:#1f2235;--card2:#262a40;--linha:#33385a;--roxo:#9184d9;--laranja:#EF9F27;--verde:#5DCAA5;--amarelo:#FAC775;--txt:#ecebf5;--sub:#a9a8c2}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -18,10 +18,10 @@
   header{padding:34px 0 10px}
   .marca{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
   .marca svg{width:54px;height:54px}
-  .marca b{font-size:34px;font-weight:900;letter-spacing:-.5px}
+  .marca b{font-size:34px;font-weight:700;letter-spacing:-.5px}
   .marca b span{color:var(--roxo)}
   .marca small{display:block;font-size:13px;font-weight:600;color:var(--sub);letter-spacing:3px;text-transform:uppercase;margin-top:-4px}
-  h1{font-size:28px;font-weight:900;margin:22px 0 6px;line-height:1.2}
+  h1{font-size:28px;font-weight:700;margin:22px 0 6px;line-height:1.2}
   h1 em{font-style:normal;color:var(--amarelo)}
   .lead{color:var(--sub);font-size:16px}
   .lead a{color:var(--roxo);font-weight:700}
@@ -39,7 +39,7 @@
   .sec-topo{display:flex;align-items:center;gap:14px;margin-bottom:14px}
   .sec-topo .ic{width:58px;height:58px;flex:none;border-radius:16px;display:grid;place-items:center;background:var(--card)}
   .sec-topo .ic svg{width:40px;height:40px}
-  h2{font-size:24px;font-weight:900}
+  h2{font-size:24px;font-weight:700}
   .videos{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px}
   .videos a{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub);text-decoration:none}
   .videos a:hover{color:var(--txt)}
@@ -48,14 +48,14 @@
   .dicas{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:14px}
   .dicas h3{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--amarelo);margin-bottom:8px}
   .dicas li{list-style:none;padding-left:26px;position:relative;margin:7px 0;font-size:15px}
-  .dicas li:before{content:"✓";position:absolute;left:0;top:0;color:var(--verde);font-weight:900}
+  .dicas li:before{content:"✓";position:absolute;left:0;top:0;color:var(--verde);font-weight:700}
   .prods{display:grid;grid-template-columns:1fr;gap:12px}
   @media(min-width:620px){.prods{grid-template-columns:1fr 1fr}}
   .prod{background:var(--card2);border:1px solid var(--linha);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
-  .prod b{font-size:18px;font-weight:800}
+  .prod b{font-size:18px;font-weight:600}
   .prod p{color:var(--sub);font-size:14px;flex:1}
   .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-  .btns a,.btns span{flex:1 1 30%;min-width:96px;text-align:center;padding:11px 8px;border-radius:10px;font-weight:800;font-size:14px;text-decoration:none}
+  .btns a,.btns span{flex:1 1 30%;min-width:96px;text-align:center;padding:11px 8px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none}
   .ml{background:#FFE600;color:#2d3277}
   .amz{background:var(--laranja);color:#1b1b1b}
   .kb{background:#0060b1;color:#fff}
@@ -64,18 +64,18 @@
   .quem{margin:26px 0 0;background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:18px;text-align:left;display:flex;gap:16px;align-items:flex-start}
   .quem svg{width:84px;height:84px;flex:none;border-radius:50%;background:var(--card2)}
   .quem h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--amarelo);margin-bottom:2px}
-  .quem b{display:block;font-size:20px;font-weight:900}
+  .quem b{display:block;font-size:20px;font-weight:700}
   .quem .tit{font-size:14px;color:var(--roxo);font-weight:600}
   .quem p{font-size:15px;color:var(--txt);margin-top:8px}
   .crit{margin:12px 0 0;text-align:left;background:var(--card);border-radius:18px;padding:14px 18px}
   .crit h3{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--amarelo);margin-bottom:6px}
   .crit li{list-style:none;padding-left:26px;position:relative;margin:6px 0;font-size:14px;color:var(--sub)}
-  .crit li:before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:900}
+  .crit li:before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:700}
   @media(max-width:520px){.quem{flex-direction:column;align-items:center;text-align:center}}
   .testa{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#9184d9,#5b4fa8);text-decoration:none;text-align:left}
-  .testa b{display:block;font-size:20px;font-weight:900;color:#fff}
+  .testa b{display:block;font-size:20px;font-weight:700;color:#fff}
   .testa span{display:block;font-size:14px;color:#ecebf5}
-  .testa i{margin-left:auto;font-style:normal;font-size:26px;font-weight:900;color:#FAC775}
+  .testa i{margin-left:auto;font-style:normal;font-size:26px;font-weight:700;color:#FAC775}
 
   /* vivo: vídeos com miniatura, produto com faixa e ícone */
   .sec-topo .ic{background:var(--c);box-shadow:0 8px 20px color-mix(in srgb,var(--c) 40%,transparent)}
@@ -94,7 +94,7 @@
   .prod .faixa{margin:0 -16px 6px;height:92px;display:grid;place-items:center;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#1b1d2b))}
   .prod .faixa svg{width:84px;height:84px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));transition:transform .3s}
   .prod:hover .faixa svg{transform:scale(1.12) rotate(-4deg)}
-  .prod .selo{position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:999px;background:#fff;color:#1b1d2b;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .prod .selo{position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:999px;background:#fff;color:#1b1d2b;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
   .prod p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   @media(min-width:900px){.prods{grid-template-columns:repeat(3,1fr)}}
   .btns a{box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .1s}

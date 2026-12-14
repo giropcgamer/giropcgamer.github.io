@@ -8,7 +8,7 @@
 
 <meta name="description" content="Escolha seu processador, placa de vídeo, memória e o jogo. O Giro mostra o que dá pra melhorar de graça, qual peça segura o resto e o que trocar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#161826;--card:#1f2235;--card2:#262a40;--linha:#33385a;--roxo:#9184d9;--laranja:#EF9F27;--verde:#5DCAA5;--amarelo:#FAC775;--verm:#e86a6a;--txt:#ecebf5;--sub:#a9a8c2}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -19,11 +19,11 @@
   header{padding:34px 0 8px}
   .voltar{display:inline-block;font-size:14px;color:var(--sub);text-decoration:none;margin-bottom:10px}
   .voltar:hover{color:var(--txt)}
-  h1{font-size:32px;font-weight:900;line-height:1.15}
+  h1{font-size:32px;font-weight:700;line-height:1.15}
   h1 em{font-style:normal;color:var(--amarelo)}
   .lead{color:var(--sub);font-size:16px;margin-top:8px}
   form{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:18px;margin:22px 0 10px;display:grid;gap:14px}
-  label{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
   label small{font-weight:600;color:var(--sub)}
   input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--linha);background:var(--card2);color:var(--txt);font:600 16px Inter,system-ui,sans-serif}
   input:focus,select:focus{outline:2px solid var(--roxo);border-color:transparent}
@@ -31,13 +31,13 @@
   .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .detect{font-size:13px;color:var(--verde);margin-top:6px;display:none}
   .detect button{background:none;border:0;color:var(--amarelo);font:700 13px Inter;cursor:pointer;text-decoration:underline}
-  .ir{padding:15px;border:0;border-radius:12px;background:var(--roxo);color:#fff;font:900 18px Inter,system-ui,sans-serif;cursor:pointer}
+  .ir{padding:15px;border:0;border-radius:12px;background:var(--roxo);color:#fff;font:700 18px Inter,system-ui,sans-serif;cursor:pointer}
   .ir:hover{filter:brightness(1.08)}
   .msg{color:var(--verm);font-size:14px;font-weight:600;display:none}
   #res{display:none;padding-bottom:10px}
   .veredito{border-radius:18px;padding:20px;margin:18px 0 12px;text-align:center;border:1px solid var(--linha);background:var(--card)}
   .veredito small{display:block;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--sub);font-weight:700}
-  .veredito b{display:block;font-size:26px;font-weight:900;line-height:1.2;margin-top:4px}
+  .veredito b{display:block;font-size:26px;font-weight:700;line-height:1.2;margin-top:4px}
   .veredito p{color:var(--sub);font-size:15px;margin-top:6px}
   .ok b{color:var(--verde)} .meio b{color:var(--amarelo)} .ruim b{color:var(--verm)}
   .pecas{display:grid;gap:8px;margin-bottom:12px}
@@ -46,7 +46,7 @@
   .peca div{flex:1;min-width:0}
   .peca b{display:block;font-size:15px}
   .peca span{display:block;font-size:13px;color:var(--sub)}
-  .peca em{flex:none;font-style:normal;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px}
+  .peca em{flex:none;font-style:normal;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
   .sv{background:var(--verde)} .sa{background:var(--amarelo)} .sr{background:var(--verm)} .sc{background:var(--linha)}
   .ev{background:rgba(93,202,165,.15);color:var(--verde)} .ea{background:rgba(250,199,117,.15);color:var(--amarelo)} .er{background:rgba(232,106,106,.15);color:var(--verm)} .ec{background:var(--card);color:var(--sub)}
   .bloco{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:12px;border-left:5px solid var(--linha)}
@@ -55,15 +55,15 @@
   .b2{border-color:var(--laranja)} .b2 h2{color:var(--laranja)}
   .b3{border-color:var(--roxo)} .b3 h2{color:#b3a8f0}
   .bloco li{list-style:none;padding-left:26px;position:relative;margin:9px 0;font-size:15px}
-  .bloco li:before{content:"✓";position:absolute;left:0;top:0;color:var(--verde);font-weight:900}
+  .bloco li:before{content:"✓";position:absolute;left:0;top:0;color:var(--verde);font-weight:700}
   .bloco li b{color:var(--amarelo)}
   .bloco p{font-size:15px;margin:6px 0}
   .bloco p.sub{color:var(--sub);font-size:14px}
   .prod{background:var(--card2);border:1px solid var(--linha);border-radius:14px;padding:14px;margin-top:10px}
-  .prod b{font-size:17px;font-weight:800}
+  .prod b{font-size:17px;font-weight:600}
   .prod p{color:var(--sub);font-size:14px;margin:4px 0 0}
   .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .btns a,.btns span{flex:1;min-width:120px;text-align:center;padding:11px 8px;border-radius:10px;font-weight:800;font-size:14px;text-decoration:none}
+  .btns a,.btns span{flex:1;min-width:120px;text-align:center;padding:11px 8px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none}
   .ml{background:#FFE600;color:#2d3277} .amz{background:var(--laranja);color:#1b1b1b} .kb{background:#0060b1;color:#fff}
   .btns span{background:transparent;border:1px dashed var(--linha);color:var(--sub);font-weight:600}
   .aviso{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(250,199,117,.08);border:1px solid rgba(250,199,117,.25);color:#e9d9b8;font-size:13px}
