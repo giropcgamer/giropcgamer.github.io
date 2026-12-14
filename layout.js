@@ -46,6 +46,40 @@
     tiktok: ['TikTok', '<svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" fill="none" stroke="#5DCAA5" stroke-width="2.2"/><path d="M14 3c.5 2.5 2.5 4.5 5 4.8" fill="none" stroke="#5DCAA5" stroke-width="2.2"/></svg>']
   };
 
+  // ---------- Botões das lojas (desenho próprio, sem logo oficial) ----------
+  const LOJAS = {
+    amz: { nome: 'Amazon', cor: '#232f3e', tx: '#fff', ac: '#FF9900',
+      ic: '<svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v8l-9 4-9-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 8l9 4 9-4M12 12v8" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
+    ml: { nome: 'Mercado Livre', cor: '#FFE600', tx: '#2d3277', ac: '#2d3277',
+      ic: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
+    kb: { nome: 'KaBuM!', cor: '#0060b1', tx: '#fff', ac: '#FF6500',
+      ic: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>' }
+  };
+  window.giroLoja = (url, loja, curto) => {
+    const L = LOJAS[loja];
+    if (!url) return `<span class="loja off" title="Link em breve"><i>${L.ic}</i><span><small>em breve</small><b>${L.nome}</b></span><em>Link em breve</em></span>`;
+    return `<a class="loja${curto ? ' curto' : ''}" href="${url}" target="_blank" rel="sponsored noopener" style="--lc:${L.cor};--lt:${L.tx};--la:${L.ac}"><i>${L.ic}</i><span><small>Comprar na</small><b>${L.nome}</b></span><em>Ver oferta ↗</em></a>`;
+  };
+  const cssLoja = `
+  .btns{flex-direction:column!important;gap:7px!important}
+  .btns .loja{flex:none;width:100%}
+  .loja{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:12px;background:var(--lc);color:var(--lt)!important;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18),0 6px 14px rgba(27,29,43,.12);transition:transform .12s,box-shadow .12s;min-width:0;flex:1 1 30%;text-align:left!important}
+  .loja:hover{transform:translateY(-2px);box-shadow:0 5px 0 rgba(0,0,0,.18),0 10px 18px rgba(27,29,43,.16)}
+  .loja:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+  .loja i{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.16);color:var(--la)}
+  .loja i svg{width:19px;height:19px}
+  .loja span{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+  .loja small{font-size:10.5px;font-weight:600;opacity:.8;text-transform:uppercase;letter-spacing:.6px}
+  .loja b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .loja em{margin-left:auto;font-style:normal;font-weight:600;font-size:12.5px;opacity:.85;white-space:nowrap;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.14)}
+  .loja.off em{background:#eef0f6}
+  .loja.off{background:transparent;border:1px dashed #cfd1de;color:#8a8ca3!important;box-shadow:none}
+  .loja.off i{background:#eef0f6;color:#9a9cb3}
+  .loja.curto{flex:none;padding:5px 9px;gap:6px;border-radius:9px}
+  .loja.curto i{width:22px;height:22px;border-radius:6px}.loja.curto i svg{width:14px;height:14px}
+  .loja.curto small{display:none}.loja.curto b{font-size:12px}.loja.curto em{display:none}
+  p.lojas-seg{display:flex!important;align-items:center;gap:6px;margin-top:6px;font-size:12px!important;color:#5f6278!important;flex:none!important;-webkit-line-clamp:unset!important}
+  p.lojas-seg:before{content:"🔒"}`;
   const css = `
   .topo-site{position:relative}
   .banner{display:grid;place-items:center;width:100%;height:clamp(96px,17vw,250px);background:radial-gradient(ellipse at 50% 45%,#2d2a46,#1b1c2c 70%);overflow:hidden}
@@ -101,7 +135,7 @@
   .surge{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
   .surge.visto{opacity:1;transform:none}
   @media(prefers-reduced-motion:reduce){.cards-nav svg,.banner-faixa{animation:none}.surge{opacity:1;transform:none}}`;
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = css + cssLoja; document.head.appendChild(st);
 
   const aqui = (location.pathname.split('/').pop() || 'index.html');
   const redes = G.redes || {};

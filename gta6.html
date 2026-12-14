@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PC para GTA 6 | Giro PC Gamer</title>
-<meta name="description" content="GTA 6 no PC: o que é oficial, o golpe do download e o PC que, a princípio, atende o jogo.">
+<meta name="description" content="GTA 6 no PC: o que é oficial, o golpe do download e as configurações para 30 e 60 FPS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
@@ -31,8 +31,21 @@
   .lista li:first-child{border-top:0}
   .lista li:nth-child(odd){background:var(--card2)}
   .lista li span{font-weight:600;color:var(--sub);font-size:13px}
-  .pc{padding:20px;border-top:6px solid var(--laranja)}
-  .pc .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .pc{position:relative;padding:22px 20px 20px;border-top:6px solid var(--c)}
+  .p30{--c:#7d6fd6}.p60{--c:#EF9F27}
+  .pc h3{font-size:20px;margin-top:6px}
+  .pc .sub{color:var(--sub);font-size:14px}
+  .selo{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--c);color:#fff;font-weight:700;font-size:18px;letter-spacing:.5px}
+  .ftit{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--sub);margin:18px 0 10px}
+  .barras{display:grid;gap:8px}
+  .barra{display:grid;grid-template-columns:150px 1fr 48px;align-items:center;gap:10px;font-size:14px;font-weight:600}
+  .barra div{height:16px;border-radius:99px;background:#eceef6;overflow:hidden}
+  .barra div i{display:block;height:100%;width:0;border-radius:99px;background:var(--c,#7d6fd6);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+  .visto .barra div i{width:var(--w)}
+  .barra b{text-align:right}
+  .fonte{font-size:12px!important;margin-top:10px}
+  .btns-gta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .btns-gta p{flex:1 1 300px;color:var(--sub);font-size:14px}
   @media(max-width:860px){.fatos{grid-template-columns:1fr 1fr}.duas{grid-template-columns:1fr}.hero svg{display:none}}
 </style>
 </head>
@@ -40,7 +53,7 @@
 <main class="wrap">
   <div class="hero">
     <h1>Seu PC vai rodar GTA 6?</h1>
-    <p>O que é oficial, o golpe que está rolando e o PC que, a princípio, já atende o jogo, usando o console como régua.</p>
+    <p>O que é oficial, o golpe que está rolando e duas configurações, para 30 e para 60 FPS, usando o console como régua.</p>
     <svg viewBox="0 0 300 200"><circle class="sol" cx="150" cy="120" r="70" fill="#FAC775"/><g fill="#2d2a46"><rect x="20" y="110" width="30" height="90"/><rect x="55" y="80" width="26" height="120"/><rect x="86" y="125" width="34" height="75"/><rect x="190" y="95" width="28" height="105"/><rect x="222" y="60" width="24" height="140"/><rect x="250" y="120" width="34" height="80"/></g><path d="M0 200 Q150 150 300 200" fill="#1b1d2b"/></svg>
   </div>
 
@@ -54,11 +67,20 @@
   </section>
 
   <section>
+    <div class="card regua"><h2>O console <em>como régua</em></h2><p id="regua"></p>
+      <h3 class="ftit">Força da placa de vídeo, com o PS5 valendo 1x</h3>
+      <div class="barras" id="barras"></div>
+      <p class="fonte">Desempenho relativo da TechPowerUp, com a placa do PS5 comparada a uma RTX 2060 Super (Digital Foundry).</p></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><div><h2>Duas <em>configurações</em></h2><p>A princípio, com base no console. Os requisitos oficiais ainda não existem</p></div></div>
     <div class="duas">
-      <div class="card regua"><h2>O console <em>como régua</em></h2><p id="regua"></p><p>Teste hoje: abra um monitor de desempenho e jogue um mundo aberto pesado, como o GTA 5. Se o uso da placa ficar abaixo de 90%, o limite do seu PC é o processador.</p></div>
-      <div class="card pc"><h2>O PC que, a princípio, <em>atende</em></h2><ul class="lista" id="pc"></ul>
-        <div class="btns"><a class="btn" href="testa.html">Testar o meu PC</a><a class="btn lar" href="montar.html">Ver PCs prontos</a></div></div>
+      <div class="card pc p30"><span class="selo">30 FPS</span><h3>Igual ou melhor que o console</h3><p class="sub">Roda como no PS5, com folga na placa de vídeo</p><ul class="lista" id="pc30"></ul></div>
+      <div class="card pc p60"><span class="selo">60 FPS</span><h3>Mirando os 60 FPS</h3><p class="sub">Processador com cache extra e placa com mais de 2,5x o console</p><ul class="lista" id="pc60"></ul></div>
     </div>
+    <p class="aviso">⚠️ Ninguém consegue garantir 60 FPS antes dos requisitos oficiais. Como quem segura o console nos 30 FPS é o processador (Digital Foundry), a configuração de 60 FPS investe primeiro nele, com um Ryzen X3D, e usa uma placa com mais de 2,5 vezes a força do console.</p>
+    <div class="btns-gta"><a class="btn" href="testa.html">Testar o meu PC</a><a class="btn lar" href="montar.html">Ver PCs prontos</a><p>Teste hoje: jogue um mundo aberto pesado, como o GTA 5, com um monitor de desempenho. Se o uso da placa ficar abaixo de 90%, o limite do seu PC é o processador.</p></div>
   </section>
 
   <section>
@@ -76,7 +98,12 @@ const T = window.GIRO_CONTEUDO.gta6;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 document.getElementById('fatos').innerHTML = T.fatos.map(([n, d]) => `<div class="card fato"><b>${esc(n)}</b><p>${esc(d)}</p></div>`).join('');
 document.getElementById('regua').textContent = T.regua;
-document.getElementById('pc').innerHTML = T.pc.map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('');
+const li = ([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`;
+document.getElementById('pc30').innerHTML = T.pc30.map(li).join('');
+document.getElementById('pc60').innerHTML = T.pc60.map(li).join('');
+const max = Math.max(...T.forca.map(f => f[1]));
+document.getElementById('barras').innerHTML = T.forca.map(([n, x], i) =>
+  `<div class="barra"><span>${esc(n)}</span><div><i style="--w:${x / max * 100}%;--c:${i === 0 ? '#9a9cb3' : x >= 2.5 ? '#EF9F27' : '#7d6fd6'}"></i></div><b>${x.toLocaleString('pt-BR')}x</b></div>`).join('');
 document.getElementById('vids').innerHTML = T.videos.map(v =>
   `<a class="vid" href="https://www.youtube.com/${v.longo ? 'watch?v=' : 'shorts/'}${v.yt}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt=""><i></i>${v.longo ? '<em>Vídeo longo</em>' : ''}<span>${esc(v.titulo)}</span></a>`).join('');
 if (window.girosurge) document.querySelectorAll('main section').forEach(window.girosurge);

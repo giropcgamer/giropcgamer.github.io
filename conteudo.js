@@ -110,6 +110,8 @@ window.GIRO_CONTEUDO = {
       ['19 meses', 'Foi a espera do GTA 5 entre o console e o PC']
     ],
     regua: 'O PlayStation 5 tem processador de 8 núcleos e uma placa parecida com uma RTX 2060 Super, segundo a Digital Foundry. E a Digital Foundry diz que quem segura o console nos 30 FPS é o processador, que calcula cada pessoa e carro da cidade.',
-    pc: [['Processador', 'Ryzen 7 7700 (8 núcleos)'], ['Placa de vídeo', 'RTX 5060 Ti ou RX 9060 XT de 16 GB'], ['Memória', '16 GB em dois pentes'], ['SSD', 'NVMe de 1 TB (no console, o jogo já ocupa uns 212 GB)'], ['Fonte', '600 W com selo 80 Plus']]
+    pc30: [['Processador', 'Ryzen 7 7700 (8 núcleos, como o console)'], ['Placa de vídeo', 'RTX 5060 Ti ou RX 9060 XT de 16 GB'], ['Memória', '16 GB em dois pentes'], ['SSD', 'NVMe de 1 TB (no console, o jogo já ocupa uns 212 GB)'], ['Fonte', '600 W com selo 80 Plus']],
+    pc60: [['Processador', 'Ryzen 7 9800X3D ou 7800X3D (cache extra)'], ['Placa de vídeo', 'RX 9070 16 GB ou RTX 5070'], ['Memória', '16 GB em dois pentes (32 GB se o orçamento deixar)'], ['SSD', 'NVMe de 1 TB'], ['Fonte', '750 W 80 Plus Gold com análise']],
+    forca: [['PS5 (régua)', 1.0], ['RTX 5060 Ti 16 GB', 1.9], ['RX 9060 XT 16 GB', 1.8], ['RTX 5070', 2.5], ['RX 9070', 2.7]]
   }
 };

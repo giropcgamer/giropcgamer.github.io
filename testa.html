@@ -63,9 +63,7 @@
   .prod b{font-size:17px;font-weight:600}
   .prod p{color:var(--sub);font-size:14px;margin:4px 0 0}
   .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .btns a,.btns span{flex:1;min-width:120px;text-align:center;padding:11px 8px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none}
   .ml{background:#FFE600;color:#2d3277} .amz{background:var(--laranja);color:#1b1b1b} .kb{background:#0060b1;color:#fff}
-  .btns span{background:transparent;border:1px dashed var(--linha);color:var(--sub);font-weight:600}
   .aviso{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(250,199,117,.08);border:1px solid rgba(250,199,117,.25);color:#e9d9b8;font-size:13px}
   .fontes{color:var(--sub);font-size:12px;margin-top:12px}
   footer{padding:34px 0 46px;text-align:center;color:var(--sub);font-size:13px}
@@ -198,8 +196,8 @@ function produtos(secao, filtro){
   const s = G.secoes.find(x => x.id === secao); if (!s) return [];
   return s.produtos.filter(p => !filtro || filtro(p));
 }
-const btn = (url, cls, txt) => url ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="sponsored noopener">${txt}</a>` : '';
-const cartao = p => `<div class="prod"><b>${esc(p.nome)}</b><p>${esc(p.porque)}</p><div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div></div>`;
+const btn = (url, cls) => window.giroLoja(url ? esc(url) : '', cls);
+const cartao = p => `<div class="prod"><b>${esc(p.nome)}</b><p>${esc(p.porque)}</p><div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div><p class="lojas-seg">Você compra direto no site oficial da loja</p></div>`;
 
 function testa(pc, jogo){
   // para cada nível, vê quais peças atendem
