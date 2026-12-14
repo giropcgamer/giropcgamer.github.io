@@ -1,0 +1,153 @@
+// Gerado por atualizar_videos_site.py: não edite à mão.
+window.GIRO_VIDEOS = [
+ {
+  "yt": "VzhQ6FO4l34",
+  "titulo": "Seu PC tá rodando com o freio de mão puxado",
+  "data": "2026-12-14",
+  "tipo": "short"
+ },
+ {
+  "yt": "MWFKQFBLIEM",
+  "titulo": "Mais FPS sem gastar NADA: o guia completo (Windows, BIOS e jogo)",
+  "data": "2026-12-14",
+  "tipo": "longo"
+ },
+ {
+  "yt": "31evpsuqgNY",
+  "titulo": "Pasta térmica: quando trocar e qual usar?",
+  "data": "2026-12-14",
+  "tipo": "short"
+ },
+ {
+  "yt": "sRXeKzurjxg",
+  "titulo": "Por que o jogo engasga com 100 FPS?",
+  "data": "2026-12-13",
+  "tipo": "short"
+ },
+ {
+  "yt": "EFu2_CpFYAU",
+  "titulo": "Por que a imagem do jogo rasga?",
+  "data": "2026-12-13",
+  "tipo": "short"
+ },
+ {
+  "yt": "41sqgjNvKAI",
+  "titulo": "Trocar o SSD SATA por NVMe dá FPS?",
+  "data": "2026-12-12",
+  "tipo": "short"
+ },
+ {
+  "yt": "GIu78FDnnFI",
+  "titulo": "Ray Tracing vale a pena?",
+  "data": "2026-12-12",
+  "tipo": "short"
+ },
+ {
+  "yt": "DfXvQLDRm2c",
+  "titulo": "16 GB de RAM ainda dão conta?",
+  "data": "2026-12-11",
+  "tipo": "short"
+ },
+ {
+  "yt": "V1-h6FNp2Sk",
+  "titulo": "Seus 200 FPS são de verdade?",
+  "data": "2026-12-11",
+  "tipo": "short"
+ },
+ {
+  "yt": "Y_pVwqX4LsM",
+  "titulo": "Peças de PC caras: 5 erros que você não pode cometer na compra",
+  "data": "2026-12-10",
+  "tipo": "longo"
+ },
+ {
+  "yt": "s3mPc43LMs8",
+  "titulo": "Peças caras: 5 erros que jogam dinheiro fora",
+  "data": "2026-12-10",
+  "tipo": "short"
+ },
+ {
+  "yt": "FMl9WIfwVI8",
+  "titulo": "Game Awards 2026: o PC que roda os indicados",
+  "data": "2026-12-10",
+  "tipo": "short"
+ },
+ {
+  "yt": "9THUL2DDzog",
+  "titulo": "Seu PC está virando uma air fryer?",
+  "data": "2026-12-09",
+  "tipo": "short"
+ },
+ {
+  "yt": "EDsiDYUlQdM",
+  "titulo": "Essa placa de vídeo barata é golpe?",
+  "data": "2026-12-08",
+  "tipo": "short"
+ },
+ {
+  "yt": "QJpycpoe8EU",
+  "titulo": "Esse botão dá FPS de graça: DLSS e FSR",
+  "data": "2026-12-08",
+  "tipo": "short"
+ },
+ {
+  "yt": "gAH9650yLHg",
+  "titulo": "GTA 6 no PC: prepare seu PC desde já (o que é oficial e o que checar)",
+  "data": "2026-12-07",
+  "tipo": "longo"
+ },
+ {
+  "yt": "9cDvyb8rT9k",
+  "titulo": "Essa peça pode queimar sua placa de vídeo",
+  "data": "2026-12-07",
+  "tipo": "short"
+ },
+ {
+  "yt": "2JS1IMy3CHg",
+  "titulo": "Esse botão do Windows dá FPS de verdade?",
+  "data": "2026-12-06",
+  "tipo": "short"
+ },
+ {
+  "yt": "3rCgPO9H0zE",
+  "titulo": "A RAM ficou 5x mais cara. A culpa é da IA",
+  "data": "2026-12-06",
+  "tipo": "short"
+ },
+ {
+  "yt": "93DBMJTcq3Q",
+  "titulo": "A configuração que mais derruba seu FPS",
+  "data": "2026-12-05",
+  "tipo": "short"
+ },
+ {
+  "yt": "BLLvTuSi-4M",
+  "titulo": "Seu PC vai rodar GTA 6?",
+  "data": "2026-12-05",
+  "tipo": "short"
+ },
+ {
+  "yt": "0sC2Rr-3PLA",
+  "titulo": "Trocou de placa e o FPS não subiu? É gargalo",
+  "data": "2026-12-04",
+  "tipo": "short"
+ },
+ {
+  "yt": "1-FcZ48iq1w",
+  "titulo": "Jogo engasgando? Pode ser a VRAM",
+  "data": "2026-12-04",
+  "tipo": "short"
+ },
+ {
+  "yt": "h2TIzue91zA",
+  "titulo": "Sua RAM está roubando FPS? DDR4 x DDR5 no GTA e Marvel Rivals",
+  "data": "2026-12-03",
+  "tipo": "longo"
+ },
+ {
+  "yt": "L8vYziBLpNU",
+  "titulo": "Sua RAM está roubando FPS? DDR4 x DDR5",
+  "data": "2026-12-03",
+  "tipo": "short"
+ }
+];

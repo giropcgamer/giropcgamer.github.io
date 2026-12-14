@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC para GTA 6 | Giro PC Gamer</title>
+<meta name="description" content="GTA 6 no PC: o que é oficial, o golpe do download e o PC que, a princípio, atende o jogo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .hero{position:relative;overflow:hidden;margin-top:26px;padding:34px 30px;border-radius:22px;color:#fff;background:linear-gradient(120deg,#ff5f8f,#7d6fd6 55%,#2d2a46);box-shadow:0 14px 34px rgba(125,111,214,.35)}
+  .hero h1{margin:0 0 8px;color:#fff;font-size:34px}
+  .hero p{max-width:620px;opacity:.92;font-size:17px}
+  .hero svg{position:absolute;right:-10px;bottom:-6px;width:340px;opacity:.9}
+  .sol{animation:pulsa 3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+  @keyframes pulsa{50%{transform:scale(1.06)}}
+  .fatos{grid-template-columns:repeat(4,1fr)}
+  .fato{padding:18px;text-align:center}
+  .fato b{display:block;font-size:30px;font-weight:700;color:var(--roxo);line-height:1.1}
+  .fato p{font-size:14px;color:var(--sub);margin-top:6px}
+  .alerta{display:flex;gap:16px;align-items:flex-start;padding:20px;border-left:6px solid #e86a6a}
+  .alerta i{font-style:normal;font-size:34px}
+  .alerta b{display:block;font-size:19px;margin-bottom:4px}
+  .alerta p{color:var(--sub);margin-bottom:10px}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .regua{padding:20px}
+  .regua p{color:var(--sub);font-size:15px;margin-top:6px}
+  .lista{list-style:none;border:1px solid var(--linha);border-radius:12px;overflow:hidden;margin-top:10px}
+  .lista li{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 12px;font-size:15px;border-top:1px solid var(--linha)}
+  .lista li:first-child{border-top:0}
+  .lista li:nth-child(odd){background:var(--card2)}
+  .lista li span{font-weight:600;color:var(--sub);font-size:13px}
+  .pc{padding:20px;border-top:6px solid var(--laranja)}
+  .pc .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  @media(max-width:860px){.fatos{grid-template-columns:1fr 1fr}.duas{grid-template-columns:1fr}.hero svg{display:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="hero">
+    <h1>Seu PC vai rodar GTA 6?</h1>
+    <p>O que é oficial, o golpe que está rolando e o PC que, a princípio, já atende o jogo, usando o console como régua.</p>
+    <svg viewBox="0 0 300 200"><circle class="sol" cx="150" cy="120" r="70" fill="#FAC775"/><g fill="#2d2a46"><rect x="20" y="110" width="30" height="90"/><rect x="55" y="80" width="26" height="120"/><rect x="86" y="125" width="34" height="75"/><rect x="190" y="95" width="28" height="105"/><rect x="222" y="60" width="24" height="140"/><rect x="250" y="120" width="34" height="80"/></g><path d="M0 200 Q150 150 300 200" fill="#1b1d2b"/></svg>
+  </div>
+
+  <section>
+    <div class="sec-h"><div><h2>O que é <em>oficial</em></h2></div></div>
+    <div class="grade fatos" id="fatos"></div>
+  </section>
+
+  <section>
+    <div class="card alerta"><i>🚫</i><div><b>Não existe GTA 6 de PC pra baixar</b><p>A versão de PC nem foi anunciada. Arquivos vazados do console circularam, e a Take-Two já derrubou mais de 3 mil projetos no GitHub. Site que oferece download ou chave de PC é golpe e pode instalar vírus que rouba suas senhas e sua conta da Steam.</p><a class="vbtn" href="https://www.youtube.com/shorts/BLLvTuSi-4M" target="_blank" rel="noopener"><i></i>Ver o vídeo</a></div></div>
+  </section>
+
+  <section>
+    <div class="duas">
+      <div class="card regua"><h2>O console <em>como régua</em></h2><p id="regua"></p><p>Teste hoje: abra um monitor de desempenho e jogue um mundo aberto pesado, como o GTA 5. Se o uso da placa ficar abaixo de 90%, o limite do seu PC é o processador.</p></div>
+      <div class="card pc"><h2>O PC que, a princípio, <em>atende</em></h2><ul class="lista" id="pc"></ul>
+        <div class="btns"><a class="btn" href="testa.html">Testar o meu PC</a><a class="btn lar" href="montar.html">Ver PCs prontos</a></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><div><h2>Os <em>vídeos</em></h2></div></div>
+    <div class="vids" id="vids"></div>
+    <p class="aviso">Requisitos oficiais de PC ainda não existem. Esta página é atualizada quando a Rockstar anunciar.</p>
+  </section>
+</main>
+<footer><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games</footer>
+
+<script src="dados.js"></script><script src="conteudo.js"></script>
+<script src="layout.js"></script>
+<script>
+const T = window.GIRO_CONTEUDO.gta6;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+document.getElementById('fatos').innerHTML = T.fatos.map(([n, d]) => `<div class="card fato"><b>${esc(n)}</b><p>${esc(d)}</p></div>`).join('');
+document.getElementById('regua').textContent = T.regua;
+document.getElementById('pc').innerHTML = T.pc.map(([k, v]) => `<li><span>${k}</span>${esc(v)}</li>`).join('');
+document.getElementById('vids').innerHTML = T.videos.map(v =>
+  `<a class="vid" href="https://www.youtube.com/${v.longo ? 'watch?v=' : 'shorts/'}${v.yt}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg" alt=""><i></i>${v.longo ? '<em>Vídeo longo</em>' : ''}<span>${esc(v.titulo)}</span></a>`).join('');
+if (window.girosurge) document.querySelectorAll('main section').forEach(window.girosurge);
+</script>
+</body>
+</html>

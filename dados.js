@@ -130,6 +130,26 @@ window.GIRO = {
         { nome: "Arctic MX-4", porque: "Não condutiva e dura até 8 anos, segundo a Arctic", ml: "https://meli.la/2EL9obE", amz: "https://www.amazon.com.br/s?k=Arctic+MX-4&tag=giropcgamer-20" },
         { nome: "Noctua NT-H2", porque: "Citada no vídeo; dura até 5 anos, segundo a Noctua", ml: "https://meli.la/2rfMU4w", amz: "https://www.amazon.com.br/s?k=Noctua+NT-H2&tag=giropcgamer-20" }
       ]
+    },
+    {
+      id: "perifericos",
+      nome: "Periféricos",
+      cor: "#e86a9a",
+      icone: "perif",
+      videos: [],
+      dicas: [
+        "Mouse: sensor bom e peso leve valem mais que botão a mais e luz RGB",
+        "Teclado: mecânico dura mais e responde igual em todas as teclas; tamanho menor sobra espaço pro mouse",
+        "Headset: conforto em sessão longa e microfone claro pesam mais que o \"7.1 virtual\" da caixa"
+      ],
+      produtos: [
+        { nome: "Mouse Logitech G305 Lightspeed", porque: "Sem fio, leve e com sensor de jogo; a RTINGS o aponta como o melhor mouse gamer barato", ml: "", amz: "https://www.amazon.com.br/s?k=Logitech+G305+Lightspeed&tag=giropcgamer-20" },
+        { nome: "Mouse Redragon M916 Pro", porque: "Opção de entrada escolhida como o melhor mouse gamer barato pelo Tom's Guide", ml: "", amz: "https://www.amazon.com.br/s?k=Redragon+M916+Pro&tag=giropcgamer-20" },
+        { nome: "Teclado Corsair K70 Core", porque: "Mecânico, tamanho completo; a RTINGS o aponta como o melhor teclado gamer barato", ml: "", amz: "https://www.amazon.com.br/s?k=Corsair+K70+Core&tag=giropcgamer-20" },
+        { nome: "Teclado Corsair K65 Pro Mini", porque: "Compacto (65%), sobra espaço pro mouse; recomendado pela RTINGS para quem joga", ml: "", amz: "https://www.amazon.com.br/s?k=Corsair+K65+Pro+Mini&tag=giropcgamer-20" },
+        { nome: "Headset Logitech G432", porque: "Com fio, leve e barato; já foi o melhor headset gamer barato nos testes da RTINGS", ml: "", amz: "https://www.amazon.com.br/s?k=Logitech+G432&tag=giropcgamer-20" },
+        { nome: "Headset Corsair HS55 Stereo", porque: "Confortável e com microfone claro; foi a escolha de headset barato da PC Gamer", ml: "", amz: "https://www.amazon.com.br/s?k=Corsair+HS55+Stereo&tag=giropcgamer-20" }
+      ]
     }
   ]
 };

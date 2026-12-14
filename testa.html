@@ -274,7 +274,7 @@ function render(pc, jogo){
     const ps = produtos('placa');
     troca = `<p><b>Só a placa de vídeo.</b> ${g.k==='vram' ? `O jogo pede ${nv.vram} GB de VRAM no "${esc(nv.n)}" e a sua tem ${pc.vram} GB.` : `A sua placa está abaixo do que o estúdio pede no "${esc(nv.n)}".`} O resto do PC acompanha.</p>`
       + ps.map(cartao).join('')
-      + `<p class="sub">Antes de comprar, confira se a sua fonte aguenta a placa nova (veja a seção <a href="index.html#fonte">Fonte</a>).</p>`;
+      + `<p class="sub">Antes de comprar, confira se a sua fonte aguenta a placa nova (veja a seção <a href="produtos.html#fonte">Fonte</a>).</p>`;
   } else if (g.k==='cpu'){
     const am4 = /Ryzen \d [1-5]\d{3}/.test(pc.cpu);
     const alvoCpu = reguaCpu(nv.cpu) * TOL;

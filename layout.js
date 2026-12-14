@@ -30,9 +30,15 @@
     <text x="1522" y="230" font-family="Inter,system-ui,sans-serif" font-size="46" fill="#cfcde3">Gamer</text>
   </svg>`;
   const PAGINAS = [
-    { href: 'testa.html', pre: 'Teste o seu PC', nome: 'Meu PC roda?', il: IL.testa },
-    { href: 'sobre.html', pre: 'Conheça o canal', nome: 'Quem sou eu', il: IL.sobre },
-    { href: 'index.html', pre: 'Compre com segurança', nome: 'Produtos validados', il: IL.produtos }
+    { href: 'testa.html', pre: 'Teste grátis em segundos', nome: 'Meu PC roda?', il: IL.testa },
+    { href: 'produtos.html', pre: 'Amazon, Mercado Livre e KaBuM!', nome: 'Produtos validados', il: IL.produtos }
+  ];
+  const MENU = [
+    { href: 'index.html', nome: 'Início', ic: '🏠' },
+    { href: 'montar.html', nome: 'Monte seu PC', ic: '🖥️' },
+    { href: 'dicas.html', nome: 'Dicas e dúvidas', ic: '💡' },
+    { href: 'gta6.html', nome: 'PC para GTA 6', ic: '🎮' },
+    { href: 'sobre.html', nome: 'Quem sou eu', ic: '👋' }
   ];
   const REDES = {
     youtube: ['YouTube', '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#e33"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>'],
@@ -51,7 +57,14 @@
   .redes-top a{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(18,20,31,.75);border:1px solid #33385a;backdrop-filter:blur(4px)}
   .redes-top a:hover{border-color:#9184d9}
   .redes-top svg{width:19px;height:19px}
-  .cards-nav{max-width:1100px;margin:0 auto;padding:34px 18px 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .cards-nav{max-width:1100px;margin:0 auto;padding:34px 18px 6px;display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  .cards-nav a{min-height:122px}
+  .cards-nav svg{width:150px;height:124px}
+  .cards-nav b{font-size:28px}
+  .menu2{max-width:1100px;margin:14px auto 0;padding:0 18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .menu2 a{display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #e3e4ee;box-shadow:0 3px 10px rgba(27,29,43,.06);color:#1b1d2b;font-weight:600;font-size:15px;text-decoration:none;transition:transform .15s,border-color .15s}
+  .menu2 a:hover{transform:translateY(-2px);border-color:#9184d9}
+  .menu2 a.on{background:#7d6fd6;border-color:#7d6fd6;color:#fff}
   .cards-nav a{position:relative;display:flex;align-items:center;gap:6px;min-height:104px;margin-top:14px;padding:10px 16px 10px 0;border-radius:16px;background:#1f2235;border:2px solid #EF9F27;text-decoration:none;color:#ecebf5;transition:transform .15s,box-shadow .15s}
   .cards-nav a:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(239,159,39,.18)}
   .cards-nav a.on{background:linear-gradient(135deg,rgba(145,132,217,.30),rgba(31,34,53,1) 70%);border-color:#9184d9}
@@ -60,7 +73,12 @@
   .cards-nav b{display:block;font-size:22px;line-height:1.1;font-weight:700;text-transform:uppercase;color:#EF9F27}
   .cards-nav a.on b{color:#FAC775}
   @media(max-width:860px){
-    .cards-nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(250px,78%);overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 14px 4px;gap:12px;scrollbar-width:none}
+    .cards-nav{grid-template-columns:1fr 1fr;padding:22px 12px 4px;gap:10px}
+    .cards-nav a{flex-direction:column;align-items:flex-start;min-height:0;padding:0 12px 12px;text-align:left}
+    .cards-nav a svg{width:96px!important;height:80px!important;margin:-18px 0 0 -6px!important}
+    .cards-nav small{font-size:10px;letter-spacing:1px}
+    .menu2{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:0 12px}
+    .menu2 a{flex:none;font-size:14px;padding:9px 14px}
     .cards-nav a{scroll-snap-align:start;min-height:88px}
     .cards-nav svg{width:104px;height:88px;margin-top:-24px}
     .cards-nav b{font-size:18px}
@@ -92,9 +110,10 @@
   topo.innerHTML =
     `<a class="banner" href="index.html" aria-label="Giro PC Gamer: início">${LOGO}</a><div class="banner-faixa"></div>
      <div class="redes-top">${Object.keys(REDES).filter(k => redes[k]).map(k => `<a href="${redes[k]}" target="_blank" rel="noopener" aria-label="${REDES[k][0]}" title="${REDES[k][0]}">${REDES[k][1]}</a>`).join('')}</div>
+     <nav class="menu2">${MENU.map(m => `<a href="${m.href}" class="${m.href === aqui ? 'on' : ''}"><span>${m.ic}</span>${m.nome}</a>`).join('')}</nav>
      <nav class="cards-nav">${PAGINAS.map(p => `<a href="${p.href}" class="${p.href === aqui ? 'on' : ''}">${p.il}<span><small>${p.pre}</small><b>${p.nome}</b></span></a>`).join('')}</nav>`;
   document.body.prepend(topo);
-  const on = topo.querySelector('.cards-nav a.on');
+  const on = topo.querySelector('.menu2 a.on');
   // animação de entrada ao rolar
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
   window.girosurge = el => { el.classList.add('surge'); io ? io.observe(el) : el.classList.add('visto'); };

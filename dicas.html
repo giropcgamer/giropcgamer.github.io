@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicas e dúvidas | Giro PC Gamer</title>
+<meta name="description" content="Checklist para ganhar FPS de graça, golpes para evitar, dicionário gamer e as perguntas mais comuns.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+  .atalho{padding:16px;text-decoration:none;display:flex;flex-direction:column;gap:4px;border-top:5px solid var(--c);transition:transform .2s}
+  .atalho:hover{transform:translateY(-3px)}
+  .atalho i{font-style:normal;font-size:28px}
+  .atalho b{font-size:16px}
+  .atalho span{font-size:13px;color:var(--sub)}
+  .check{list-style:none;display:grid;gap:10px}
+  .check li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;cursor:pointer;user-select:none;transition:background .2s}
+  .check li .box{width:28px;height:28px;flex:none;border-radius:9px;border:2px solid var(--verde);display:grid;place-items:center;color:#fff;font-weight:700;transition:background .2s}
+  .check li.ok{background:#eefaf5}
+  .check li.ok .box{background:var(--verde)}
+  .check li.ok .box:after{content:"✓"}
+  .check b{display:block;font-size:16px}
+  .check p{font-size:14px;color:var(--sub);margin:2px 0 6px}
+  .prog{height:10px;border-radius:99px;background:#e3e4ee;overflow:hidden;margin:4px 0 14px}
+  .prog div{height:100%;width:0;background:linear-gradient(90deg,#3fb38f,#7d6fd6);transition:width .4s}
+  .golpes{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .golpe{padding:18px;border-left:6px solid #e86a6a}
+  .golpe b{display:block;font-size:17px;margin-bottom:6px}
+  .golpe b:before{content:"🚫 "}
+  .golpe p{font-size:14px;color:var(--sub);margin-bottom:10px}
+  .busca{width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--linha);font:500 16px Inter,sans-serif;margin-bottom:14px;background:#fff}
+  .busca:focus{outline:2px solid var(--roxo);border-color:transparent}
+  .dic{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .termo{padding:14px 16px}
+  .termo b{display:block;font-size:16px;color:var(--roxo)}
+  .termo p{font-size:14px;color:var(--sub);margin:3px 0 8px}
+  .faq{display:grid;gap:10px}
+  .faq details{padding:0;overflow:hidden}
+  .faq summary{list-style:none;cursor:pointer;padding:15px 18px;font-weight:600;font-size:16px;display:flex;justify-content:space-between;gap:12px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary:after{content:"+";font-size:22px;line-height:1;color:var(--roxo);transition:transform .2s}
+  .faq details[open] summary:after{transform:rotate(45deg)}
+  .faq .resp{padding:0 18px 16px;color:var(--sub);font-size:15px}
+  .faq .resp a{margin-top:8px}
+  @media(max-width:800px){.atalhos{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Dicas e <em>dúvidas</em></h1>
+  <p class="lead">Tudo o que a gente já explicou nos vídeos, num lugar só. Cada dica tem o vídeo com o teste e a fonte.</p>
+  <div class="atalhos">
+    <a class="card atalho" href="#checklist" style="--c:#3fb38f"><i>✅</i><b>Configura direito</b><span>FPS de graça, antes de gastar</span></a>
+    <a class="card atalho" href="#golpes" style="--c:#e86a6a"><i>🚫</i><b>Não caia nessa</b><span>Golpes e ciladas</span></a>
+    <a class="card atalho" href="#dicionario" style="--c:#7d6fd6"><i>📖</i><b>Dicionário gamer</b><span>VRAM, gargalo, XMP…</span></a>
+    <a class="card atalho" href="#faq" style="--c:#EF9F27"><i>❓</i><b>Perguntas da galera</b><span>As dúvidas mais comuns</span></a>
+  </div>
+
+  <section id="checklist">
+    <div class="sec-h"><div><h2>Configura direito <em>(grátis)</em></h2><p>Marque o que você já fez. Fica salvo neste navegador</p></div><a class="vbtn" id="longo" target="_blank" rel="noopener"><i></i>Guia completo (vídeo longo)</a></div>
+    <div class="prog"><div id="prog"></div></div>
+    <ul class="check" id="check"></ul>
+  </section>
+
+  <section id="golpes">
+    <div class="sec-h"><div><h2>Não caia <em>nessa</em></h2><p>Golpes e ciladas que a gente já mostrou</p></div></div>
+    <div class="grade golpes" id="golpesg"></div>
+  </section>
+
+  <section id="dicionario">
+    <div class="sec-h"><div><h2>Dicionário <em>gamer</em></h2><p>Cada termo em uma frase, com o vídeo que explica</p></div></div>
+    <input class="busca" id="busca" placeholder="Procure um termo: VRAM, gargalo, DLSS…">
+    <div class="grade dic" id="dic"></div>
+  </section>
+
+  <section id="faq">
+    <div class="sec-h"><div><h2>Perguntas da <em>galera</em></h2><p>As dúvidas que mais aparecem nos comentários</p></div></div>
+    <div class="faq" id="faqg"></div>
+  </section>
+</main>
+<footer><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games</footer>
+
+<script src="dados.js"></script><script src="conteudo.js"></script>
+<script src="layout.js"></script>
+<script>
+const C = window.GIRO_CONTEUDO;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LONGOS = ['MWFKQFBLIEM', 'h2TIzue91zA', 'gAH9650yLHg', 'Y_pVwqX4LsM'];
+const url = id => 'https://www.youtube.com/' + (LONGOS.includes(id) ? 'watch?v=' : 'shorts/') + id;
+const vbtn = (id, txt = 'Ver o vídeo') => `<a class="vbtn" href="${url(id)}" target="_blank" rel="noopener"><i></i>${txt}</a>`;
+
+document.getElementById('longo').href = url(C.checklistLongo);
+const feitos = new Set(JSON.parse(localStorage.getItem('giro-check') || '[]'));
+const ck = document.getElementById('check');
+ck.innerHTML = C.checklist.map((c, i) => `<li class="card ${feitos.has(i) ? 'ok' : ''}" data-i="${i}"><span class="box"></span><div><b>${esc(c.t)}</b><p>${esc(c.d)}</p>${vbtn(c.yt)}</div></li>`).join('');
+const prog = () => document.getElementById('prog').style.width = (feitos.size / C.checklist.length * 100) + '%';
+ck.addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const li = e.target.closest('li'); if (!li) return;
+  const i = +li.dataset.i; feitos.has(i) ? feitos.delete(i) : feitos.add(i);
+  li.classList.toggle('ok'); localStorage.setItem('giro-check', JSON.stringify([...feitos])); prog();
+});
+prog();
+
+document.getElementById('golpesg').innerHTML = C.golpes.map(g => `<div class="card golpe"><b>${esc(g.t)}</b><p>${esc(g.d)}</p>${vbtn(g.yt)}</div>`).join('');
+
+const dic = document.getElementById('dic');
+const mostraDic = q => {
+  const n = q.trim().toLowerCase();
+  dic.innerHTML = C.dicionario.filter(([t, d]) => !n || (t + ' ' + d).toLowerCase().includes(n))
+    .map(([t, d, yt]) => `<div class="card termo"><b>${esc(t)}</b><p>${esc(d)}</p>${vbtn(yt)}</div>`).join('') || '<p class="lead">Nenhum termo encontrado.</p>';
+};
+document.getElementById('busca').addEventListener('input', e => mostraDic(e.target.value));
+mostraDic('');
+
+document.getElementById('faqg').innerHTML = C.faq.map(([p, r, yt]) =>
+  `<details class="card"><summary>${esc(p)}</summary><div class="resp"><p>${esc(r)}</p>${vbtn(yt, 'Ver o vídeo que explica')}</div></details>`).join('');
+
+if (window.girosurge) document.querySelectorAll('main section').forEach(window.girosurge);
+</script>
+</body>
+</html>

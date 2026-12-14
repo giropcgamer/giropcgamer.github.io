@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produtos validados | Giro PC Gamer</title>
+<meta name="description" content="As peças que o Giro PC Gamer explica nos vídeos, com as dicas de como escolher e onde comprar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#161826;--card:#1f2235;--card2:#262a40;--linha:#33385a;--roxo:#9184d9;--laranja:#EF9F27;--verde:#5DCAA5;--amarelo:#FAC775;--txt:#ecebf5;--sub:#a9a8c2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;line-height:1.5;
+       background-image:radial-gradient(circle at 50% -10%,rgba(145,132,217,.28),transparent 55%)}
+  a{color:inherit}
+  .wrap{max-width:980px;margin:0 auto;padding:0 18px}
+  header{padding:34px 0 10px}
+  .marca{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+  .marca svg{width:54px;height:54px}
+  .marca b{font-size:34px;font-weight:700;letter-spacing:-.5px}
+  .marca b span{color:var(--roxo)}
+  .marca small{display:block;font-size:13px;font-weight:600;color:var(--sub);letter-spacing:3px;text-transform:uppercase;margin-top:-4px}
+  h1{font-size:28px;font-weight:700;margin:22px 0 6px;line-height:1.2}
+  h1 em{font-style:normal;color:var(--amarelo)}
+  .lead{color:var(--sub);font-size:16px}
+  .lead a{color:var(--roxo);font-weight:700}
+  .redes{display:flex;gap:10px;justify-content:center;margin:20px 0 4px;flex-wrap:wrap}
+  .redes a,.redes span{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--card);border:1px solid var(--linha);text-decoration:none;font-weight:600;font-size:14px}
+  .redes a:hover{border-color:var(--roxo)}
+  .redes span{opacity:.5}
+  .redes svg{width:18px;height:18px}
+  .aviso{margin:20px 0 0;padding:12px 14px;border-radius:12px;background:rgba(250,199,117,.08);border:1px solid rgba(250,199,117,.25);color:#e9d9b8;font-size:13px}
+  nav.cats{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(27,29,43,.06);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha);margin-top:22px}
+  nav.cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+  nav.cats a{flex:none;padding:8px 14px;border-radius:999px;background:var(--card2);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+  nav.cats a:hover{background:var(--roxo);color:#fff}
+  section{padding:34px 0 8px}
+  .sec-topo{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .sec-topo .ic{width:58px;height:58px;flex:none;border-radius:16px;display:grid;place-items:center;background:var(--card)}
+  .sec-topo .ic svg{width:40px;height:40px}
+  h2{font-size:24px;font-weight:700}
+  .videos{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px}
+  .videos a{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub);text-decoration:none}
+  .videos a:hover{color:var(--txt)}
+  .videos a i{flex:none;width:26px;height:18px;border-radius:5px;background:#e33;display:grid;place-items:center}
+  .videos a i:after{content:"";border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px}
+  .dicas{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .dicas h3{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--amarelo);margin-bottom:8px}
+  .dicas li{list-style:none;padding-left:26px;position:relative;margin:7px 0;font-size:15px}
+  .dicas li:before{content:"✓";position:absolute;left:0;top:0;color:var(--verde);font-weight:700}
+  .prods{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:620px){.prods{grid-template-columns:1fr 1fr}}
+  .prod{background:var(--card2);border:1px solid var(--linha);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+  .prod b{font-size:18px;font-weight:600}
+  .prod p{color:var(--sub);font-size:14px;flex:1}
+  .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .btns a,.btns span{flex:1 1 30%;min-width:96px;text-align:center;padding:11px 8px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none}
+  .ml{background:#FFE600;color:#2d3277}
+  .amz{background:var(--laranja);color:#1b1b1b}
+  .kb{background:#0060b1;color:#fff}
+  .btns span{background:transparent;border:1px dashed var(--linha);color:var(--sub);font-weight:600}
+  .btns a:hover{filter:brightness(1.08)}
+  .quem{margin:26px 0 0;background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:18px;text-align:left;display:flex;gap:16px;align-items:flex-start}
+  .quem svg{width:84px;height:84px;flex:none;border-radius:50%;background:var(--card2)}
+  .quem h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--amarelo);margin-bottom:2px}
+  .quem b{display:block;font-size:20px;font-weight:700}
+  .quem .tit{font-size:14px;color:var(--roxo);font-weight:600}
+  .quem p{font-size:15px;color:var(--txt);margin-top:8px}
+  .crit{margin:12px 0 0;text-align:left;background:var(--card);border-radius:18px;padding:14px 18px}
+  .crit h3{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--amarelo);margin-bottom:6px}
+  .crit li{list-style:none;padding-left:26px;position:relative;margin:6px 0;font-size:14px;color:var(--sub)}
+  .crit li:before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:700}
+  @media(max-width:520px){.quem{flex-direction:column;align-items:center;text-align:center}}
+  .testa{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#9184d9,#5b4fa8);text-decoration:none;text-align:left}
+  .testa b{display:block;font-size:20px;font-weight:700;color:#fff}
+  .testa span{display:block;font-size:14px;color:#ecebf5}
+  .testa i{margin-left:auto;font-style:normal;font-size:26px;font-weight:700;color:#FAC775}
+
+  /* vivo: vídeos com miniatura, produto com faixa e ícone */
+  .sec-topo .ic{background:var(--c);box-shadow:0 8px 20px color-mix(in srgb,var(--c) 40%,transparent)}
+
+  .sec-topo h2{font-size:28px}
+  .vids{display:grid;grid-auto-flow:column;grid-auto-columns:168px;justify-content:start;gap:10px;overflow-x:auto;margin:6px 0 16px;padding-bottom:6px;scrollbar-width:thin}
+  .vid{position:relative;display:block;border-radius:10px;overflow:hidden;text-decoration:none;background:#000;aspect-ratio:16/10;box-shadow:0 6px 16px rgba(27,29,43,.15);transition:transform .2s}
+  .vid:hover{transform:translateY(-4px) scale(1.02)}
+  .vid img{width:100%;height:100%;object-fit:cover;opacity:.9}
+  .vid span{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 0;border-bottom:5px solid #000;font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;color:#fff;line-height:1.25;background:linear-gradient(transparent,rgba(0,0,0,.8) 45%,#000)}
+  .vid i{position:absolute;top:6px;left:6px;width:24px;height:17px;border-radius:5px;background:#e33;display:grid;place-items:center}
+  .vid i:after{content:"";border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px}
+  .dicas{border-left:5px solid var(--c);box-shadow:0 4px 14px rgba(27,29,43,.06)}
+  .prod{position:relative;overflow:hidden;background:#fff;border:1px solid var(--linha);box-shadow:0 6px 18px rgba(27,29,43,.07);transition:transform .2s,box-shadow .2s;padding-top:0}
+  .prod:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(27,29,43,.14)}
+  .prod .faixa{margin:0 -16px 6px;height:92px;display:grid;place-items:center;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#1b1d2b))}
+  .prod .faixa svg{width:84px;height:84px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));transition:transform .3s}
+  .prod:hover .faixa svg{transform:scale(1.12) rotate(-4deg)}
+  .prod .selo{position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:999px;background:#fff;color:#1b1d2b;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+  .prod p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  @media(min-width:900px){.prods{grid-template-columns:repeat(3,1fr)}}
+  .btns a{box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .1s}
+  .btns a:active{transform:translateY(2px)}
+  .embreve{display:inline-block;margin:4px 0 14px;padding:8px 14px;border-radius:999px;background:#fff;border:1px dashed var(--linha);font-size:14px;font-weight:600;color:var(--sub,#5f6278)}
+  footer{padding:40px 0 50px;text-align:center;color:var(--sub);font-size:13px}
+  footer b{color:var(--txt)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Produtos <em>validados</em></h1>
+    <p class="lead">As peças que indicamos nos vídeos, com as dicas de como escolher e onde comprar: Amazon, Mercado Livre e KaBuM!. <a href="sobre.html#criterio">Como escolhemos as peças</a></p>
+    <p class="aviso">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Preço e estoque mudam; confira na loja antes de comprar. Como Associado da Amazon, recebo por compras qualificadas.</p>
+  </div>
+</header>
+<nav class="cats"><div class="wrap" id="menu"></div></nav>
+<main class="wrap" id="conteudo"></main>
+<footer><div class="wrap"><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games<br><span id="atual"></span></div></footer>
+
+<script src="dados.js"></script><script src="icones.js"></script>
+<script src="layout.js"></script>
+<script>
+const G = window.GIRO;
+const ICONES = window.GIRO_ICONES;
+const IC_REDE = {
+  youtube:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#e33"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>',
+  instagram:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#e4a" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="#e4a" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="#e4a"/></svg>',
+  tiktok:'<svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" fill="none" stroke="#5DCAA5" stroke-width="2.2"/><path d="M14 3c.5 2.5 2.5 4.5 5 4.8" fill="none" stroke="#5DCAA5" stroke-width="2.2"/></svg>'
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const btn = (url, cls, txt) => url
+  ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="sponsored noopener">${txt}</a>`
+  : `<span>${txt}: em breve</span>`;
+
+document.getElementById('menu').innerHTML = G.secoes.map(s => `<a href="#${s.id}">${esc(s.nome)}</a>`).join('');
+
+document.getElementById('conteudo').innerHTML = G.secoes.map(s => {
+  const ic = ICONES[s.icone].replaceAll('COR', '#fff').replaceAll('#262a40', 'rgba(255,255,255,.18)');
+  return `
+  <section id="${s.id}" style="--c:${s.cor}">
+    <div class="sec-topo"><div class="ic">${ic}</div><h2>${esc(s.nome)}</h2></div>
+    ${s.videos.length ? `<div class="vids">${s.videos.map(v => `<a class="vid" href="https://www.youtube.com/shorts/${esc(v.yt)}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg" alt=""><i></i><span>${esc(v.titulo)}</span></a>`).join('')}</div>` : `<p class="embreve">🎬 Vídeos desta seção chegando em breve no canal</p>`}
+    <div class="dicas"><h3>Como escolher</h3><ul>${s.dicas.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
+    <div class="prods">${s.produtos.map(p => `
+      <div class="prod"><div class="faixa">${ic}</div><span class="selo">✓ Validado</span><b>${esc(p.nome)}</b><p>${esc(p.porque)}</p>
+        <div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div></div>`).join('')}
+    </div>
+  </section>`;
+}).join('');
+if (window.girosurge) document.querySelectorAll('main section').forEach(window.girosurge);
+
+document.getElementById('atual').textContent = 'Atualizado em ' + G.atualizado;
+</script>
+</body>
+</html>

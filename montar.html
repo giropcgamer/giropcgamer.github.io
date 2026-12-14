@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte seu PC | Giro PC Gamer</title>
+<meta name="description" content="5 PCs prontos por faixa de preço, com o porquê de cada peça.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .niveis{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+  .niveis a{padding:9px 16px;border-radius:999px;background:#fff;border:2px solid var(--c);color:var(--txt);font-weight:600;text-decoration:none}
+  .niveis a:hover{background:var(--c);color:#fff}
+  .pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:10px}
+  .pc{overflow:hidden;display:flex;flex-direction:column}
+  .pc .topo{display:flex;align-items:center;gap:16px;padding:18px 20px;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 55%,#1b1d2b));color:#fff}
+  .pc .topo svg{width:84px;height:84px;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+  .pc .topo small{display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}
+  .pc .topo b{display:block;font-size:22px;line-height:1.15}
+  .pc .topo strong{display:block;font-size:30px;font-weight:700;margin-top:2px}
+  .pc .topo strong span{font-size:14px;font-weight:500;opacity:.85}
+  .pc .corpo{padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .pra{font-size:15px;color:var(--sub)}
+  .pra b{color:var(--txt)}
+  .lista{list-style:none;border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+  .lista li{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:9px 12px;font-size:14px;border-top:1px solid var(--linha)}
+  .lista li:first-child{border-top:0}
+  .lista li:nth-child(odd){background:var(--card2)}
+  .lista li span{font-weight:600;color:var(--sub);font-size:13px}
+  .lista li a{font-size:12px;font-weight:700;text-decoration:none;padding:5px 9px;border-radius:8px;background:var(--laranja);color:#1b1d2b;white-space:nowrap}
+  .dica{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);font-size:14px}
+  .dica:before{content:"💡 ";}
+  .regras{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .regra{padding:16px}
+  .regra b{display:block;margin-bottom:4px}
+  .regra p{font-size:14px;color:var(--sub)}
+  .pc .monta{position:relative;height:84px;width:84px;flex:none}
+  .monta svg{position:absolute;inset:0}
+  .monta .p{opacity:0;transform:translateY(-14px);transition:opacity .4s,transform .4s}
+  .visto .monta .p{opacity:1;transform:none}
+  .visto .monta .p2{transition-delay:.25s}.visto .monta .p3{transition-delay:.5s}.visto .monta .p4{transition-delay:.75s}
+  @media(max-width:900px){.pcs{grid-template-columns:1fr}.regras{grid-template-columns:1fr}.lista li{grid-template-columns:96px 1fr auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Monte seu PC <em>sem jogar dinheiro fora</em></h1>
+  <p class="lead">Cinco PCs prontos, do jogo leve ao 1440p. Cada um segue as regras dos nossos vídeos: dois pentes de memória, fonte com análise técnica e a placa de vídeo certa para a resolução.</p>
+  <div class="niveis" id="niveis"></div>
+  <p class="aviso" id="avisoPreco"></p>
+  <div class="pcs" id="pcs"></div>
+
+  <section>
+    <div class="sec-h"><div><h2>As 3 regras de <em>qualquer</em> PC</h2><p>Valem para todas as faixas</p></div><a class="vbtn" href="https://www.youtube.com/watch?v=Y_pVwqX4LsM" target="_blank" rel="noopener"><i></i>5 erros na compra (vídeo)</a></div>
+    <div class="regras">
+      <div class="card regra"><b>⚖️ Equilíbrio</b><p>Placa cara com processador fraco é dinheiro jogado fora. Em 1080p o processador pesa mais; em 1440p e 4K, quem manda é a placa.</p></div>
+      <div class="card regra"><b>🔌 Fonte boa</b><p>Nunca economize na fonte: confira a linha de 12 V e a análise técnica do modelo.</p></div>
+      <div class="card regra"><b>🧠 Memória certa</b><p>Sempre em dois pentes, com XMP/EXPO ligado. 16 GB ainda dão conta na maioria dos jogos.</p></div>
+    </div>
+  </section>
+  <p class="aviso">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Como Associado da Amazon, recebo por compras qualificadas.</p>
+</main>
+<footer><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games</footer>
+
+<script src="dados.js"></script><script src="icones.js"></script><script src="conteudo.js"></script>
+<script src="layout.js"></script>
+<script>
+const C = window.GIRO_CONTEUDO;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// gabinete que "monta" (peças entram uma por uma quando o cartão aparece)
+const MONTA = `<div class="monta"><svg viewBox="0 0 84 84"><rect x="14" y="6" width="56" height="74" rx="8" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="3"/></svg>
+  <svg viewBox="0 0 84 84" class="p p1"><rect x="22" y="14" width="40" height="14" rx="3" fill="#fff" opacity=".9"/></svg>
+  <svg viewBox="0 0 84 84" class="p p2"><rect x="22" y="32" width="28" height="6" rx="2" fill="#FAC775"/><rect x="22" y="41" width="28" height="6" rx="2" fill="#FAC775"/></svg>
+  <svg viewBox="0 0 84 84" class="p p3"><rect x="20" y="52" width="44" height="11" rx="3" fill="#1b1d2b"/><circle cx="33" cy="57.5" r="4" fill="#fff"/><circle cx="51" cy="57.5" r="4" fill="#fff"/></svg>
+  <svg viewBox="0 0 84 84" class="p p4"><rect x="22" y="67" width="40" height="8" rx="2" fill="#5DCAA5"/></svg></div>`;
+document.getElementById('avisoPreco').textContent =
+  `Preços estimados: soma dos menores preços que achamos na KaBuM! em ${C.pcsData}. Com a falta de memória no mundo, eles mudam rápido: confira na loja antes de comprar.`;
+const busca = (k, v) => { const ex = (v.match(/ex\.: ([^)]+)/) || [])[1]; if (ex) return ex; const t = v.replace(/\(.*?\)/g, '').split(',')[0].trim(); return ['Gabinete', 'Placa-mãe', 'Memória', 'SSD'].includes(k) ? k + ' ' + t : t; };
+const niveis = [...new Map(C.pcs.map(p => [p.nivel, p.cor])).entries()];
+document.getElementById('niveis').innerHTML = niveis.map(([n, c]) =>
+  `<a href="#pc${C.pcs.findIndex(p => p.nivel === n) + 1}" style="--c:${c}">${n}</a>`).join('');
+document.getElementById('pcs').innerHTML = C.pcs.map((p, i) => `
+  <article class="card pc" id="pc${i + 1}" style="--c:${p.cor}">
+    <div class="topo">${MONTA}<div><small>${p.nivel}</small><b>${esc(p.nome)}</b><strong><span>cerca de</span> ${p.faixa}</strong></div></div>
+    <div class="corpo">
+      <p class="pra"><b>Pra quê:</b> ${esc(p.pra)}</p>
+      <ul class="lista">${p.pecas.map(([k, v]) => `<li><span>${k}</span>${esc(v)}<a href="${AMZ(busca(k, v))}" target="_blank" rel="noopener sponsored">Amazon</a></li>`).join('')}</ul>
+      <p class="dica">${esc(p.dica)}</p>
+    </div>
+  </article>`).join('');
+if (window.girosurge) document.querySelectorAll('.pc, main section').forEach(window.girosurge);
+</script>
+</body>
+</html>
