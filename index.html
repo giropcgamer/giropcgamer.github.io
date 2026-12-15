@@ -29,7 +29,9 @@
   .op p{grid-column:1;font-size:13px;color:var(--sub)}
   .op strong{grid-row:1/3;grid-column:2;text-align:right;font-size:20px;font-weight:700;white-space:nowrap}
   .op strong span{display:block;font-size:11px;font-weight:500;color:var(--sub)}
-  .op strong em{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--c)}
+  .op strong em{display:flex;width:max-content;margin-left:auto;align-items:center;gap:6px;margin-top:8px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--c);padding:7px 14px;border-radius:999px;box-shadow:0 4px 10px color-mix(in srgb,var(--c) 40%,transparent);transition:transform .2s,filter .2s}
+  .op:hover strong em{transform:translateX(3px);filter:brightness(1.08)}
+  .op{cursor:pointer}
   .ofertas{grid-template-columns:repeat(4,1fr)}
   .of{display:flex;align-items:center;gap:12px;padding:16px;text-decoration:none;font-weight:600;transition:transform .2s}
   .of:hover{transform:translateY(-3px)}
@@ -47,7 +49,7 @@
   .sol{animation:pulsa 3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
   @keyframes pulsa{50%{transform:scale(1.06)}}
   @media(max-width:600px){.cats{grid-template-columns:repeat(4,1fr);gap:8px}.cat{padding:10px 4px;font-size:11px;gap:6px}.cat .ic{width:46px;height:46px;border-radius:14px}.cat .ic svg{width:32px;height:32px}}
-  @media(max-width:900px){.nv{grid-template-columns:1fr}.op strong{font-size:18px}.ofertas{grid-template-columns:1fr 1fr}.golpes{grid-template-columns:1fr}.gta{grid-template-columns:1fr}.gta svg{display:none}}
+  @media(max-width:900px){.nv{grid-template-columns:1fr}.op{grid-template-columns:1fr}.op strong{grid-row:auto;grid-column:1;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-size:20px;margin-top:8px}.op strong span{display:inline;margin-right:4px}.op strong em{margin:0}.ofertas{grid-template-columns:1fr 1fr}.golpes{grid-template-columns:1fr}.gta{grid-template-columns:1fr}.gta svg{display:none}}
 .coqueiro .copa{transform-box:fill-box;transform-origin:50% 75%;animation:coq 4s ease-in-out infinite}@keyframes coq{0%,100%{rotate:-3deg}50%{rotate:3deg}}@media (prefers-reduced-motion:reduce){.coqueiro .copa{animation:none}}
 </style>
 </head>
@@ -104,7 +106,7 @@ document.getElementById('vids').innerHTML = V.map(v =>
 
 document.getElementById('pcsg').innerHTML = window.GIRO_NIVEIS(C.pcs).map(g =>
   `<div class="card nv" style="--c:${g.cor}"><div class="foto">${window.GIRO_FOTO(g.nivel)}<span>${g.nivel}</span></div><ul>${g.pcs.map(p =>
-    `<li><a class="op" href="montar.html#pc${p.i + 1}"><b>${esc(p.nome)}<i>${p.res}</i></b><p>${esc(p.pra)}</p><strong><span>cerca de</span>${p.faixa}<em>Ver peças →</em></strong></a></li>`).join('')}</ul></div>`).join('');
+    `<li><a class="op" href="montar.html#pc${p.i + 1}"><b>${esc(p.nome)}<i>${p.res}</i></b><p>${esc(p.pra)}</p><strong><span>cerca de</span>${p.faixa}<em>Ver detalhes →</em></strong></a></li>`).join('')}</ul></div>`).join('');
 
 document.getElementById('golpesg').innerHTML = C.golpes.slice(0, 3).map(g =>
   `<div class="card golpe"><b>${esc(g.t)}</b><p>${esc(g.d)}</p><a class="vbtn" href="https://www.youtube.com/shorts/${g.yt}" target="_blank" rel="noopener"><i></i>Ver o vídeo</a></div>`).join('');
