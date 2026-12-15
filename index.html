@@ -15,18 +15,21 @@
   .cat .ic{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:var(--c);box-shadow:0 8px 18px color-mix(in srgb,var(--c) 40%,transparent);transition:transform .25s}
   .cat:hover .ic{transform:rotate(-6deg) scale(1.08)}
   .cat .ic svg{width:50px;height:50px}
-  .pcs{grid-template-columns:repeat(3,1fr)}
-  .pc{display:flex;flex-direction:column;gap:4px;padding:0 16px 16px;text-decoration:none;transition:transform .2s;overflow:hidden}
-  .pc .foto{position:relative;margin:0 -16px 12px;aspect-ratio:16/9;overflow:hidden;background:#e9e6f7}
-  .pc .foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
-  .foto .res{position:absolute;left:10px;top:10px;background:rgba(22,24,38,.85);color:#fff;font-weight:800;font-size:12px;letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:2px solid var(--c)}
-  .pc:hover .foto img{transform:scale(1.05)}
-  .pc:hover{transform:translateY(-4px)}
-  .pc small{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--c)}
-  .pc b{font-size:17px;line-height:1.2}
-  .pc strong{font-size:22px;font-weight:700;margin-top:4px;white-space:nowrap}
-  .pc strong span{font-size:13px;font-weight:500;color:var(--sub)}
-  .pc p{font-size:13px;color:var(--sub)}
+  .pcs{display:flex;flex-direction:column;gap:16px}
+  .nv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);overflow:hidden}
+  .nv .foto{position:relative;min-height:100%;background:#e9e6f7}
+  .nv .foto img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:16/9}
+  .nv .foto span{position:absolute;left:12px;bottom:12px;background:var(--c);color:#fff;font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .nv ul{list-style:none;display:flex;flex-direction:column;justify-content:center;padding:10px 12px}
+  .op{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:12px 12px;border-radius:12px;text-decoration:none;color:var(--txt);border-top:1px solid var(--linha);transition:background .2s}
+  .nv li:first-child .op{border-top:0}
+  .op:hover{background:color-mix(in srgb,var(--c) 10%,#fff)}
+  .op b{font-size:17px;line-height:1.2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .op b i{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1.5px solid var(--c);color:var(--txt)}
+  .op p{grid-column:1;font-size:13px;color:var(--sub)}
+  .op strong{grid-row:1/3;grid-column:2;text-align:right;font-size:20px;font-weight:700;white-space:nowrap}
+  .op strong span{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+  .op strong em{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--c)}
   .ofertas{grid-template-columns:repeat(4,1fr)}
   .of{display:flex;align-items:center;gap:12px;padding:16px;text-decoration:none;font-weight:600;transition:transform .2s}
   .of:hover{transform:translateY(-3px)}
@@ -43,8 +46,8 @@
   .gta svg{width:100%;max-height:200px}
   .sol{animation:pulsa 3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
   @keyframes pulsa{50%{transform:scale(1.06)}}
-  @media(max-width:600px){.cats{grid-template-columns:repeat(4,1fr);gap:8px}.cat{padding:10px 4px;font-size:11px;gap:6px}.cat .ic{width:46px;height:46px;border-radius:14px}.cat .ic svg{width:32px;height:32px}.foto .res{font-size:10px;padding:2px 7px;left:6px;top:6px;border-width:1.5px}}
-  @media(max-width:900px){.pcs{grid-template-columns:repeat(2,1fr)}.pc strong{font-size:18px}.pc strong span{font-size:11px}.ofertas{grid-template-columns:1fr 1fr}.golpes{grid-template-columns:1fr}.gta{grid-template-columns:1fr}.gta svg{display:none}}
+  @media(max-width:600px){.cats{grid-template-columns:repeat(4,1fr);gap:8px}.cat{padding:10px 4px;font-size:11px;gap:6px}.cat .ic{width:46px;height:46px;border-radius:14px}.cat .ic svg{width:32px;height:32px}}
+  @media(max-width:900px){.nv{grid-template-columns:1fr}.op strong{font-size:18px}.ofertas{grid-template-columns:1fr 1fr}.golpes{grid-template-columns:1fr}.gta{grid-template-columns:1fr}.gta svg{display:none}}
 .coqueiro .copa{transform-box:fill-box;transform-origin:50% 75%;animation:coq 4s ease-in-out infinite}@keyframes coq{0%,100%{rotate:-3deg}50%{rotate:3deg}}@media (prefers-reduced-motion:reduce){.coqueiro .copa{animation:none}}
 </style>
 </head>
@@ -61,8 +64,8 @@
   </section>
 
   <section id="pcs">
-    <div class="sec-h"><div><h2>PCs <em>prontos</em></h2><p>6 montagens por faixa de preço, do jogo leve ao 4K</p></div><a class="ver" href="montar.html">Ver as peças de cada um →</a></div>
-    <div class="grade pcs" id="pcsg"></div>
+    <div class="sec-h"><div><h2>PCs <em>prontos</em></h2><p>Entrada, intermediário e avançado: escolha a opção e veja as peças</p></div><a class="ver" href="montar.html">Ver as peças de cada um →</a></div>
+    <div class="pcs" id="pcsg"></div>
   </section>
 
   <section id="gta">
@@ -99,8 +102,9 @@ const V = (window.GIRO_VIDEOS || []).slice(0, 10);
 document.getElementById('vids').innerHTML = V.map(v =>
   `<a class="vid" href="https://www.youtube.com/${v.tipo === 'short' ? 'shorts/' : 'watch?v='}${esc(v.yt)}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg" alt=""><i></i>${v.tipo === 'longo' ? '<em>Vídeo longo</em>' : ''}<span>${esc(v.titulo)}</span></a>`).join('');
 
-document.getElementById('pcsg').innerHTML = C.pcs.map((p, i) =>
-  `<a class="card pc" href="montar.html#pc${i + 1}" style="--c:${p.cor}"><div class="foto">${window.GIRO_FOTO(p.nivel, p.res)}</div><small>${p.nivel}</small><b>${esc(p.nome)}</b><strong><span>cerca de</span> ${p.faixa}</strong><p>${esc(p.pra)}</p></a>`).join('');
+document.getElementById('pcsg').innerHTML = window.GIRO_NIVEIS(C.pcs).map(g =>
+  `<div class="card nv" style="--c:${g.cor}"><div class="foto">${window.GIRO_FOTO(g.nivel)}<span>${g.nivel}</span></div><ul>${g.pcs.map(p =>
+    `<li><a class="op" href="montar.html#pc${p.i + 1}"><b>${esc(p.nome)}<i>${p.res}</i></b><p>${esc(p.pra)}</p><strong><span>cerca de</span>${p.faixa}<em>Ver peças →</em></strong></a></li>`).join('')}</ul></div>`).join('');
 
 document.getElementById('golpesg').innerHTML = C.golpes.slice(0, 3).map(g =>
   `<div class="card golpe"><b>${esc(g.t)}</b><p>${esc(g.d)}</p><a class="vbtn" href="https://www.youtube.com/shorts/${g.yt}" target="_blank" rel="noopener"><i></i>Ver o vídeo</a></div>`).join('');

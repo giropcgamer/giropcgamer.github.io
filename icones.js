@@ -115,9 +115,14 @@ window.GIRO_SETUP = function (nivel, res) {
   return `<svg viewBox="0 0 260 158" class="pcimg" role="img" aria-label="PC ${nivel} completo com monitor ${res}">${s}</svg>`;
 };
 
-// Fotos dos níveis de PC (ilustrações enviadas pelo Júlio, 15/12/2026)
-window.GIRO_FOTO = function (nivel, res) {
+// Fotos dos níveis de PC (ilustrações enviadas pelo Júlio, 15/12/2026): uma por nível
+window.GIRO_FOTO = function (nivel) {
   const arq = { 'Entrada': 'pc-entrada', 'Intermediário': 'pc-intermediario' }[nivel] || 'pc-avancado';
-  return `<img src="img/${arq}.webp" alt="Setup gamer de nível ${nivel}" width="960" height="540" loading="lazy" decoding="async">` +
-    (res ? `<span class="res">${res}</span>` : '');
+  return `<img src="img/${arq}.webp" alt="Setup gamer de nível ${nivel}" width="960" height="540" loading="lazy" decoding="async">`;
+};
+// Agrupa os PCs por nível, mantendo o índice original (para os links #pcN)
+window.GIRO_NIVEIS = function (pcs) {
+  const m = new Map();
+  pcs.forEach((p, i) => { if (!m.has(p.nivel)) m.set(p.nivel, { nivel: p.nivel, cor: p.cor, pcs: [] }); m.get(p.nivel).pcs.push({ ...p, i }); });
+  return [...m.values()];
 };
