@@ -16,7 +16,10 @@
   .cat:hover .ic{transform:rotate(-6deg) scale(1.08)}
   .cat .ic svg{width:50px;height:50px}
   .pcs{grid-template-columns:repeat(5,1fr)}
-  .pc{display:flex;flex-direction:column;gap:4px;padding:16px;text-decoration:none;border-top:6px solid var(--c);transition:transform .2s}
+  .pc{display:flex;flex-direction:column;gap:4px;padding:0 16px 16px;text-decoration:none;transition:transform .2s;overflow:hidden}
+  .pc .foto{margin:0 -16px 10px;height:140px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 22%,#fff),#f3f2fa 70%)}
+  .pc .foto svg{height:132px;width:auto;transition:transform .3s}
+  .pc:hover .foto svg{transform:scale(1.06) translateY(-2px)}
   .pc:hover{transform:translateY(-4px)}
   .pc small{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--c)}
   .pc b{font-size:17px;line-height:1.2}
@@ -40,7 +43,7 @@
   .sol{animation:pulsa 3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
   @keyframes pulsa{50%{transform:scale(1.06)}}
   @media(max-width:600px){.cats{grid-template-columns:repeat(4,1fr);gap:8px}.cat{padding:10px 4px;font-size:11px;gap:6px}.cat .ic{width:46px;height:46px;border-radius:14px}.cat .ic svg{width:32px;height:32px}}
-  @media(max-width:900px){.pcs{grid-template-columns:repeat(2,1fr)}.ofertas{grid-template-columns:1fr 1fr}.golpes{grid-template-columns:1fr}.gta{grid-template-columns:1fr}.gta svg{display:none}}
+  @media(max-width:900px){.pcs{grid-template-columns:repeat(2,1fr)}.pc strong{font-size:18px}.pc strong span{font-size:11px}.ofertas{grid-template-columns:1fr 1fr}.golpes{grid-template-columns:1fr}.gta{grid-template-columns:1fr}.gta svg{display:none}}
 .coqueiro .copa{transform-box:fill-box;transform-origin:50% 75%;animation:coq 4s ease-in-out infinite}@keyframes coq{0%,100%{rotate:-3deg}50%{rotate:3deg}}@media (prefers-reduced-motion:reduce){.coqueiro .copa{animation:none}}
 </style>
 </head>
@@ -96,7 +99,7 @@ document.getElementById('vids').innerHTML = V.map(v =>
   `<a class="vid" href="https://www.youtube.com/${v.tipo === 'short' ? 'shorts/' : 'watch?v='}${esc(v.yt)}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.yt)}/hqdefault.jpg" alt=""><i></i>${v.tipo === 'longo' ? '<em>Vídeo longo</em>' : ''}<span>${esc(v.titulo)}</span></a>`).join('');
 
 document.getElementById('pcsg').innerHTML = C.pcs.map((p, i) =>
-  `<a class="card pc" href="montar.html#pc${i + 1}" style="--c:${p.cor}"><small>${p.nivel}</small><b>${esc(p.nome)}</b><strong><span>cerca de</span> ${p.faixa}</strong><p>${esc(p.pra)}</p></a>`).join('');
+  `<a class="card pc" href="montar.html#pc${i + 1}" style="--c:${p.cor}"><div class="foto">${window.GIRO_PC[p.nivel]}</div><small>${p.nivel}</small><b>${esc(p.nome)}</b><strong><span>cerca de</span> ${p.faixa}</strong><p>${esc(p.pra)}</p></a>`).join('');
 
 document.getElementById('golpesg').innerHTML = C.golpes.slice(0, 3).map(g =>
   `<div class="card golpe"><b>${esc(g.t)}</b><p>${esc(g.d)}</p><a class="vbtn" href="https://www.youtube.com/shorts/${g.yt}" target="_blank" rel="noopener"><i></i>Ver o vídeo</a></div>`).join('');
