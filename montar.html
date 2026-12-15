@@ -15,8 +15,8 @@
   .pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:10px}
   .pc{overflow:hidden;display:flex;flex-direction:column}
   .pc .topo{display:flex;align-items:center;gap:16px;padding:18px 20px;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 55%,#1b1d2b));color:#fff}
-  .pc .topo .foto{flex:none;width:128px;height:96px;display:grid;place-items:center;background:rgba(255,255,255,.88);border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
-  .pc .topo .foto svg{width:118px;height:auto;opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .5s}
+  .pc .topo .foto{flex:none;width:150px;height:100px;display:grid;place-items:center;background:rgba(255,255,255,.88);border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+  .pc .topo .foto svg{width:140px;height:auto;opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .5s}
   .visto .pc .topo .foto svg,.pc.visto .topo .foto svg{opacity:1;transform:none}
   @media(max-width:600px){.pc .topo .foto{width:96px;height:74px}.pc .topo .foto svg{width:88px}}
   .pc .topo small{display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}
@@ -84,7 +84,7 @@ document.getElementById('niveis').innerHTML = niveis.map(([n, c]) =>
   `<a href="#pc${C.pcs.findIndex(p => p.nivel === n) + 1}" style="--c:${c}">${n}</a>`).join('');
 document.getElementById('pcs').innerHTML = C.pcs.map((p, i) => `
   <article class="card pc" id="pc${i + 1}" style="--c:${p.cor}">
-    <div class="topo"><div class="foto">${window.GIRO_PC[p.nivel]}</div><div><small>${p.nivel}</small><b>${esc(p.nome)}</b><strong><span>cerca de</span> ${p.faixa}</strong></div></div>
+    <div class="topo"><div class="foto">${window.GIRO_SETUP(p.nivel, p.res)}</div><div><small>${p.nivel}</small><b>${esc(p.nome)}</b><strong><span>cerca de</span> ${p.faixa}</strong></div></div>
     <div class="corpo">
       <p class="pra"><b>Pra quê:</b> ${esc(p.pra)}</p>
       <ul class="lista">${p.pecas.map(([k, v]) => `<li><span>${k}</span>${esc(v)}${window.giroLoja(AMZ(busca(k, v)), 'amz', true)}</li>`).join('')}</ul>

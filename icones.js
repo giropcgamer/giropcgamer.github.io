@@ -54,3 +54,48 @@ window.GIRO_PC = (function () {
     'Avançado': pc({ id: 'a', W: 72, H: 98, d: 18, glass: true, fans: 3, cor: '#EF9F27', gpu: 'grande', aio: true, glow: true })
   };
 })();
+
+// PC completo (monitor com a resolução, teclado, mouse e gabinete) por nível
+window.GIRO_SETUP = function (nivel, res) {
+  const L = { 'Entrada': { mw: 96, mh: 58, cor: '#5DCAA5', cw: 30, ch: 50, vidro: false, rgb: false },
+              'Intermediário': { mw: 106, mh: 62, cor: '#9184d9', cw: 34, ch: 58, vidro: true, rgb: false },
+              'Avançado': { mw: 118, mh: 68, cor: '#EF9F27', cw: 38, ch: 66, vidro: true, rgb: true } }[nivel];
+  const id = (nivel + res).replace(/\W/g, '');
+  const { mw, mh, cor, cw, ch, vidro, rgb } = L;
+  const mx = 8, my = 92 - mh - 14, base = 104;
+  let s = `<defs><linearGradient id="tela${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${rgb ? '#3a2a5e' : '#2b2d48'}"/><stop offset="1" stop-color="${cor}"/></linearGradient>
+    <linearGradient id="rgb${id}" x1="0" x2="1"><stop offset="0" stop-color="#ff6fa5"/><stop offset=".5" stop-color="#9184d9"/><stop offset="1" stop-color="#5DCAA5"/></linearGradient>
+    <filter id="bl${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter></defs>`;
+  s += `<ellipse cx="100" cy="122" rx="92" ry="5" fill="#1b1d2b" opacity=".14"/>`;
+  if (vidro) s += `<ellipse cx="${mx + mw / 2}" cy="${my + mh / 2}" rx="${mw * .6}" ry="${mh * .6}" fill="${cor}" opacity="${rgb ? .35 : .2}" filter="url(#bl${id})"/>`;
+  // monitor
+  s += `<rect x="${mx + mw / 2 - 5}" y="${my + mh}" width="10" height="${base - my - mh - 4}" fill="#3a3d57"/>`;
+  s += `<path d="M${mx + mw / 2 - 20} ${base} L${mx + mw / 2 + 20} ${base} L${mx + mw / 2 + 14} ${base - 5} L${mx + mw / 2 - 14} ${base - 5} Z" fill="#2d2f45"/>`;
+  s += `<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="4" fill="#1f2133"/>`;
+  s += `<rect x="${mx + 3}" y="${my + 3}" width="${mw - 6}" height="${mh - 6}" rx="2" fill="url(#tela${id})"/>`;
+  s += `<polygon points="${mx + mw * .55},${my + 3} ${mx + mw * .72},${my + 3} ${mx + mw * .42},${my + mh - 3} ${mx + mw * .25},${my + mh - 3}" fill="#fff" opacity=".07"/>`;
+  const fs = res.length > 3 ? (mw > 100 ? 15 : 14) : 24;
+  s += `<text x="${mx + mw / 2}" y="${my + mh / 2 + fs * .36}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="#fff" letter-spacing=".5">${res}</text>`;
+  // gabinete
+  const cx = 196 - cw - 8, cy = base + 8 - ch, d = 8;
+  if (rgb) s += `<ellipse cx="${cx + cw / 2}" cy="${cy + ch / 2}" rx="${cw * .8}" ry="${ch * .55}" fill="${cor}" opacity=".35" filter="url(#bl${id})"/>`;
+  s += `<polygon points="${cx},${cy} ${cx + d},${cy - 5} ${cx + cw + d},${cy - 5} ${cx + cw},${cy}" fill="#4a4d6b"/>`;
+  s += `<polygon points="${cx + cw},${cy} ${cx + cw + d},${cy - 5} ${cx + cw + d},${cy + ch - 5} ${cx + cw},${cy + ch}" fill="#1f2133"/>`;
+  s += `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="2" fill="#2d2f45"/>`;
+  if (!vidro) {
+    for (let i = 0; i < 4; i++) s += `<rect x="${cx + 6}" y="${cy + 9 + i * 6}" width="${cw - 12}" height="2.5" rx="1" fill="#3e4160"/>`;
+    s += `<rect x="${cx + 5}" y="${cy + ch - 9}" width="${cw - 10}" height="3.5" rx="1.5" fill="${cor}"/>`;
+  } else {
+    s += `<rect x="${cx + 3}" y="${cy + 3}" width="${cw - 6}" height="${ch - 6}" rx="1.5" fill="#191b2a" stroke="${cor}" stroke-width="1.2"/>`;
+    s += `<rect x="${cx + 6}" y="${cy + ch * .5}" width="${cw - 12}" height="6" rx="1" fill="#3a3d57"/><rect x="${cx + 6}" y="${cy + ch * .5 + 6}" width="${cw - 12}" height="1.5" fill="${cor}"/>`;
+    const nf = rgb ? 3 : 2;
+    for (let i = 0; i < nf; i++) s += `<circle cx="${cx + cw / 2}" cy="${cy + 10 + i * 9}" r="3.4" fill="none" stroke="${rgb ? `url(#rgb${id})` : cor}" stroke-width="1.6"/>`;
+  }
+  // teclado e mouse
+  const kx = 30, ky = 110, kw = rgb ? 110 : 96;
+  s += `<polygon points="${kx + 6},${ky} ${kx + kw + 6},${ky} ${kx + kw},${ky + 10} ${kx},${ky + 10}" fill="#2d2f45"/>`;
+  for (let r = 0; r < 3; r++) for (let k = 0; k < Math.floor(kw / 8); k++)
+    s += `<rect x="${kx + 4 + k * 8 + (2 - r) * 1.6}" y="${ky + 1.6 + r * 2.8}" width="6" height="2" rx=".6" fill="${rgb ? `url(#rgb${id})` : '#4a4d6b'}" opacity="${rgb ? .9 : 1}"/>`;
+  s += `<ellipse cx="${kx + kw + 22}" cy="${ky + 6}" rx="5" ry="7" fill="#2d2f45"/><rect x="${kx + kw + 21.4}" y="${ky + 1}" width="1.2" height="4" fill="${cor}"/>`;
+  return `<svg viewBox="0 0 200 128" class="pcimg" role="img" aria-label="PC ${nivel} com monitor ${res}">${s}</svg>`;
+};
