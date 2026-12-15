@@ -26,7 +26,11 @@ window.GIRO_CONTEUDO = {
     { nivel: 'Avançado', nome: '1440p alto desempenho', faixa: 'R$ 12.800', res: 'QUAD HD', cor: '#EF9F27',
       pra: '1440p no ultra, ray tracing e plataforma nova (AM5) para upgrades',
       pecas: [['Processador', 'Ryzen 5 7600'], ['Placa-mãe', 'B650M (AM5)'], ['Memória', '16 GB DDR5, em 2 pentes de 8 (dá pra subir pra 32 depois)'], ['Placa de vídeo', 'RX 9070 16 GB'], ['SSD', '1 TB NVMe'], ['Fonte', '750 W 80 Plus Gold com análise (ex.: Corsair RM750e)'], ['Gabinete', 'Mid tower com boa ventilação']],
-      dica: 'A RAM DDR5 está cara: 32 GB custam hoje mais que uma placa de vídeo de entrada. Comece com 16 em dois pentes e suba quando o preço cair.' }
+      dica: 'A RAM DDR5 está cara: 32 GB custam hoje mais que uma placa de vídeo de entrada. Comece com 16 em dois pentes e suba quando o preço cair.' },
+    { nivel: 'Avançado', nome: '4K com DLSS', faixa: 'R$ 24.600', res: '4K', cor: '#EF9F27',
+      pra: '4K no alto com DLSS, para monitor 4K e TV grande',
+      pecas: [['Processador', 'Ryzen 7 9800X3D (cache extra)'], ['Cooler', 'Air cooler torre (ex.: DeepCool AK400)'], ['Placa-mãe', 'B650M (AM5)'], ['Memória', '32 GB DDR5, em 2 pentes de 16'], ['Placa de vídeo', 'RTX 5080 16 GB'], ['SSD', '2 TB NVMe'], ['Fonte', '850 W 80 Plus Gold com análise (ex.: Corsair RM850e)'], ['Gabinete', 'Mid tower com boa ventilação']],
+      dica: 'Em 4K, quem manda é a placa de vídeo, e o DLSS no modo qualidade faz a diferença. Quer economizar uns R$ 2.900? A RTX 5070 Ti fica uns 13% atrás da 5080 (TechPowerUp).' }
   ],
 
   // ---------- Não caia nessa ----------
