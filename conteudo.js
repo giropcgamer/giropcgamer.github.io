@@ -1,9 +1,39 @@
 // Conteúdo das páginas Início, Monte seu PC, Dicas e PC para GTA 6.
 // Tudo aqui saiu dos roteiros dos vídeos (números já conferidos) ou de pesquisa com fonte.
 const AMZ = k => 'https://www.amazon.com.br/s?k=' + encodeURIComponent(k).replace(/%20/g, '+') + '&tag=giropcgamer-20';
+// Links de afiliado do Mercado Livre (busca de cada peça, gerados no painel em 15/12/2026, etiqueta juliostos)
+const ML_PECAS = {
+ "Ryzen 5 5600GT": "https://meli.la/2BHLc1a",
+ "Placa-mãe A520M": "https://meli.la/2dp1mAf",
+ "Memória 16 GB DDR4 3200": "https://meli.la/1ocWRqg",
+ "SSD 512 GB": "https://meli.la/1U6eAJU",
+ "MSI MAG A650BN": "https://meli.la/1FskKD9",
+ "Gabinete Mid tower com ventoinhas": "https://meli.la/2yUGcfx",
+ "Intel Core i3-12100F": "https://meli.la/1vXWGJ2",
+ "Placa-mãe H610M DDR4": "https://meli.la/2UAuzLe",
+ "RTX 3050 8 GB": "https://meli.la/1fNJDbd",
+ "Intel Core i5-12400F": "https://meli.la/1qXeUBU",
+ "RTX 5060 8 GB": "https://meli.la/1b3dfij",
+ "SSD 512 GB NVMe": "https://meli.la/1VerbgF",
+ "RX 9060 XT 16 GB": "https://meli.la/2JGdsHu",
+ "SSD 1 TB NVMe": "https://meli.la/1p7U8ZD",
+ "Ryzen 5 7600": "https://meli.la/2BYyuRw",
+ "Placa-mãe B650M": "https://meli.la/1r3zWJu",
+ "Memória 16 GB DDR5": "https://meli.la/2dSs3Ag",
+ "RX 9070 16 GB": "https://meli.la/1wpsPmi",
+ "Corsair RM750e": "https://meli.la/1NjTtVX",
+ "Gabinete Mid tower com boa ventilação": "https://meli.la/2yUGcfx",
+ "Ryzen 7 9800X3D": "https://meli.la/1tuC3Zn",
+ "DeepCool AK400": "https://meli.la/2Hw6kS5",
+ "Memória 32 GB DDR5": "https://meli.la/2cYy4NR",
+ "RTX 5080 16 GB": "https://meli.la/325jcGs",
+ "SSD 2 TB NVMe": "https://meli.la/1ZtXpxk",
+ "Corsair RM850e": "https://meli.la/1GnoBGB"
+};
 const YT = id => 'https://www.youtube.com/watch?v=' + id;
 
 window.GIRO_CONTEUDO = {
+  mlPecas: ML_PECAS,
   // ---------- PCs prontos (estimativa: soma dos menores preços na KaBuM em 14/12/2026) ----------
   pcsData: '14/12/2026',
   pcs: [

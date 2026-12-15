@@ -36,7 +36,9 @@
   .lista li{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:9px 12px;font-size:14px;border-top:1px solid var(--linha)}
   .lista li:first-child{border-top:0}
   .lista li:nth-child(odd){background:var(--card2)}
-  .lista li span{font-weight:600;color:var(--sub);font-size:13px}
+  .lista li>span:first-child{font-weight:600;color:var(--sub);font-size:13px}
+  .lista .lj{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+  @media(max-width:600px){.lista li{grid-template-columns:96px 1fr !important}.lista .lj{grid-column:1/-1;flex-direction:row}.lista .lj>*{flex:1;justify-content:center}}
   .dica{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);font-size:14px}
   .dica:before{content:"💡 ";}
   .regras{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -94,7 +96,7 @@ const cartao = p => `
     <div class="topo">${MONTA}<div><small>${p.nivel}</small><b>${esc(p.nome)}</b><strong><span>cerca de</span> ${p.faixa}</strong><span class="res">${p.res}</span></div></div>
     <div class="corpo">
       <p class="pra"><b>Pra quê:</b> ${esc(p.pra)}</p>
-      <ul class="lista">${p.pecas.map(([k, v]) => `<li><span>${k}</span>${esc(v)}${window.giroLoja(AMZ(busca(k, v)), 'amz', true)}</li>`).join('')}</ul>
+      <ul class="lista">${p.pecas.map(([k, v]) => `<li><span>${k}</span>${esc(v)}<span class="lj">${window.giroLoja(AMZ(busca(k, v)), 'amz', true)}${window.giroLoja(C.mlPecas[busca(k, v)] || '', 'ml', true)}</span></li>`).join('')}</ul>
       <p class="dica">${esc(p.dica)}</p>
     </div>
   </article>`;
