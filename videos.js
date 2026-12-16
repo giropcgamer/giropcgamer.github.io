@@ -1,6 +1,12 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "3qB4VDuRP6I",
+  "titulo": "Ryzen G, X ou X3D: qual comprar?",
+  "data": "2026-12-15",
+  "tipo": "short"
+ },
+ {
   "yt": "VzhQ6FO4l34",
   "titulo": "Seu PC tá rodando com o freio de mão puxado",
   "data": "2026-12-14",
