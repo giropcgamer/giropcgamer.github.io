@@ -87,7 +87,7 @@
   .banner{display:grid;place-items:center;width:100%;height:clamp(96px,17vw,250px);background:radial-gradient(ellipse at 50% 45%,#2d2a46,#1b1c2c 70%);overflow:hidden}
   .logo-banner{height:84%;max-width:94%}
   .gorro{animation:gorro 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:37% 90%}
-  @keyframes gorro{0%,100%{rotate:0deg}50%{rotate:9deg}}@media (prefers-reduced-motion:reduce){.gorro{animation:none}}
+  @keyframes gorro{0%,100%{rotate:0deg}50%{rotate:9deg}}
   .banner span{position:absolute;width:1px;height:1px;overflow:hidden}
   .redes-top{position:absolute;top:12px;right:14px;display:flex;gap:8px}
   .redes-top a{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(18,20,31,.75);border:1px solid #33385a;backdrop-filter:blur(4px)}
@@ -140,7 +140,7 @@
   @keyframes fps{0%,100%{rotate:-68deg}30%{rotate:48deg}45%{rotate:30deg}65%{rotate:66deg}82%{rotate:12deg}}
   .surge{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
   .surge.visto{opacity:1;transform:none}
-  @media(prefers-reduced-motion:reduce){.cards-nav svg,.banner-faixa{animation:none}.ponteiro{animation:none;rotate:40deg}.selo{animation:none}.surge{opacity:1;transform:none}}`;
+`;
   const st = document.createElement('style'); st.textContent = css + cssLoja; document.head.appendChild(st);
 
   const aqui = (location.pathname.split('/').pop() || 'index.html');
