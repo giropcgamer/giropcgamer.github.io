@@ -64,6 +64,9 @@
   .prod p{color:var(--sub);font-size:14px;margin:4px 0 0}
   .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .ml{background:#FFE600;color:#2d3277} .amz{background:var(--laranja);color:#1b1b1b} .kb{background:#0060b1;color:#fff}
+  .selo{display:table;margin:0 0 8px;position:static!important;padding:3px 9px;border-radius:99px;background:#5DCAA5;color:#10261f;font-size:12px;font-weight:800}
+  .selo.s2{background:#e4e0f7;color:#3d3480}
+  .prod p.extra{font-weight:700;color:var(--roxo,#9184d9);margin:2px 0}
   .aviso{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(250,199,117,.08);border:1px solid rgba(250,199,117,.25);color:#e9d9b8;font-size:13px}
   .fontes{color:var(--sub);font-size:12px;margin-top:12px}
   footer{padding:34px 0 46px;text-align:center;color:var(--sub);font-size:13px}
@@ -197,7 +200,43 @@ function produtos(secao, filtro){
   return s.produtos.filter(p => !filtro || filtro(p));
 }
 const btn = (url, cls) => window.giroLoja(url ? esc(url) : '', cls);
-const cartao = p => `<div class="prod"><b>${esc(p.nome)}</b><p>${esc(p.porque)}</p><div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div><p class="lojas-seg">Você compra direto no site oficial da loja</p></div>`;
+const cartao = p => `<div class="prod">${p.selo ? `<span class="selo${p.selo.startsWith('Melhor') ? '' : ' s2'}">${esc(p.selo)}</span>` : ''}<b>${esc(p.nome)}</b>${p.extra ? `<p class="extra">${esc(p.extra)}</p>` : ''}<p>${esc(p.porque)}</p><div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div><p class="lojas-seg">Você compra direto no site oficial da loja</p></div>`;
+
+// Custo-benefício: das peças que resolvem, as mais baratas primeiro (até 3, sem passar de 60% acima da mais barata)
+// e sem peça mais cara que rende menos que uma já escolhida.
+function maisEmConta(lista, nota){
+  const ok = [...lista].sort((a,b) => a.preco - b.preco);
+  const out = [];
+  for (const p of ok){
+    if (out.length === 3) break;
+    if (out.length >= 2 && p.preco > out[0].preco * 1.6) break;
+    if (out.some(q => nota(q) >= nota(p) && (q.v||0) >= (p.v||0))) continue;
+    out.push(p);
+  }
+  return out.map((p,i) => ({...p, selo: i===0 ? 'Melhor custo-benefício' : 'Opção um pouco mais cara'}));
+}
+const pct = (a, b) => b > 0 ? Math.round((a/b - 1) * 100) : null;
+function sugerePlaca(pc, nv){
+  const alvoS = (reguaGpu(nv.gpu) || 0) * TOL, needV = Math.max(nv.vram || 0, pc.vram || 0);
+  const ps = T.sugestoes.placas.map(p => ({...p, s: GPU.get(p.chave).s, v: GPU.get(p.chave).v}))
+    .filter(p => p.s >= Math.max(alvoS, pc.gpuS * 1.15) && p.v >= needV);
+  return maisEmConta(ps, p => p.s).map(p => {
+    const x = pct(p.s, pc.gpuS);
+    return {...p, extra: (x != null ? `Cerca de ${x}% mais rápida que a sua` : 'Placa de vídeo dedicada') + ` · ${p.v} GB de VRAM`};
+  });
+}
+function plataforma(cpu){
+  if (/Ryzen \d [1-5]\d{3}/.test(cpu)) return 'am4';
+  if (/Core i\d-1[234]\d{3}/.test(cpu)) return 'lga1700';
+  if (/Ryzen \d [7-9]\d{3}/.test(cpu)) return 'am5';
+  return '';
+}
+function sugereCpu(pc, nv, plat){
+  const alvo = Math.max((reguaCpu(nv.cpu) || 0) * TOL, pc.cpuS * 1.1);
+  const cs = T.sugestoes.cpus.map(c => ({...c, s: CPU.get(c.chave)}))
+    .filter(c => c.s >= alvo && (plat ? c.plat === plat : c.plat !== 'am4'));
+  return maisEmConta(cs, c => c.s).map(c => ({...c, extra: `Cerca de ${pct(c.s, pc.cpuS)}% mais rápido que o seu em um núcleo`}));
+}
 
 function testa(pc, jogo){
   // para cada nível, vê quais peças atendem
@@ -269,23 +308,26 @@ function render(pc, jogo){
   if (!g){
     troca = `<p>Nada. Para ${esc(jogo.nome)}, seu PC já está no nível mais alto que o estúdio publica. Guarde o dinheiro.</p>`;
   } else if (g.k==='gpu' || g.k==='vram'){
-    const ps = produtos('placa');
-    troca = `<p><b>Só a placa de vídeo.</b> ${g.k==='vram' ? `O jogo pede ${nv.vram} GB de VRAM no "${esc(nv.n)}" e a sua tem ${pc.vram} GB.` : `A sua placa está abaixo do que o estúdio pede no "${esc(nv.n)}".`} O resto do PC acompanha.</p>`
+    const ps = sugerePlaca(pc, nv);
+    troca = `<p><b>Só a placa de vídeo.</b> ${g.k==='vram' ? `O jogo pede ${nv.vram} GB de VRAM no "${esc(nv.n)}" e a sua tem ${pc.vram} GB.` : `A sua placa está abaixo do que o estúdio pede no "${esc(nv.n)}".`} O resto do PC acompanha. Estas são as mais em conta que resolvem, da mais barata pra cima.</p>`
       + ps.map(cartao).join('')
       + `<p class="sub">Antes de comprar, confira se a sua fonte aguenta a placa nova (veja a seção <a href="produtos.html#fonte">Fonte</a>).</p>`;
   } else if (g.k==='cpu'){
-    const am4 = /Ryzen \d [1-5]\d{3}/.test(pc.cpu);
-    const alvoCpu = reguaCpu(nv.cpu) * TOL;
-    const am4Ok = T.cpus.filter(([n]) => /Ryzen \d 5\d{3}/.test(n) && CPU.get(n) >= alvoCpu && CPU.get(n) > pc.cpuS * 1.1)
-                        .sort((a,b) => CPU.get(a[0]) - CPU.get(b[0])).slice(0,3).map(c => c[0]);
-    const nova = `<p>Trocar de processador costuma exigir placa-mãe nova (e às vezes memória). Se for fazer isso, vá numa plataforma atual:</p>` + produtos('cpu').map(cartao).join('');
-    troca = `<p><b>O processador é o gargalo.</b> Trocar a placa de vídeo agora não resolveria: ela ficaria esperando o processador.</p>`
-      + (am4 && am4Ok.length
-          ? `<p>Boa notícia: sua placa-mãe é AM4. Na maioria delas dá pra trocar <b>só o processador</b>, depois de atualizar a BIOS. Para este jogo, a partir de: ${am4Ok.map(esc).join(', ')}. É o upgrade mais barato.</p>`
-          : (am4 ? `<p>Sua placa-mãe é AM4, mas nem os Ryzen 5000 mais fortes chegam no que ${esc(jogo.nome)} pede no "${esc(nv.n)}". Antes de trocar tudo, veja se os ajustes grátis acima já bastam.</p>` : '') + nova);
+    const plat = plataforma(pc.cpu);
+    const mesma = plat && plat !== 'am5' ? sugereCpu(pc, nv, plat) : (plat === 'am5' ? sugereCpu(pc, nv, 'am5') : []);
+    const nome = {am4:'AM4', lga1700:'LGA1700', am5:'AM5'}[plat];
+    troca = `<p><b>O processador é o gargalo.</b> Trocar a placa de vídeo agora não resolveria: ela ficaria esperando o processador.</p>`;
+    if (mesma.length){
+      troca += `<p>Boa notícia: sua placa-mãe é <b>${nome}</b>. Dá pra trocar <b>só o processador</b> (atualize a BIOS antes). Estes são os mais em conta que resolvem:</p>` + mesma.map(cartao).join('');
+    } else {
+      const nova = sugereCpu(pc, nv, null);
+      troca += (plat && plat !== 'am5' ? `<p>Sua placa-mãe é ${nome}, mas nenhum processador dela chega no que ${esc(jogo.nome)} pede no "${esc(nv.n)}". Antes de trocar tudo, veja se os ajustes grátis acima já bastam.</p>` : '')
+        + `<p>Aqui a troca é de plataforma: processador, placa-mãe e, às vezes, memória. Os mais em conta que resolvem:</p>` + nova.map(cartao).join('');
+    }
   } else if (g.k==='ram'){
     const tipo = plataformaRam(pc.cpu);
-    const ps = tipo==='ddr3' ? [] : produtos('ram', p => tipo==='ambas' || p.nome.toLowerCase().includes(tipo));
+    const kits = T.sugestoes.ram.filter(k => (tipo==='ambas' || k.tipo===tipo) && k.gb >= nv.ram);
+    const ps = tipo==='ddr3' ? [] : ['ddr4','ddr5'].map(t => kits.filter(k => k.tipo===t).sort((a,b)=>a.gb-b.gb)[0]).filter(Boolean);
     troca = `<p><b>Só a memória RAM.</b> O jogo pede ${nv.ram} GB no "${esc(nv.n)}" e você tem ${pc.ram} GB. É o upgrade mais barato do PC.</p>`
       + (tipo==='ddr3' ? `<p>Seu processador usa memória <b>DDR3</b>, que não é mais fabricada para PC novo. Dá pra achar kit usado de DDR3 (2 pentes iguais, mesma frequência). Se a ideia for gastar mais, aí já vale pensar em plataforma nova.</p>` : '')
       + (tipo==='ambas' ? `<p class="sub">Seu processador aceita DDR4 ou DDR5: confira qual a sua placa-mãe usa antes de comprar.</p>` : '')
