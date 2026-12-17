@@ -1,6 +1,12 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "bI-1GghTGBQ",
+  "titulo": "Intel ou Ryzen: qual é melhor pra jogar?",
+  "data": "2026-12-16",
+  "tipo": "short"
+ },
+ {
   "yt": "3qB4VDuRP6I",
   "titulo": "Ryzen G, X ou X3D: qual comprar?",
   "data": "2026-12-15",

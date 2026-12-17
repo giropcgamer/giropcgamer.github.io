@@ -84,16 +84,20 @@ window.GIRO = {
       videos: [
         { titulo: "GTA 6 no PC: o seu vai rodar?", yt: "BLLvTuSi-4M" },
         { titulo: "Trocou de placa e o FPS não subiu? É gargalo", yt: "0sC2Rr-3PLA" },
-        { titulo: "Ryzen G, X ou X3D: qual comprar?", yt: "3qB4VDuRP6I" }
+        { titulo: "Ryzen G, X ou X3D: qual comprar?", yt: "3qB4VDuRP6I" },
+        { titulo: "Intel ou Ryzen: qual é melhor pra jogar?", yt: "bI-1GghTGBQ" }
       ],
       dicas: [
         "Em 1080p o processador pesa mais; em 1440p e 4K quem manda é a placa",
-        "8 núcleos é a régua do console atual"
+        "8 núcleos é a régua do console atual",
+        "Só joga? Ryzen X3D. Joga, edita vídeo e faz live? Intel com mais núcleos",
+        "Pense no upgrade: a AMD prometeu o AM5 até 2029"
       ],
       produtos: [
         { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "https://meli.la/2YzYyvR", amz: "https://www.amazon.com.br/s?k=Ryzen+7+7700&tag=giropcgamer-20" },
         { nome: "AMD Ryzen 7 9800X3D", porque: "96 MB de cache L3, o triplo do 9700X: o queridinho de quem quer o máximo de FPS (análise da Tom's Hardware)", ml: "https://meli.la/178uvGq", amz: "https://www.amazon.com.br/s?k=Ryzen+7+9800X3D&tag=giropcgamer-20" },
-        { nome: "AMD Ryzen 5 9600", porque: "Orçamento apertado: rende só uns 2% a menos que o 9600X e já vem com cooler na caixa", ml: "https://meli.la/1mPzQgj", amz: "https://www.amazon.com.br/s?k=Ryzen+5+9600+box&tag=giropcgamer-20" }
+        { nome: "AMD Ryzen 5 9600", porque: "Orçamento apertado: rende só uns 2% a menos que o 9600X e já vem com cooler na caixa", ml: "https://meli.la/1mPzQgj", amz: "https://www.amazon.com.br/s?k=Ryzen+5+9600+box&tag=giropcgamer-20" },
+        { nome: "Intel Core Ultra 7 265K", porque: "20 núcleos: para quem joga, edita vídeo e faz live no mesmo PC", ml: "", amz: "https://www.amazon.com.br/s?k=Intel+Core+Ultra+7+265K&tag=giropcgamer-20" }
       ]
     },
     {
