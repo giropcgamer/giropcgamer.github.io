@@ -96,7 +96,7 @@ const cartao = p => `
     <div class="topo">${MONTA}<div><small>${p.nivel}</small><b>${esc(p.nome)}</b><strong><span>cerca de</span> ${p.faixa}</strong><span class="res">${p.res}</span></div></div>
     <div class="corpo">
       <p class="pra"><b>Pra quê:</b> ${esc(p.pra)}</p>
-      <ul class="lista">${p.pecas.map(([k, v]) => `<li><span>${k}</span><span class="v">${esc(v)}</span><span class="lj">${window.giroLoja(AMZ(busca(k, v)), 'amz', true)}${window.giroLoja(C.mlPecas[busca(k, v)] || '', 'ml', true)}</span></li>`).join('')}</ul>
+      <ul class="lista">${p.pecas.map(([k, v]) => `<li><span>${k}</span><span class="v">${esc(v)}</span><span class="lj">${window.giroLoja(AMZ(busca(k, v)), 'amz', true)}${window.giroLoja(C.mlPecas[busca(k, v)] || '', 'ml', true)}${window.giroLoja(KB(busca(k, v)), 'kb', true)}</span></li>`).join('')}</ul>
       <p class="dica">${esc(p.dica)}</p>
     </div>
   </article>`;

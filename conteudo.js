@@ -1,6 +1,9 @@
 // Conteúdo das páginas Início, Monte seu PC, Dicas e PC para GTA 6.
 // Tudo aqui saiu dos roteiros dos vídeos (números já conferidos) ou de pesquisa com fonte.
 const AMZ = k => 'https://www.amazon.com.br/s?k=' + encodeURIComponent(k).replace(/%20/g, '+') + '&tag=giropcgamer-20';
+// KaBuM! via Awin (anunciante 17729, afiliado 3187047): link de busca da peça
+const KB_URL = u => 'https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=' + encodeURIComponent(u);
+const KB = k => KB_URL('https://www.kabum.com.br/busca/' + k.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
 // Links de afiliado do Mercado Livre (busca de cada peça, gerados no painel em 15/12/2026, etiqueta juliostos)
 const ML_PECAS = {
  "Ryzen 5 5600GT": "https://meli.la/2BHLc1a",
@@ -130,7 +133,7 @@ window.GIRO_CONTEUDO = {
   ofertas: [
     { nome: 'Ofertas do dia na Amazon', url: 'https://www.amazon.com.br/deals?tag=giropcgamer-20', cor: '#EF9F27' },
     { nome: 'Ofertas do Mercado Livre', url: 'https://www.mercadolivre.com.br/ofertas', cor: '#FFE600' },
-    { nome: 'Ofertas da KaBuM!', url: 'https://www.kabum.com.br/ofertas', cor: '#0060b1' },
+    { nome: 'Ofertas da KaBuM!', url: KB_URL('https://www.kabum.com.br/ofertas'), cor: '#0060b1' },
     { nome: 'Promoções da Steam', url: 'https://store.steampowered.com/specials', cor: '#1b2838' }
   ],
 

@@ -36,8 +36,8 @@ window.GIRO = {
         "Usada: compre pela plataforma (nunca Pix direto) e teste no GPU-Z antes de confirmar o recebimento"
       ],
       produtos: [
-        { nome: "RTX 5060 Ti 16 GB", porque: "Acima do console e com VRAM de sobra para 1440p. Atenção: existe versão de 8 GB com o mesmo nome; confira os 16 GB", ml: "https://meli.la/2od6HRG", amz: "https://www.amazon.com.br/s?k=RTX+5060+Ti+16GB&tag=giropcgamer-20" },
-        { nome: "RX 9060 XT 16 GB", porque: "Alternativa mais barata, com os mesmos 16 GB. Também existe de 8 GB: confira antes", ml: "https://meli.la/1Ru4AYc", amz: "https://www.amazon.com.br/s?k=RX+9060+XT+16GB&tag=giropcgamer-20" }
+        { nome: "RTX 5060 Ti 16 GB", porque: "Acima do console e com VRAM de sobra para 1440p. Atenção: existe versão de 8 GB com o mesmo nome; confira os 16 GB", ml: "https://meli.la/2od6HRG", amz: "https://www.amazon.com.br/s?k=RTX+5060+Ti+16GB&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Frtx-5060-ti-16gb" },
+        { nome: "RX 9060 XT 16 GB", porque: "Alternativa mais barata, com os mesmos 16 GB. Também existe de 8 GB: confira antes", ml: "https://meli.la/1Ru4AYc", amz: "https://www.amazon.com.br/s?k=RX+9060+XT+16GB&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Frx-9060-xt-16gb" }
       ]
     },
     {
@@ -55,8 +55,8 @@ window.GIRO = {
         "Só modelo com análise técnica mostrando as proteções (pico, sobrecarga e curto)"
       ],
       produtos: [
-        { nome: "XPG Core Reactor II VE 650 W", porque: "80 Plus Gold e Cybenetics Gold, modular, 7 anos de garantia; análise técnica na Hardware Busters. Folga para RTX 5060 / 5060 Ti", ml: "https://meli.la/2LxSMw8", amz: "https://www.amazon.com.br/s?k=XPG+Core+Reactor+II+VE+650W&tag=giropcgamer-20" },
-        { nome: "Corsair RM750e", porque: "80 Plus Gold, ATX 3.1, totalmente modular; análises da Tom's Hardware e AnandTech. Para placa mais forte ou upgrade futuro", ml: "https://meli.la/2Xtww56", amz: "https://www.amazon.com.br/s?k=Corsair+RM750e&tag=giropcgamer-20" }
+        { nome: "XPG Core Reactor II VE 650 W", porque: "80 Plus Gold e Cybenetics Gold, modular, 7 anos de garantia; análise técnica na Hardware Busters. Folga para RTX 5060 / 5060 Ti", ml: "https://meli.la/2LxSMw8", amz: "https://www.amazon.com.br/s?k=XPG+Core+Reactor+II+VE+650W&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fxpg-core-reactor-ii-ve-650w" },
+        { nome: "Corsair RM750e", porque: "80 Plus Gold, ATX 3.1, totalmente modular; análises da Tom's Hardware e AnandTech. Para placa mais forte ou upgrade futuro", ml: "https://meli.la/2Xtww56", amz: "https://www.amazon.com.br/s?k=Corsair+RM750e&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fcorsair-rm750e" }
       ]
     },
     {
@@ -76,9 +76,9 @@ window.GIRO = {
         "Pare nos 32 GB: é o ponto certo para jogar. Use um site de histórico de preço"
       ],
       produtos: [
-        { nome: "Kingston Fury Beast DDR5 32 GB (2 x 16) 6000 CL30", porque: "Kit de 2 pentes, perfil EXPO e XMP. Para PC novo: o ponto certo para jogos", ml: "https://meli.la/2dYKNTP", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR5+32GB+2x16GB+6000+CL30&tag=giropcgamer-20" },
-        { nome: "Kingston Fury Beast DDR4 16 GB (2 x 8) 3200", porque: "Para quem já tem placa-mãe DDR4: dois pentes com XMP", ml: "https://meli.la/1LLFKHu", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR4+16GB+2x8GB+3200&tag=giropcgamer-20" },
-        { nome: "Kingston Fury Beast DDR4 32 GB (2 x 16) 3200", porque: "Placa-mãe DDR4 e a RAM vive no limite? Os mesmos dois pentes com XMP, agora com 32 GB", ml: "https://meli.la/1J5zqwL", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR4+32GB+2x16+3200&tag=giropcgamer-20" }
+        { nome: "Kingston Fury Beast DDR5 32 GB (2 x 16) 6000 CL30", porque: "Kit de 2 pentes, perfil EXPO e XMP. Para PC novo: o ponto certo para jogos", ml: "https://meli.la/2dYKNTP", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR5+32GB+2x16GB+6000+CL30&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fkingston-fury-beast-ddr5-32gb-2x16gb-6000-cl30" },
+        { nome: "Kingston Fury Beast DDR4 16 GB (2 x 8) 3200", porque: "Para quem já tem placa-mãe DDR4: dois pentes com XMP", ml: "https://meli.la/1LLFKHu", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR4+16GB+2x8GB+3200&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fkingston-fury-beast-ddr4-16gb-2x8gb-3200" },
+        { nome: "Kingston Fury Beast DDR4 32 GB (2 x 16) 3200", porque: "Placa-mãe DDR4 e a RAM vive no limite? Os mesmos dois pentes com XMP, agora com 32 GB", ml: "https://meli.la/1J5zqwL", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR4+32GB+2x16+3200&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fkingston-fury-beast-ddr4-32gb-2x16-3200" }
       ]
     },
     {
@@ -99,10 +99,10 @@ window.GIRO = {
         "Pense no upgrade: a AMD prometeu o AM5 até 2029"
       ],
       produtos: [
-        { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "https://meli.la/2YzYyvR", amz: "https://www.amazon.com.br/s?k=Ryzen+7+7700&tag=giropcgamer-20" },
-        { nome: "AMD Ryzen 7 9800X3D", porque: "96 MB de cache L3, o triplo do 9700X: o queridinho de quem quer o máximo de FPS (análise da Tom's Hardware)", ml: "https://meli.la/178uvGq", amz: "https://www.amazon.com.br/s?k=Ryzen+7+9800X3D&tag=giropcgamer-20" },
-        { nome: "AMD Ryzen 5 9600", porque: "Orçamento apertado: rende só uns 2% a menos que o 9600X e já vem com cooler na caixa", ml: "https://meli.la/1mPzQgj", amz: "https://www.amazon.com.br/s?k=Ryzen+5+9600+box&tag=giropcgamer-20" },
-        { nome: "Intel Core Ultra 7 265K", porque: "20 núcleos: para quem joga, edita vídeo e faz live no mesmo PC", ml: "https://meli.la/2wbDnjK", amz: "https://www.amazon.com.br/s?k=Intel+Core+Ultra+7+265K&tag=giropcgamer-20" }
+        { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "https://meli.la/2YzYyvR", amz: "https://www.amazon.com.br/s?k=Ryzen+7+7700&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fryzen-7-7700" },
+        { nome: "AMD Ryzen 7 9800X3D", porque: "96 MB de cache L3, o triplo do 9700X: o queridinho de quem quer o máximo de FPS (análise da Tom's Hardware)", ml: "https://meli.la/178uvGq", amz: "https://www.amazon.com.br/s?k=Ryzen+7+9800X3D&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fryzen-7-9800x3d" },
+        { nome: "AMD Ryzen 5 9600", porque: "Orçamento apertado: rende só uns 2% a menos que o 9600X e já vem com cooler na caixa", ml: "https://meli.la/1mPzQgj", amz: "https://www.amazon.com.br/s?k=Ryzen+5+9600+box&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fryzen-5-9600-box" },
+        { nome: "Intel Core Ultra 7 265K", porque: "20 núcleos: para quem joga, edita vídeo e faz live no mesmo PC", ml: "https://meli.la/2wbDnjK", amz: "https://www.amazon.com.br/s?k=Intel+Core+Ultra+7+265K&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fintel-core-ultra-7-265k" }
       ]
     },
     {
@@ -119,8 +119,8 @@ window.GIRO = {
         "1 TB no mínimo: só o GTA 6 ocupa cerca de 212 GB no console"
       ],
       produtos: [
-        { nome: "Kingston NV3 1 TB", porque: "NVMe de entrada mais em conta, rápido o bastante para jogos" , ml: "https://meli.la/2ba8m7h", amz: "https://www.amazon.com.br/s?k=Kingston+NV3+1TB&tag=giropcgamer-20" },
-        { nome: "WD Black SN7100 1 TB", porque: "Melhor desempenho geral na avaliação da PC Gamer", ml: "https://meli.la/2AMtSxH", amz: "https://www.amazon.com.br/s?k=WD+Black+SN7100+1TB&tag=giropcgamer-20" }
+        { nome: "Kingston NV3 1 TB", porque: "NVMe de entrada mais em conta, rápido o bastante para jogos" , ml: "https://meli.la/2ba8m7h", amz: "https://www.amazon.com.br/s?k=Kingston+NV3+1TB&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fkingston-nv3-1tb" },
+        { nome: "WD Black SN7100 1 TB", porque: "Melhor desempenho geral na avaliação da PC Gamer", ml: "https://meli.la/2AMtSxH", amz: "https://www.amazon.com.br/s?k=WD+Black+SN7100+1TB&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fwd-black-sn7100-1tb" }
       ]
     },
     {
@@ -137,8 +137,8 @@ window.GIRO = {
         "Prefira pasta não condutiva; metal líquido pode dar curto"
       ],
       produtos: [
-        { nome: "Arctic MX-4", porque: "Não condutiva e dura até 8 anos, segundo a Arctic", ml: "https://meli.la/2EL9obE", amz: "https://www.amazon.com.br/s?k=Arctic+MX-4&tag=giropcgamer-20" },
-        { nome: "Noctua NT-H2", porque: "Citada no vídeo; dura até 5 anos, segundo a Noctua", ml: "https://meli.la/2rfMU4w", amz: "https://www.amazon.com.br/s?k=Noctua+NT-H2&tag=giropcgamer-20" }
+        { nome: "Arctic MX-4", porque: "Não condutiva e dura até 8 anos, segundo a Arctic", ml: "https://meli.la/2EL9obE", amz: "https://www.amazon.com.br/s?k=Arctic+MX-4&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Farctic-mx-4" },
+        { nome: "Noctua NT-H2", porque: "Citada no vídeo; dura até 5 anos, segundo a Noctua", ml: "https://meli.la/2rfMU4w", amz: "https://www.amazon.com.br/s?k=Noctua+NT-H2&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fnoctua-nt-h2" }
       ]
     },
     {
@@ -153,12 +153,12 @@ window.GIRO = {
         "Headset: conforto em sessão longa e microfone claro pesam mais que o \"7.1 virtual\" da caixa"
       ],
       produtos: [
-        { nome: "Mouse Logitech G305 Lightspeed", porque: "Sem fio, leve e com sensor de jogo; a RTINGS o aponta como o melhor mouse gamer barato", ml: "https://meli.la/2ABAQnt", amz: "https://www.amazon.com.br/s?k=Logitech+G305+Lightspeed&tag=giropcgamer-20" },
-        { nome: "Mouse Redragon M916 Pro", porque: "Opção de entrada escolhida como o melhor mouse gamer barato pelo Tom's Guide", ml: "https://meli.la/2N8fFgz", amz: "https://www.amazon.com.br/s?k=Redragon+M916+Pro&tag=giropcgamer-20" },
-        { nome: "Teclado Corsair K70 Core", porque: "Mecânico, tamanho completo; a RTINGS o aponta como o melhor teclado gamer barato", ml: "https://meli.la/18SN1Hy", amz: "https://www.amazon.com.br/s?k=Corsair+K70+Core&tag=giropcgamer-20" },
-        { nome: "Teclado Corsair K65 Pro Mini", porque: "Compacto (65%), sobra espaço pro mouse; recomendado pela RTINGS para quem joga", ml: "https://meli.la/2s4p5Cj", amz: "https://www.amazon.com.br/s?k=Corsair+K65+Pro+Mini&tag=giropcgamer-20" },
-        { nome: "Headset Logitech G432", porque: "Com fio, leve e barato; já foi o melhor headset gamer barato nos testes da RTINGS", ml: "https://meli.la/1vruLnd", amz: "https://www.amazon.com.br/s?k=Logitech+G432&tag=giropcgamer-20" },
-        { nome: "Headset Corsair HS55 Stereo", porque: "Confortável e com microfone claro; foi a escolha de headset barato da PC Gamer", ml: "https://meli.la/2ry1vGE", amz: "https://www.amazon.com.br/s?k=Corsair+HS55+Stereo&tag=giropcgamer-20" }
+        { nome: "Mouse Logitech G305 Lightspeed", porque: "Sem fio, leve e com sensor de jogo; a RTINGS o aponta como o melhor mouse gamer barato", ml: "https://meli.la/2ABAQnt", amz: "https://www.amazon.com.br/s?k=Logitech+G305+Lightspeed&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Flogitech-g305-lightspeed" },
+        { nome: "Mouse Redragon M916 Pro", porque: "Opção de entrada escolhida como o melhor mouse gamer barato pelo Tom's Guide", ml: "https://meli.la/2N8fFgz", amz: "https://www.amazon.com.br/s?k=Redragon+M916+Pro&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fredragon-m916-pro" },
+        { nome: "Teclado Corsair K70 Core", porque: "Mecânico, tamanho completo; a RTINGS o aponta como o melhor teclado gamer barato", ml: "https://meli.la/18SN1Hy", amz: "https://www.amazon.com.br/s?k=Corsair+K70+Core&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fcorsair-k70-core" },
+        { nome: "Teclado Corsair K65 Pro Mini", porque: "Compacto (65%), sobra espaço pro mouse; recomendado pela RTINGS para quem joga", ml: "https://meli.la/2s4p5Cj", amz: "https://www.amazon.com.br/s?k=Corsair+K65+Pro+Mini&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fcorsair-k65-pro-mini" },
+        { nome: "Headset Logitech G432", porque: "Com fio, leve e barato; já foi o melhor headset gamer barato nos testes da RTINGS", ml: "https://meli.la/1vruLnd", amz: "https://www.amazon.com.br/s?k=Logitech+G432&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Flogitech-g432" },
+        { nome: "Headset Corsair HS55 Stereo", porque: "Confortável e com microfone claro; foi a escolha de headset barato da PC Gamer", ml: "https://meli.la/2ry1vGE", amz: "https://www.amazon.com.br/s?k=Corsair+HS55+Stereo&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fcorsair-hs55-stereo" }
       ]
     }
   ]
