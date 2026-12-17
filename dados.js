@@ -2,7 +2,7 @@
 // Para atualizar: edite só este arquivo. Cada seção é uma peça; cada produto tem os links de afiliado.
 // Link vazio ("") = botão aparece como "link em breve".
 window.GIRO = {
-  atualizado: "14/12/2026",
+  atualizado: "17/12/2026",
   autor: {
     nome: "Júlio César",
     titulo: "Engenheiro da Computação · Santos - SP",
@@ -27,7 +27,8 @@ window.GIRO = {
       videos: [
         { titulo: "Seu jogo engasga mesmo com placa forte? A culpa pode ser a VRAM", yt: "1-FcZ48iq1w" },
         { titulo: "Trocou de placa e o FPS não subiu? É gargalo", yt: "0sC2Rr-3PLA" },
-        { titulo: "Placa de vídeo usada: como não cair em golpe", yt: "EDsiDYUlQdM" }
+        { titulo: "Placa de vídeo usada: como não cair em golpe", yt: "EDsiDYUlQdM" },
+        { titulo: "Peças caras: 5 erros que jogam dinheiro fora", yt: "s3mPc43LMs8" }
       ],
       dicas: [
         "1080p: 8 GB ainda roda, mas já aperta nos jogos novos",
@@ -45,7 +46,8 @@ window.GIRO = {
       cor: "#EF9F27",
       icone: "fonte",
       videos: [
-        { titulo: "A fonte pode queimar o seu PC", yt: "9cDvyb8rT9k" }
+        { titulo: "A fonte pode queimar o seu PC", yt: "9cDvyb8rT9k" },
+        { titulo: "Peças caras: 5 erros que jogam dinheiro fora", yt: "s3mPc43LMs8" }
       ],
       dicas: [
         "Confira na etiqueta a linha de 12 V, e não só o número da caixa. Compre com folga",
@@ -64,7 +66,9 @@ window.GIRO = {
       icone: "ram",
       videos: [
         { titulo: "Sua memória RAM está roubando FPS? DDR4 x DDR5", yt: "L8vYziBLpNU" },
-        { titulo: "Por que as peças ficaram tão caras, e como não pagar caro", yt: "3rCgPO9H0zE" }
+        { titulo: "Por que as peças ficaram tão caras, e como não pagar caro", yt: "3rCgPO9H0zE" },
+        { titulo: "16 GB de RAM ainda dão conta?", yt: "DfXvQLDRm2c" },
+        { titulo: "DDR4 x DDR5 no GTA e no Marvel Rivals (vídeo completo)", yt: "h2TIzue91zA" }
       ],
       dicas: [
         "Sempre dois pentes, nos slots que o manual da placa-mãe indica",
@@ -73,7 +77,8 @@ window.GIRO = {
       ],
       produtos: [
         { nome: "Kingston Fury Beast DDR5 32 GB (2 x 16) 6000 CL30", porque: "Kit de 2 pentes, perfil EXPO e XMP. Para PC novo: o ponto certo para jogos", ml: "https://meli.la/2dYKNTP", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR5+32GB+2x16GB+6000+CL30&tag=giropcgamer-20" },
-        { nome: "Kingston Fury Beast DDR4 16 GB (2 x 8) 3200", porque: "Para quem já tem placa-mãe DDR4: dois pentes com XMP", ml: "https://meli.la/1LLFKHu", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR4+16GB+2x8GB+3200&tag=giropcgamer-20" }
+        { nome: "Kingston Fury Beast DDR4 16 GB (2 x 8) 3200", porque: "Para quem já tem placa-mãe DDR4: dois pentes com XMP", ml: "https://meli.la/1LLFKHu", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR4+16GB+2x8GB+3200&tag=giropcgamer-20" },
+        { nome: "Kingston Fury Beast DDR4 32 GB (2 x 16) 3200", porque: "Placa-mãe DDR4 e a RAM vive no limite? Os mesmos dois pentes com XMP, agora com 32 GB", ml: "https://meli.la/1J5zqwL", amz: "https://www.amazon.com.br/s?k=Kingston+Fury+Beast+DDR4+32GB+2x16+3200&tag=giropcgamer-20" }
       ]
     },
     {
@@ -97,7 +102,7 @@ window.GIRO = {
         { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "https://meli.la/2YzYyvR", amz: "https://www.amazon.com.br/s?k=Ryzen+7+7700&tag=giropcgamer-20" },
         { nome: "AMD Ryzen 7 9800X3D", porque: "96 MB de cache L3, o triplo do 9700X: o queridinho de quem quer o máximo de FPS (análise da Tom's Hardware)", ml: "https://meli.la/178uvGq", amz: "https://www.amazon.com.br/s?k=Ryzen+7+9800X3D&tag=giropcgamer-20" },
         { nome: "AMD Ryzen 5 9600", porque: "Orçamento apertado: rende só uns 2% a menos que o 9600X e já vem com cooler na caixa", ml: "https://meli.la/1mPzQgj", amz: "https://www.amazon.com.br/s?k=Ryzen+5+9600+box&tag=giropcgamer-20" },
-        { nome: "Intel Core Ultra 7 265K", porque: "20 núcleos: para quem joga, edita vídeo e faz live no mesmo PC", ml: "", amz: "https://www.amazon.com.br/s?k=Intel+Core+Ultra+7+265K&tag=giropcgamer-20" }
+        { nome: "Intel Core Ultra 7 265K", porque: "20 núcleos: para quem joga, edita vídeo e faz live no mesmo PC", ml: "https://meli.la/2wbDnjK", amz: "https://www.amazon.com.br/s?k=Intel+Core+Ultra+7+265K&tag=giropcgamer-20" }
       ]
     },
     {
@@ -106,7 +111,8 @@ window.GIRO = {
       cor: "#EF9F27",
       icone: "ssd",
       videos: [
-        { titulo: "GTA 6 no PC: o seu vai rodar?", yt: "BLLvTuSi-4M" }
+        { titulo: "GTA 6 no PC: o seu vai rodar?", yt: "BLLvTuSi-4M" },
+        { titulo: "Trocar o SSD SATA por NVMe dá FPS?", yt: "41sqgjNvKAI" }
       ],
       dicas: [
         "Sempre SSD NVMe para jogos",
@@ -147,12 +153,12 @@ window.GIRO = {
         "Headset: conforto em sessão longa e microfone claro pesam mais que o \"7.1 virtual\" da caixa"
       ],
       produtos: [
-        { nome: "Mouse Logitech G305 Lightspeed", porque: "Sem fio, leve e com sensor de jogo; a RTINGS o aponta como o melhor mouse gamer barato", ml: "", amz: "https://www.amazon.com.br/s?k=Logitech+G305+Lightspeed&tag=giropcgamer-20" },
-        { nome: "Mouse Redragon M916 Pro", porque: "Opção de entrada escolhida como o melhor mouse gamer barato pelo Tom's Guide", ml: "", amz: "https://www.amazon.com.br/s?k=Redragon+M916+Pro&tag=giropcgamer-20" },
-        { nome: "Teclado Corsair K70 Core", porque: "Mecânico, tamanho completo; a RTINGS o aponta como o melhor teclado gamer barato", ml: "", amz: "https://www.amazon.com.br/s?k=Corsair+K70+Core&tag=giropcgamer-20" },
-        { nome: "Teclado Corsair K65 Pro Mini", porque: "Compacto (65%), sobra espaço pro mouse; recomendado pela RTINGS para quem joga", ml: "", amz: "https://www.amazon.com.br/s?k=Corsair+K65+Pro+Mini&tag=giropcgamer-20" },
-        { nome: "Headset Logitech G432", porque: "Com fio, leve e barato; já foi o melhor headset gamer barato nos testes da RTINGS", ml: "", amz: "https://www.amazon.com.br/s?k=Logitech+G432&tag=giropcgamer-20" },
-        { nome: "Headset Corsair HS55 Stereo", porque: "Confortável e com microfone claro; foi a escolha de headset barato da PC Gamer", ml: "", amz: "https://www.amazon.com.br/s?k=Corsair+HS55+Stereo&tag=giropcgamer-20" }
+        { nome: "Mouse Logitech G305 Lightspeed", porque: "Sem fio, leve e com sensor de jogo; a RTINGS o aponta como o melhor mouse gamer barato", ml: "https://meli.la/2ABAQnt", amz: "https://www.amazon.com.br/s?k=Logitech+G305+Lightspeed&tag=giropcgamer-20" },
+        { nome: "Mouse Redragon M916 Pro", porque: "Opção de entrada escolhida como o melhor mouse gamer barato pelo Tom's Guide", ml: "https://meli.la/2N8fFgz", amz: "https://www.amazon.com.br/s?k=Redragon+M916+Pro&tag=giropcgamer-20" },
+        { nome: "Teclado Corsair K70 Core", porque: "Mecânico, tamanho completo; a RTINGS o aponta como o melhor teclado gamer barato", ml: "https://meli.la/18SN1Hy", amz: "https://www.amazon.com.br/s?k=Corsair+K70+Core&tag=giropcgamer-20" },
+        { nome: "Teclado Corsair K65 Pro Mini", porque: "Compacto (65%), sobra espaço pro mouse; recomendado pela RTINGS para quem joga", ml: "https://meli.la/2s4p5Cj", amz: "https://www.amazon.com.br/s?k=Corsair+K65+Pro+Mini&tag=giropcgamer-20" },
+        { nome: "Headset Logitech G432", porque: "Com fio, leve e barato; já foi o melhor headset gamer barato nos testes da RTINGS", ml: "https://meli.la/1vruLnd", amz: "https://www.amazon.com.br/s?k=Logitech+G432&tag=giropcgamer-20" },
+        { nome: "Headset Corsair HS55 Stereo", porque: "Confortável e com microfone claro; foi a escolha de headset barato da PC Gamer", ml: "https://meli.la/2ry1vGE", amz: "https://www.amazon.com.br/s?k=Corsair+HS55+Stereo&tag=giropcgamer-20" }
       ]
     }
   ]
