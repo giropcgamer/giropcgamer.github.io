@@ -1,6 +1,18 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "qq-zvdAehKQ",
+  "titulo": "Montar PC gamer passo a passo: a ordem certa sem queimar nada",
+  "data": "2026-12-18",
+  "tipo": "longo"
+ },
+ {
+  "yt": "fGfP22iGT68",
+  "titulo": "i3, i5, i7 ou i9: qual comprar pra jogar?",
+  "data": "2026-12-17",
+  "tipo": "short"
+ },
+ {
   "yt": "bI-1GghTGBQ",
   "titulo": "Intel ou Ryzen: qual é melhor pra jogar?",
   "data": "2026-12-16",

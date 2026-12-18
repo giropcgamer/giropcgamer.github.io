@@ -90,13 +90,16 @@ window.GIRO = {
         { titulo: "GTA 6 no PC: o seu vai rodar?", yt: "BLLvTuSi-4M" },
         { titulo: "Trocou de placa e o FPS não subiu? É gargalo", yt: "0sC2Rr-3PLA" },
         { titulo: "Ryzen G, X ou X3D: qual comprar?", yt: "3qB4VDuRP6I" },
-        { titulo: "Intel ou Ryzen: qual é melhor pra jogar?", yt: "bI-1GghTGBQ" }
+        { titulo: "Intel ou Ryzen: qual é melhor pra jogar?", yt: "bI-1GghTGBQ" },
+        { titulo: "i3, i5, i7 ou i9: qual a diferença?", yt: "fGfP22iGT68" },
+        { titulo: "Montagem completa de um PC gamer, passo a passo (vídeo completo)", yt: "qq-zvdAehKQ" }
       ],
       dicas: [
         "Em 1080p o processador pesa mais; em 1440p e 4K quem manda é a placa",
         "8 núcleos é a régua do console atual",
         "Só joga? Ryzen X3D. Joga, edita vídeo e faz live? Intel com mais núcleos",
-        "Pense no upgrade: a AMD prometeu o AM5 até 2029"
+        "Pense no upgrade: a AMD prometeu o AM5 até 2029",
+        "Intel: leia o nome inteiro. O número diz a geração, e o F no final quer dizer sem vídeo integrado (precisa de placa de vídeo)"
       ],
       produtos: [
         { nome: "AMD Ryzen 7 7700", porque: "8 núcleos, na régua do PlayStation 5. Plataforma AM5, com DDR5", ml: "https://meli.la/2YzYyvR", amz: "https://www.amazon.com.br/s?k=Ryzen+7+7700&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fryzen-7-7700" },
@@ -130,7 +133,8 @@ window.GIRO = {
       icone: "pasta",
       videos: [
         { titulo: "Pasta térmica: quando trocar e qual usar?", yt: "31evpsuqgNY" },
-        { titulo: "Seu PC está virando uma air fryer?", yt: "9THUL2DDzog" }
+        { titulo: "Seu PC está virando uma air fryer?", yt: "9THUL2DDzog" },
+        { titulo: "Montagem completa de um PC gamer, passo a passo (vídeo completo)", yt: "qq-zvdAehKQ" }
       ],
       dicas: [
         "Pasta boa dura anos: tirou o cooler, limpe e reaplique",
