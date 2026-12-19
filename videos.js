@@ -1,6 +1,18 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "y5fIhzcYtcQ",
+  "titulo": "Air cooler ou water cooler: qual escolher?",
+  "data": "2026-12-19",
+  "tipo": "short"
+ },
+ {
+  "yt": "9OjrO5D7whs",
+  "titulo": "Promoção de inverno da Steam: 10 jogos e o PC que roda",
+  "data": "2026-12-18",
+  "tipo": "short"
+ },
+ {
   "yt": "qq-zvdAehKQ",
   "titulo": "Montar PC gamer passo a passo: a ordem certa sem queimar nada",
   "data": "2026-12-18",
