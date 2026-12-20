@@ -2,7 +2,7 @@
 // Para atualizar: edite só este arquivo. Cada seção é uma peça; cada produto tem os links de afiliado.
 // Link vazio ("") = botão aparece como "link em breve".
 window.GIRO = {
-  atualizado: "17/12/2026",
+  atualizado: "20/12/2026",
   autor: {
     nome: "Júlio César",
     titulo: "Engenheiro da Computação · Santos - SP",
@@ -115,15 +115,35 @@ window.GIRO = {
       icone: "ssd",
       videos: [
         { titulo: "GTA 6 no PC: o seu vai rodar?", yt: "BLLvTuSi-4M" },
-        { titulo: "Trocar o SSD SATA por NVMe dá FPS?", yt: "41sqgjNvKAI" }
+        { titulo: "Trocar o SSD SATA por NVMe dá FPS?", yt: "41sqgjNvKAI" },
+        { titulo: "Seu SSD M.2 pode estar preso no SATA", yt: "uedNJ0ZkaI0" }
       ],
       dicas: [
         "Sempre SSD NVMe para jogos",
+        "M.2 é só o formato: no anúncio tem que estar escrito NVMe. Confira no manual da placa-mãe o que o encaixe aceita",
         "1 TB no mínimo: só o GTA 6 ocupa cerca de 212 GB no console"
       ],
       produtos: [
         { nome: "Kingston NV3 1 TB", porque: "NVMe de entrada mais em conta, rápido o bastante para jogos" , ml: "https://meli.la/2ba8m7h", amz: "https://www.amazon.com.br/s?k=Kingston+NV3+1TB&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fkingston-nv3-1tb" },
         { nome: "WD Black SN7100 1 TB", porque: "Melhor desempenho geral na avaliação da PC Gamer", ml: "https://meli.la/2AMtSxH", amz: "https://www.amazon.com.br/s?k=WD+Black+SN7100+1TB&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fwd-black-sn7100-1tb" }
+      ]
+    },
+    {
+      id: "cooler",
+      nome: "Cooler",
+      cor: "#9184d9",
+      icone: "cooler",
+      videos: [
+        { titulo: "Air cooler ou water cooler: qual escolher?", yt: "y5fIhzcYtcQ" }
+      ],
+      dicas: [
+        "Só joga, com Ryzen 7 ou i5? Air cooler de torre dupla: mais barato e sem bomba pra quebrar",
+        "Water cooler de 360 mm compensa em processador que esquenta muito, como o i9-14900K (até 253 W)",
+        "Meça o gabinete antes: um air cooler de torre dupla popular tem 15,5 cm de altura",
+        "Foi de water? Deixe o radiador mais alto que a bomba, senão o ar vai parar nela e faz barulho"
+      ],
+      produtos: [
+        { nome: "Thermalright Peerless Assassin 120 SE", porque: "Torre dupla: aguentou 200 W com as ventoinhas a 50% (Tom's Hardware). Tem 15,5 cm de altura", ml: "https://meli.la/1Y1QMeP", amz: "https://www.amazon.com.br/s?k=Thermalright+Peerless+Assassin+120+SE&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fthermalright-peerless-assassin-120-se" }
       ]
     },
     {

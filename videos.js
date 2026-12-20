@@ -1,6 +1,12 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "uedNJ0ZkaI0",
+  "titulo": "Seu SSD M.2 pode estar preso no SATA",
+  "data": "2026-12-20",
+  "tipo": "short"
+ },
+ {
   "yt": "y5fIhzcYtcQ",
   "titulo": "Air cooler ou water cooler: qual escolher?",
   "data": "2026-12-19",
