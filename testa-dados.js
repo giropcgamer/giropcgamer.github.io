@@ -137,6 +137,51 @@ window.TESTA = {
   ],
 
   // Processadores citados nos requisitos que não entram na lista acima (só para a régua)
+  // Vídeo integrado, modelo a modelo (fichas técnicas da Intel e da AMD; conferido em 21/12/2026).
+  // true = tem vídeo integrado; false = não tem. Modelo fora desta lista não é bloqueado.
+  video: {
+    // COM vídeo integrado: 138
+    "Core Ultra 9 285K": true, "Core Ultra 7 270K Plus": true, "Core Ultra 7 265K": true, "Core Ultra 9 285": true, "Core Ultra 5 250K Plus": true, "Core Ultra 5 245K": true,
+    "Core Ultra 7 265": true, "Core Ultra 5 245": true, "Core Ultra 5 225": true, "Core Ultra 5 235": true, "Core i9-14900K": true, "Core i9-14900": true,
+    "Core i7-14700K": true, "Core i7-14700": true, "Core i5-14600K": true, "Core i5-14600": true, "Core i5-14500": true, "Core i5-14400": true,
+    "Core i3-14100": true, "Core i9-13900K": true, "Core i9-13900": true, "Core i7-13700K": true, "Core i7-13700": true, "Core i5-13600K": true,
+    "Core i5-13600": true, "Core i5-13500": true, "Core i5-13400": true, "Core i3-13100": true, "Core i9-12900K": true, "Core i9-12900": true,
+    "Core i7-12700K": true, "Core i7-12700": true, "Core i5-12600K": true, "Core i5-12600": true, "Core i5-12500": true, "Core i5-12400": true,
+    "Core i3-12300": true, "Core i3-12100": true, "Core i9-11900K": true, "Core i9-11900": true, "Core i7-11700K": true, "Core i7-11700": true,
+    "Core i5-11600K": true, "Core i5-11600": true, "Core i5-11500": true, "Core i5-11400": true, "Core i9-10900K": true, "Core i9-10850K": true,
+    "Core i9-10900": true, "Core i7-10700K": true, "Core i7-10700": true, "Core i5-10600K": true, "Core i5-10600": true, "Core i5-10500": true,
+    "Core i5-10400": true, "Core i3-10300": true, "Core i3-10105": true, "Core i3-10100": true, "Core i9-9900K": true, "Core i9-9900": true,
+    "Core i7-9700K": true, "Core i7-9700": true, "Core i5-9600K": true, "Core i5-9600": true, "Core i5-9500": true, "Core i5-9400": true,
+    "Core i3-9100": true, "Core i7-8700K": true, "Core i7-8700": true, "Core i5-8600K": true, "Core i5-8600": true, "Core i5-8500": true,
+    "Core i5-8400": true, "Core i3-8350K": true, "Core i3-8300": true, "Core i3-8100": true, "Core i7-7700K": true, "Core i7-7700": true,
+    "Core i5-7600K": true, "Core i5-7600": true, "Core i5-7500": true, "Core i5-7400": true, "Core i3-7100": true, "Core i7-6700K": true,
+    "Core i7-6700": true, "Core i5-6600K": true, "Core i5-6600": true, "Core i5-6500": true, "Core i5-6400": true, "Core i3-6100": true,
+    "Core i3-6300": true, "Core i7-4790K": true, "Core i7-4790": true, "Core i7-4770K": true, "Core i7-4770": true, "Core i5-4690K": true,
+    "Core i5-4690": true, "Core i5-4670K": true, "Core i5-4670": true, "Core i5-4590": true, "Core i5-4570": true, "Core i5-4460": true,
+    "Core i5-4440": true, "Core i5-4430": true, "Core i3-4160": true, "Core i3-4150": true, "Core i3-4130": true, "Core i5-3470": true,
+    "Core i5-2500K": true, "Ryzen 9 9900X": true, "Ryzen 9 9900X3D": true, "Ryzen 7 9800X3D": true, "Ryzen 7 9700X": true, "Ryzen 5 9600X": true,
+    "Ryzen 5 9600": true, "Ryzen 7 8700G": true, "Ryzen 5 8600G": true, "Ryzen 5 8500G": true, "Ryzen 9 7900X": true, "Ryzen 9 7900": true,
+    "Ryzen 9 7900X3D": true, "Ryzen 7 7800X3D": true, "Ryzen 7 7700X": true, "Ryzen 7 7700": true, "Ryzen 5 7600X": true, "Ryzen 5 7600": true,
+    "Ryzen 5 7600X3D": true, "Ryzen 7 5700G": true, "Ryzen 5 5600GT": true, "Ryzen 5 5600G": true, "Ryzen 5 5500GT": true, "Ryzen 3 5300G": true,
+    "Ryzen 7 4700G": true, "Ryzen 5 4600G": true, "Ryzen 5 3400G": true, "Ryzen 3 3200G": true, "Ryzen 5 2400G": true, "Ryzen 3 2200G": true,
+    // SEM vídeo integrado (precisam de placa de vídeo para dar imagem): 89
+    "Core Ultra 7 265KF": false, "Core Ultra 7 265F": false, "Core Ultra 5 245KF": false, "Core Ultra 5 225F": false, "Core i9-14900KF": false, "Core i9-14900F": false,
+    "Core i7-14700KF": false, "Core i7-14700F": false, "Core i5-14600KF": false, "Core i5-14400F": false, "Core i3-14100F": false, "Core i9-13900KF": false,
+    "Core i9-13900F": false, "Core i7-13700KF": false, "Core i7-13700F": false, "Core i5-13600KF": false, "Core i5-13400F": false, "Core i3-13100F": false,
+    "Core i9-12900KF": false, "Core i9-12900F": false, "Core i7-12700KF": false, "Core i7-12700F": false, "Core i5-12600KF": false, "Core i5-12400F": false,
+    "Core i3-12100F": false, "Core i9-11900KF": false, "Core i9-11900F": false, "Core i7-11700KF": false, "Core i7-11700F": false, "Core i5-11600KF": false,
+    "Core i5-11400F": false, "Core i9-10900KF": false, "Core i9-10900F": false, "Core i7-10700KF": false, "Core i7-10700F": false, "Core i5-10600KF": false,
+    "Core i5-10400F": false, "Core i3-10105F": false, "Core i3-10100F": false, "Core i9-9900KF": false, "Core i7-9700KF": false, "Core i7-9700F": false,
+    "Core i5-9600KF": false, "Core i5-9500F": false, "Core i5-9400F": false, "Core i3-9100F": false, "Ryzen 5 9500F": false, "Ryzen 7 8700F": false,
+    "Ryzen 5 8400F": false, "Ryzen 5 7500F": false, "Ryzen 5 7400F": false, "Ryzen 9 5900X": false, "Ryzen 9 5900XT": false, "Ryzen 7 5800X": false,
+    "Ryzen 7 5800XT": false, "Ryzen 7 5800X3D": false, "Ryzen 7 5700X3D": false, "Ryzen 7 5700X": false, "Ryzen 7 5700": false, "Ryzen 5 5600X": false,
+    "Ryzen 5 5600XT": false, "Ryzen 5 5600X3D": false, "Ryzen 5 5600": false, "Ryzen 5 5500X3D": false, "Ryzen 5 5500": false, "Ryzen 5 4500": false,
+    "Ryzen 3 4100": false, "Ryzen 9 3900X": false, "Ryzen 7 3800X": false, "Ryzen 7 3700X": false, "Ryzen 5 3600X": false, "Ryzen 5 3600": false,
+    "Ryzen 5 3500X": false, "Ryzen 5 3500": false, "Ryzen 3 3300X": false, "Ryzen 3 3100": false, "Ryzen 7 2700X": false, "Ryzen 7 2700": false,
+    "Ryzen 5 2600X": false, "Ryzen 5 2600": false, "Ryzen 7 1800X": false, "Ryzen 7 1700X": false, "Ryzen 7 1700": false, "Ryzen 5 1600X": false,
+    "Ryzen 5 1600": false, "Ryzen 5 1500X": false, "Ryzen 5 1400": false, "Ryzen 3 1300X": false, "Ryzen 3 1200": false
+  },
+
   cpusRef: {
     "Core i5-750": 1221, "Core i3-540": 1263, "Core i3-530": 1166, "Core i3-3225": 1698,
     "Athlon 200GE": 1791, "FX-4100": 1285, "FX-4350": 1555, "FX-6300": 1487, "FX-8350": 1580, "FX-9590": 1808,
