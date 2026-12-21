@@ -113,7 +113,13 @@
   .compart .sec{flex:1 1 200px;font-size:15px}
   .copiado{flex-basis:100%;font-size:13px;color:var(--verde);font-weight:600}
   .copiado input{margin-top:6px;font-size:13px}
-  .volta{background:none;border:0;color:#b3a8f0;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;margin:16px 0 0;padding:6px 0}
+  /* contraste ≥ 4,5:1 no tema claro (mesmas cores da marca, em tom mais escuro) */
+  .jg .tag.ev{background:#e2f4ed;color:#0b6148} .jg .tag.ea{background:#fdf0dc;color:#7a4300}
+  .jg .tag.er{background:#fbe5e5;color:#a12828} .jg .tag.ec{background:#eceef4;color:#4a4d63}
+  .jg u{color:#4b3fb0}
+  .filtros button[aria-pressed=true]{background:#5b4fc0;border-color:#5b4fc0}
+  .ajuda summary{color:#8a4b00} .avisolink{color:#7a4300} .pedido .sub,.copiado{color:#0b6148}
+  .volta{background:none;border:0;color:#4b3fb0;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;margin:16px 0 0;padding:6px 0}
   @media(max-width:520px){h1{font-size:27px}.duas{grid-template-columns:1fr}}
 </style>
 </head>
@@ -173,12 +179,12 @@
         <li><b>CPU:</b> o nome do processador aparece no alto, à direita.</li>
         <li><b>Memória:</b> o total em GB aparece no alto; em <b>Slots usados</b> você vê quantos pentes tem.</li>
         <li><b>Disco:</b> cada disco mostra o <b>tipo</b>, SSD ou HDD. Veja em qual deles o jogo está instalado.</li>
-        <li><b>GPU:</b> o nome da placa aparece no alto. Se houver duas GPUs, use a dedicada (GeForce, Radeon RX ou Arc). Se só aparecer Intel UHD, Iris, "AMD Radeon Graphics" ou Vega, o seu PC usa vídeo integrado.</li>
+        <li><b>GPU:</b> anote o <b>modelo exato</b> que aparece no alto (com números e letras, como "RX 6600" ou "RTX 3060") e procure esse modelo na lista da placa de vídeo. Se aparecerem duas GPUs, anote as duas. Se o modelo não estiver na lista, ou se você não souber se ele é uma placa de vídeo ou o vídeo do processador, pesquise o modelo exato no site do fabricante antes de escolher "Vídeo integrado".</li>
       </ul>
       <p><b>Pelo dxdiag:</b> aperte <b>Windows + R</b>, digite <b>dxdiag</b> e dê Enter.</p>
       <ul>
         <li>Aba <b>Sistema</b>: processador e memória.</li>
-        <li>Aba <b>Exibir</b>: nome da placa de vídeo. A VRAM é a <b>Memória dedicada</b>; não use a "Memória de exibição", que soma parte da memória RAM.</li>
+        <li>Aba <b>Exibir</b> (pode haver mais de uma): modelo exato da placa de vídeo. A VRAM é a <b>Memória dedicada</b>; não use a "Memória de exibição", que soma parte da memória RAM.</li>
       </ul>
     </details>
     <label class="lembrar"><input type="checkbox" id="lembrar"> Salvar este PC neste navegador (sem cadastro)</label>
@@ -207,14 +213,14 @@
       <input id="busca" type="search" placeholder="Buscar jogo pelo nome" aria-label="Buscar jogo pelo nome">
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar por classificação"></div>
       <div class="grade" id="grade"></div>
-      <p class="sub legenda">✔ Atende o recomendado · ◐ Só o mínimo · ✖ Abaixo do mínimo · ? Sem dados suficientes. Comparação com os requisitos oficiais de cada jogo, em 1080p: não garante desempenho nem FPS.</p>
+      <p class="sub legenda">✔ Atende o recomendado · ◐ Só o mínimo · ✖ Abaixo do mínimo · ? Sem dados suficientes. Comparação com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível: não garante desempenho nem FPS.</p>
       <div id="todos-compart"></div>
     </div>
   </section>
 
   <section id="res" aria-live="polite"></section>
 
-  <p class="aviso">Isto compara o seu PC com os requisitos oficiais de cada jogo, em 1080p. Não é medição de FPS: a peça apontada é a que fica mais abaixo do requisito, uma estimativa.</p>
+  <p class="aviso">Isto compara o seu PC com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível (quando ele informa). Não é medição de FPS: a peça apontada é a que fica mais abaixo do requisito, uma estimativa.</p>
   <p class="fontes">Como a conta é feita: placas comparadas pelo desempenho relativo da TechPowerUp; processadores pela nota de um núcleo da PassMark (X3D com bônus de 15% pelo cache); requisitos copiados das páginas oficiais (Steam, Epic Games e Riot Games). Dados de <span id="atual"></span>.</p>
 </main>
 <footer><div class="wrap"><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games<small class="afil" style="display:block;margin:10px auto 0;max-width:640px;font-size:11px;line-height:1.5;opacity:.75;font-weight:400">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Como Associado da Amazon, recebo por compras qualificadas.</small></div></footer>
@@ -454,7 +460,7 @@ function render(pc, jogo){
   const gNome = g ? {gpu:'Placa de vídeo',vram:'Memória da placa de vídeo (VRAM)',cpu:'Processador',ram:'Memória RAM',ssd:'Armazenamento (HD)'}[g.k] : '';
 
   $('res').innerHTML = `
-    <div class="veredito ${cls}"><small>${esc(jogo.nome)} · requisitos oficiais · 1080p</small><b>${esc(tit)}</b><p>${esc(sub)}</p></div>
+    <div class="veredito ${cls}"><small>${esc(jogo.nome)} · requisitos oficiais</small><b>${esc(tit)}</b><p>${esc(sub)}</p></div>
     <div class="pecas">${linhas.map(([n,v,[s,e,t]]) => `<div class="peca"><i class="st ${s}"></i><div><b>${n}</b><span>${esc(v)}</span></div><em class="${e}">${t}</em></div>`).join('')}</div>
     <div class="bloco b1"><h2>✅ Faça já (grátis)</h2><ul>${dicas.slice(0,3).map(d=>`<li>${d}</li>`).join('')}</ul></div>
     <div class="bloco b2"><h2>⚠️ Provável limitador</h2>${g
