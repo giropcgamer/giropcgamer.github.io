@@ -118,6 +118,19 @@
   .filtros button[aria-pressed=true]{background:#5b4fc0;border-color:#5b4fc0}
   .ajuda summary{color:#8a4b00} .avisolink{color:#7a4300} .pedido .sub,.copiado{color:#0b6148}
   .volta{background:none;border:0;color:#4b3fb0;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;margin:16px 0 0;padding:6px 0}
+  /* Etapa 3 */
+  .opc{font-size:14px;color:var(--sub)} .opc summary{cursor:pointer;color:#4b3fb0;font-weight:600}
+  .opc .duas{margin-top:10px} .opc input,.opc select{width:100%}
+  h3.passo{font-size:17px;margin:18px 0 4px;color:var(--txt)}
+  .selos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px} .selos .selo{margin:0}
+  .selo.s3{background:#fdf0dc;color:#7a4300}
+  .prod p.modelo{font-size:13px;margin:2px 0 0}
+  ul.confira{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--sub)} ul.confira li{margin:3px 0}
+  ul.confira a,.junto a{color:#4b3fb0}
+  p.cond{margin:10px 0 4px;padding:8px 12px;border-left:3px solid #EF9F27;background:#fff7ea;font-size:14px;color:#4a3a1c}
+  p.nota-selos{margin:8px 0 10px} .varbtn{margin:8px 6px 0 0}
+  .junto{border-top:1px dashed var(--linha);margin-top:12px;padding-top:10px}
+  .junto b{font-size:15px} .junto p{font-size:13px}
   @media(max-width:520px){h1{font-size:27px}.duas{grid-template-columns:1fr}}
 </style>
 </head>
@@ -170,6 +183,26 @@
         <select id="jogo"></select>
       </div>
     </div>
+    <div>
+      <label for="obj">Quero chegar em <small>(níveis publicados pelo estúdio)</small></label>
+      <select id="obj"></select>
+    </div>
+    <details class="opc" id="opc">
+      <summary>Detalhes opcionais (melhoram a recomendação de compra)</summary>
+      <div class="duas">
+        <div><label for="placa">Placa-mãe: fabricante e modelo</label><input id="placa" list="l-placa" maxlength="80" placeholder="Ex.: ASUS PRIME A320M-K"><datalist id="l-placa"></datalist></div>
+        <div><label for="rev">Revisão da placa-mãe</label><input id="rev" maxlength="20" placeholder="Ex.: 1.0"></div>
+      </div>
+      <div class="duas">
+        <div><label for="bios">Versão da BIOS</label><input id="bios" maxlength="40" placeholder="Ex.: 6042"></div>
+        <div><label for="cooler">Cooler do processador</label><select id="cooler"><option value="0">Não sei</option><option value="caixa">O que veio na caixa do processador</option><option value="outro">Outro, comprado à parte</option></select></div>
+      </div>
+      <div class="duas">
+        <div><label for="fonteMod">Fonte: modelo</label><input id="fonteMod" maxlength="60" placeholder="Ex.: Corsair CX650"></div>
+        <div><label for="fonte">Fonte: potência</label><select id="fonte"><option value="0">Não sei</option><option value="300">300 W</option><option value="350">350 W</option><option value="400">400 W</option><option value="450">450 W</option><option value="500">500 W</option><option value="550">550 W</option><option value="600">600 W</option><option value="650">650 W</option><option value="700">700 W</option><option value="750">750 W</option><option value="800">800 W</option><option value="850">850 W</option><option value="1000">1000 W ou mais</option></select></div>
+      </div>
+      <p>Onde achar: aperte <b>Windows + R</b>, digite <b>msinfo32</b> e dê Enter. Em "Resumo do sistema" aparecem o fabricante e o produto da placa-mãe (BaseBoard) e a versão do BIOS. Modelo e revisão também vêm impressos na placa; a potência da fonte está na etiqueta dela.</p>
+    </details>
     <details class="ajuda">
       <summary>Não sabe suas peças? Veja como descobrir</summary>
       <p><b>Pelo Gerenciador de Tarefas:</b> aperte <b>Ctrl + Shift + Esc</b> e abra a aba <b>Desempenho</b>.</p>
@@ -226,6 +259,7 @@
 <script src="dados.js"></script>
 <script src="layout.js"></script>
 <script src="testa-dados.js"></script>
+<script src="testa-recomenda.js"></script>
 <script>
 const T = window.TESTA, G = window.GIRO;
 const TOL = 0.92; // até 8% abaixo ainda conta como "equivalente"
@@ -244,6 +278,17 @@ $('l-cpu').innerHTML = T.cpus.map(([n]) => `<option value="${esc(n)}">`).join(''
 $('l-gpu').innerHTML = T.gpus.map(([n]) => `<option value="${esc(n)}">`).join('');
 $('jogo').innerHTML = [...T.jogos].sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(j => `<option value="${j.id}">${esc(j.nome)}</option>`).join('');
 $('atual').textContent = T.atualizado;
+// objetivo: níveis publicados do jogo; padrão = Recomendado quando existe
+const objPadrao = j => { const i = j.niveis.findIndex(n => /^Recomendado/i.test(n.n)); return i >= 0 ? i : Math.min(1, j.niveis.length - 1); };
+function preencheObj(j, idx){
+  $('obj').innerHTML = j.niveis.map((n, i) => `<option value="${i}">${esc(n.n)}</option>`).join('');
+  $('obj').value = String(idx != null && idx >= 0 && idx < j.niveis.length ? idx : objPadrao(j));
+}
+function objIdx(j){ const v = +$('obj').value; return Number.isInteger(v) && v >= 0 && v < j.niveis.length && $('obj').options.length === j.niveis.length ? v : objPadrao(j); }
+const jogoSel = () => T.jogos.find(x => x.id === $('jogo').value);
+preencheObj(jogoSel());
+$('jogo').addEventListener('change', () => preencheObj(jogoSel()));
+if (window.TESTA_REC && TESTA_REC.placasUsuario) $('l-placa').innerHTML = Object.keys(TESTA_REC.placasUsuario).map(n => `<option value="${esc(n)}">`).join('');
 
 const mediana = a => { const b=[...a].sort((x,y)=>x-y), m=b.length>>1; return b.length%2 ? b[m] : (b[m-1]+b[m])/2; };
 const reguaCpu = l => { if (!l) return null; const v=l.map(n=>CPU.get(n)).filter(Boolean); return v.length ? mediana(v) : null; };
@@ -251,7 +296,7 @@ const reguaGpu = l => { if (l===0) return 0; const v=l.map(n=>GPU.get(n)?.s).fil
 
 // acha o item da lista pelo que a pessoa digitou (aceita "5600", "rtx 3060" etc.)
 function acha(txt, nomes){
-  const t = norm(txt); if (!t) return null;
+  const t = norm(txt).replace(/(\d)gb\b/g, '$1 gb'); if (!t) return null;   // aceita 8gb ou 8 GB
   const exato = nomes.find(n => norm(n) === t); if (exato) return exato;
   const toks = t.split(' ');
   const c = nomes.filter(n => { const nn=' '+norm(n)+' '; return toks.every(k => nn.includes(' '+k+' ') || nn.includes(k)); });
@@ -264,6 +309,23 @@ function acha(txt, nomes){
   return pool.length ? pool.sort((a,b)=>extra(a)-extra(b) || a.length-b.length)[0] : null;
 }
 
+function variantes(txt, nomes){
+  const t = norm(txt).replace(/(\d)gb\b/g, '$1 gb'); if (!t || nomes.some(n => norm(n) === t)) return null;
+  const pick = acha(txt, nomes); if (!pick || !/ \d+ GB$/.test(pick)) return null;
+  const base = pick.replace(/ \d+ GB$/, '');
+  const sib = nomes.filter(n => / \d+ GB$/.test(n) && n.replace(/ \d+ GB$/, '') === base);
+  const toks = t.split(' ');
+  if (sib.length < 2 || sib.some(n => toks.includes(n.match(/ (\d+) GB$/)[1]))) return null;
+  return sib;
+}
+function pedeVariante(lista, modo){
+  limpaSaida();
+  const msg = $('msg'); msg.style.display = 'block'; $('pedido').style.display = 'none'; $('gpu').classList.add('erro');
+  msg.innerHTML = `Existe mais de uma versão da <b>${esc(lista[0].replace(/ \d+ GB$/, ''))}</b>, com desempenho diferente. Qual é a sua? <span class="sub">(A VRAM aparece no dxdiag, aba Exibir, em "Memória dedicada".)</span><br>` +
+    lista.map((n, i) => `<button type="button" class="varbtn" data-i="${i}">${esc(n.replace(/^GeForce |^Radeon /, ''))}</button>`).join(' ');
+  msg.querySelectorAll('.varbtn').forEach(b => b.onclick = () => { $('gpu').value = lista[+b.dataset.i]; $('gpu').classList.remove('erro'); executar(modo); });
+}
+
 // ---------- detecta a placa pelo navegador ----------
 (function(){
   try{
@@ -273,9 +335,16 @@ function acha(txt, nomes){
     if (!r) return;
     const m = r.match(/(RTX|GTX|GT|RX|Arc)\s*[A-Z]?\s*\d{3,4}\s*(Ti|XT|XTX|GRE|SUPER|Super)?\s*(Ti|SUPER|Super)?/i);
     if (!m) return;
-    const nome = acha(m[0], T.gpus.map(g=>g[0]).slice(1));
-    if (!nome) return;
+    const vs = variantes(m[0], T.gpus.map(g=>g[0]).slice(1));
+    const nome = vs ? null : acha(m[0], T.gpus.map(g=>g[0]).slice(1));
+    if (!nome && !vs) return;
     const d = $('detect');
+    if (vs){
+      d.innerHTML = `Seu navegador indica uma <b>${esc(vs[0].replace(/ \d+ GB$/, ''))}</b>, que tem ${vs.length} versões. Escolha a sua: ` + vs.map((n, i) => `<button type="button" data-i="${i}">${esc(n.replace(/^GeForce |^Radeon /, ''))}</button>`).join(' ');
+      d.style.display = 'block';
+      d.querySelectorAll('button').forEach(b => b.onclick = () => { $('gpu').value = vs[+b.dataset.i]; });
+      return;
+    }
     d.innerHTML = `Seu navegador indica: <b>${esc(nome)}</b>. <button type="button" id="usar">Usar esta</button>`;
     d.style.display = 'block';
     $('usar').onclick = () => { $('gpu').value = nome; };
@@ -296,40 +365,306 @@ function produtos(secao, filtro){
 const btn = (url, cls) => window.giroLoja(url ? esc(url) : '', cls);
 const cartao = p => `<div class="prod">${p.selo ? `<span class="selo${p.selo.startsWith('Melhor') ? '' : ' s2'}">${esc(p.selo)}</span>` : ''}<b>${esc(p.nome)}</b>${p.extra ? `<p class="extra">${esc(p.extra)}</p>` : ''}<p>${esc(p.porque)}</p><div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div><p class="lojas-seg">Você compra direto no site oficial da loja</p></div>`;
 
-// Custo-benefício: das peças que resolvem, as mais baratas primeiro (até 3, sem passar de 60% acima da mais barata)
-// e sem peça mais cara que rende menos que uma já escolhida.
-function maisEmConta(lista, nota){
-  const ok = [...lista].sort((a,b) => a.preco - b.preco);
-  const out = [];
-  for (const p of ok){
-    if (out.length === 3) break;
-    if (out.length >= 2 && p.preco > out[0].preco * 1.6) break;
-    if (out.some(q => nota(q) >= nota(p) && (q.v||0) >= (p.v||0))) continue;
-    out.push(p);
-  }
-  return out.map((p,i) => ({...p, selo: i===0 ? 'Melhor custo-benefício' : 'Opção um pouco mais cara'}));
-}
+// ================= Etapa 3: recomendação de compra (objetivo, compatibilidade, custo total) =================
+// As ORDENS de custo-benefício e de menor custo vêm prontas de testa-recomenda.js (os preços ficam fora do site).
+// Desempenho: TechPowerUp (placas) e PassMark (processadores): pontuações sintéticas, nunca FPS.
+const R = window.TESTA_REC || null;
 const pct = (a, b) => b > 0 ? Math.round((a/b - 1) * 100) : null;
-function sugerePlaca(pc, nv){
-  const alvoS = (reguaGpu(nv.gpu) || 0) * TOL, needV = Math.max(nv.vram || 0, pc.vram || 0);
-  const ps = T.sugestoes.placas.map(p => ({...p, s: GPU.get(p.chave).s, v: GPU.get(p.chave).v}))
-    .filter(p => p.s >= Math.max(alvoS, pc.gpuS * 1.15) && p.v >= needV);
-  return maisEmConta(ps, p => p.s).map(p => {
-    const x = pct(p.s, pc.gpuS);
-    return {...p, extra: (x != null ? `Estimativa: cerca de ${x}% mais rápida que a sua (TechPowerUp)` : 'Placa de vídeo dedicada') + ` · ${p.v} GB de VRAM`};
-  });
+const B36 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const HOJE = new Date().toISOString().slice(0, 10);
+const PRECO_OK = !!(R && R.consultado && HOJE <= R.validade);
+const biosTxt = b => !b ? '' : /^(all|todas?)$/i.test(b) ? ' (vale para todas as versões de BIOS da lista)' : `, a partir da BIOS <b>${esc(b)}</b>`;
+const dataBR = d => d ? d.split('-').reverse().join('/') : '';
+const decod = i => R.listas[i].split('').map(ch => B36.indexOf(ch));
+function ordens(por, k){
+  if (!por) return { cb: [], ec: [] };
+  const [a, b] = por.split(',')[k].split('.').map(Number);
+  return { cb: decod(a), ec: decod(b) };
 }
-function plataforma(cpu){
+const PLACAS_USU = (R && R.placasUsuario) || {};
+const normPm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+function placaUsuario(txt){
+  const t = normPm(txt); if (t.length < 5) return null;
+  const nomes = Object.keys(PLACAS_USU);
+  const ex = nomes.find(n => normPm(n) === t); if (ex) return ex;
+  const c = nomes.filter(n => normPm(n).includes(t) || t.includes(normPm(n)));
+  return c.length === 1 ? c[0] : null;
+}
+function platU(cpu){
+  if (/Ryzen \d [789]\d{3}/.test(cpu)) return 'am5';
   if (/Ryzen \d [1-5]\d{3}/.test(cpu)) return 'am4';
+  if (/Core Ultra \d 2\d\d/.test(cpu)) return 'lga1851';
   if (/Core i\d-1[234]\d{3}/.test(cpu)) return 'lga1700';
-  if (/Ryzen \d [7-9]\d{3}/.test(cpu)) return 'am5';
-  return '';
+  if (/Core i\d-1[01]\d{3}/.test(cpu)) return 'lga1200';
+  if (/Core i\d-[6-9]\d{3}/.test(cpu)) return 'lga1151';
+  return 'outra';
 }
-function sugereCpu(pc, nv, plat){
-  const alvo = Math.max((reguaCpu(nv.cpu) || 0) * TOL, pc.cpuS * 1.1);
-  const cs = T.sugestoes.cpus.map(c => ({...c, s: CPU.get(c.chave)}))
-    .filter(c => c.s >= alvo && (plat ? c.plat === plat : c.plat !== 'am4'));
-  return maisEmConta(cs, c => c.s).map(c => ({...c, extra: `Estimativa: cerca de ${pct(c.s, pc.cpuS)}% mais rápido que o seu em um núcleo (PassMark)`}));
+const PLAT_NOME = { am4:'AM4', am5:'AM5', lga1700:'LGA1700', lga1851:'LGA1851', lga1200:'LGA1200', lga1151:'LGA1151', outra:'antiga' };
+// cooler: AMD diz que coolers AM4 servem no AM5; LGA1700 e LGA1851 têm a mesma furação
+const CAIXA_SERVE = new Set(['am4>am4','am4>am5','am5>am5','am5>am4','lga1700>lga1700','lga1700>lga1851','lga1851>lga1851','lga1851>lga1700']);
+function ramUsuario(pc){
+  const t = plataformaRam(pc.cpu);
+  if (t !== 'ambas') return { tipo: t, certo: true };
+  const pm = pc.opc && pc.opc.placa && PLACAS_USU[pc.opc.placa];
+  if (pm && pm.ram) return { tipo: pm.ram.toLowerCase(), certo: true };
+  return { tipo: 'ddr4', certo: false };     // LGA1700 sem placa informada: conta como DDR4 e avisa
+}
+function comboIdx(ramTipo, gb, cooler){
+  const r = ['ddr3','ddr4','ddr5'].indexOf(ramTipo), g = gb > 16 ? 1 : 0, c = cooler === 'caixa' ? 0 : 1;
+  return Math.max(r, 0) * 4 + g * 2 + c;
+}
+
+// ---------- DLSS, FSR e XeSS: o que o jogo oferece (listas oficiais) cruzado com o que a placa suporta ----------
+function geracao(gpu){
+  let m = gpu.match(/RTX (\d)\d{3}/); if (m) return { v: 'nv', g: +m[1] };
+  m = gpu.match(/Radeon RX (\d)\d{3}/); if (m) return { v: 'amd', g: +m[1] };
+  if (/Arc/.test(gpu)) return { v: 'intel', g: 0 };
+  return { v: '', g: 0 };
+}
+function techs(gpu, jogo){
+  const U = R && R.upscalers && R.upscalers.jogos && R.upscalers.jogos[jogo.id];
+  if (!U) return [];
+  const { v, g } = geracao(gpu), out = [];
+  if (v === 'nv' && U.dlss && U.dlss.sr === true){
+    let t = '<b>DLSS</b> (super-resolução)';
+    if (g >= 4 && U.dlss.fg === true) t += ' e <b>geração de quadros do DLSS</b>' + (g >= 5 && U.dlss.mfg === true ? ' (na RTX 50, também a geração múltipla)' : '');
+    out.push(t);
+  }
+  if (v === 'amd' && U.fsr){
+    const up = U.fsr.upscaling;
+    if (typeof up === 'string' && /^4/.test(up) && g >= 6)
+      out.push('<b>FSR 4.1</b> no menu do jogo' + (g < 9 ? ' (nas RX 6000 e 7000 pede o driver Adrenalin 26.10.1 ou mais novo)' : '') + (g >= 9 && U.fsr.fg === true ? ', com <b>geração de quadros do FSR</b>' : ''));
+    else if (up === '3.1' && g >= 6)
+      out.push('<b>FSR 3.1</b> no jogo, que o driver Adrenalin troca pelo <b>FSR 4.1</b>' + (g < 9 ? ' (driver 26.10.1 ou mais novo)' : ''));
+    else if (up && up !== false && g >= 5)
+      out.push(`<b>FSR${typeof up === 'string' ? ' ' + esc(up) : ''}</b> (super-resolução)`);
+  }
+  if (v === 'intel' && U.xess && U.xess.sr && U.xess.sr !== false)
+    out.push('<b>XeSS</b>' + (U.xess.fg === true ? ' com <b>geração de quadros do XeSS</b>' : ''));
+  return out;
+}
+function dicaUpscale(pc, jogo){
+  const t = techs(pc.gpu, jogo);
+  if (!t.length) return null;
+  return `Em ${esc(jogo.nome)}, a sua ${esc(pc.gpu)} pode usar ${t.join('; ')}. Ligue no modo Qualidade ou Equilibrado. <span class="sub">Fontes: listas oficiais da NVIDIA, AMD e Intel e notas do jogo, conferidas em ${dataBR(R.upscalers.consultado_em)}.</span>`;
+}
+
+// ---------- cartões ----------
+const lojaNota = p => p.linkTipo
+  ? `<p class="lojas-seg">KaBuM!: link do modelo exato. Amazon e Mercado Livre: busca pelo modelo (confira se o anúncio é o mesmo). Você compra direto no site da loja.</p>`
+  : `<p class="lojas-seg">Você compra direto no site oficial da loja</p>`;
+const botoes = p => `<div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div>`;
+const SELO = { econ: 'Upgrade econômico', cb: 'Melhor custo-benefício', perf: 'Maior desempenho', parcial: 'Upgrade parcial (sem garantia)', cond: 'Opção condicional: VRM não confirmado' };
+function cartao3(p){
+  const selos = (p.selos || []).map(s => `<span class="selo${s === 'cb' ? '' : s === 'parcial' || s === 'cond' ? ' s3' : ' s2'}">${SELO[s]}</span>`).join('');
+  return `<div class="prod">${selos ? `<div class="selos">${selos}</div>` : ''}<b>${esc(p.nome)}</b>${p.modelo ? `<p class="modelo">${esc(p.modelo)}</p>` : ''}${p.extra ? `<p class="extra">${esc(p.extra)}</p>` : ''}${p.porque ? `<p>${p.porque}</p>` : ''}${p.confira ? `<ul class="confira">${p.confira.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}${botoes(p)}${lojaNota(p)}${p.junto ? p.junto.map(j => `<div class="junto"><b>${esc(j.rot)}</b> ${esc(j.nome)}${j.obs ? `<p>${j.obs}</p>` : ''}${botoes(j)}</div>`).join('') : ''}</div>`;
+}
+// escolhe até 3 opções: econômica, melhor custo-benefício e maior desempenho, todas DENTRO do teto de folga do objetivo
+// (ganho acima do que a pessoa precisa não conta). Nenhuma no teto: só a adequada de menor custo, marcada com "folga".
+function escolhe(adeq, sc, ord, teto){
+  if (!adeq.length) return [];
+  const noTeto = adeq.filter(a => sc(a) <= teto);
+  if (!noTeto.length){
+    const ids = new Map(adeq.map(a => [a.k, a]));
+    let a = PRECO_OK ? ids.get(ord.ec.find(k => ids.has(k))) : null;
+    if (!a) a = [...adeq].sort((x, y) => sc(x) - sc(y))[0];
+    return [{ ...a, selos: PRECO_OK ? ['econ'] : [], folga: true }];
+  }
+  const doId = new Map(noTeto.map(a => [a.k, a]));
+  const out = new Map();
+  const poe = (a, s) => { if (!a) return; if (!out.has(a.k)) out.set(a.k, { ...a, selos: [] }); out.get(a.k).selos.push(s); };
+  if (PRECO_OK){
+    poe(doId.get(ord.ec.find(k => doId.has(k))), 'econ');
+    poe(doId.get(ord.cb.find(k => doId.has(k))), 'cb');
+    const top = [...noTeto].sort((a, b) => sc(b) - sc(a))[0];
+    if (top && sc(top) > Math.max(...[...out.values()].map(sc))) poe(top, 'perf');
+    return [...out.values()];
+  }
+  // preço vencido: sem selos de preço; as que atingem o objetivo, da mais próxima do requisito para cima
+  return noTeto.sort((a, b) => sc(a) - sc(b)).slice(0, 3).map(a => ({ ...a, selos: [] }));
+}
+const notaSelos = tipo => PRECO_OK ? `<p class="sub nota-selos">Como ler os selos: o custo-benefício divide o ganho em <b>índice de desempenho relativo</b> (${tipo === 'gpu' ? 'TechPowerUp, placas de vídeo' : 'PassMark em um núcleo, processadores'}) sobre a sua peça atual pelo custo total obrigatório da troca. Não é ganho de FPS medido no jogo. Só entram opções até o teto de folga do objetivo; preços não aparecem aqui e a comissão das lojas não entra na ordem.</p>` : '';
+const condicional = (itens, efeito) => itens.length ? `<p class="cond"><b>Recomendação condicional:</b> não sabemos ${itens.join('; ')}. ${efeito} Informe em "Detalhes opcionais" para a conta ficar exata.</p>` : '';
+// processadores de alto desempenho (K, X, X3D) em placa de chipset de entrada: a lista de suporte não fala de VRM
+const TDP = n => { const c = R && R.pecas.cpu.find(c => c.chave === n); return c && c.tdp ? c : null; };
+const ALTO = n => { const t = TDP(n); return t ? t.tdp > 65 : /\d(KF?|X|X3D|XT)\b/.test(n); };
+const tdpTxt = n => { const t = TDP(n); return t ? `${/^Core/.test(n) ? 'Potência base oficial' : 'TDP oficial'}: ${t.tdp} W${t.turbo ? ` (turbo até ${t.turbo} W)` : ''}. <a href="${esc(t.tdpUrl)}" target="_blank" rel="noopener">${/^Core/.test(n) ? 'Intel' : 'AMD'}</a>` : ''; };
+const ENTRADA = n => /\b[AH][3-8]\d0/.test(n);
+const vrm = (cpu, placa) => { const t = TDP(cpu); return `Placa de chipset de entrada${placa ? ` (${esc(placa)})` : ''}: estar na lista oficial garante que ela reconhece o ${esc(cpu)}${t ? ` (${t.tdp} W${t.turbo ? `, turbo até ${t.turbo} W` : ''})` : ''}, não que os reguladores de energia (VRM) sustentem esse consumo em carga longa sem esquentar e perder velocidade. Não temos evidência de que o VRM desta placa aguente: confira análises do VRM do modelo.`; };
+const avisoPreco = () => PRECO_OK
+  ? `<p class="sub">Ordem calculada com preços de ${esc(R.fonteConsulta)} consultados em ${dataBR(R.consultado)}. Preço e estoque mudam: não garantimos o preço nem o estoque de hoje. A comissão das lojas não entra na ordem.</p>`
+  : (R ? `<p class="sub">Os preços consultados em ${dataBR(R.consultado)} passaram da validade de 14 dias: as opções aparecem sem os selos de preço, da mais próxima do requisito para cima, até a próxima consulta.</p>` : '');
+
+// ---------- placa de vídeo ----------
+function passoPlaca(pc, nv, jogo){
+  if (!R) return '';
+  const req = reguaGpu(nv.gpu) || 0, needV = Math.max(nv.vram || 0, pc.vram || 0);
+  const W = +(pc.opc && pc.opc.fonte) || 0;
+  const ord = ordens(R.gpuPor[pc.gpu], Math.max(R.fonteOpc.indexOf(W), 0));
+  const sc = a => GPU.get(a.chave).s;
+  const adeq = R.pecas.gpu.map(p => ({ ...p, k: p.id }))
+    .filter(p => { const g = GPU.get(p.chave); return g.s >= req * TOL && g.v >= needV && (pc.gpuS === 0 || g.s >= pc.gpuS * 1.15); });
+  const teto = Math.max(req, pc.gpuS) * 1.6;
+  const ops = escolhe(adeq, sc, ord, teto);
+  const cond = W ? '' : condicional(['a potência e o modelo da sua fonte'], 'A ordem e o custo-benefício supõem que ela aguenta a placa nova; se não aguentar, a troca fica mais cara (some uma fonte).');
+  if (!ops.length) return `<p>Nenhuma placa de vídeo à venda na consulta de ${dataBR(R.consultado)} atinge o "${esc(nv.n)}" sem exagero. Veja se os ajustes grátis acima já ajudam.</p>`;
+  const FX = { entrada: 'entrada', intermediaria: 'intermediária', avancada: 'avançada' };
+  return cond + notaSelos('gpu') + ops.map(p => {
+    const g = GPU.get(p.chave), x = pct(g.s, pc.gpuS);
+    const acima = req > 0 ? Math.round((g.s / req - 1) * 100) : null;
+    const confira = [];
+    const psu = W ? (W >= p.fonteW ? `a sua (${W} W) tem a potência indicada` : `<b>a sua (${W} W) não basta</b>: a ordem já conta uma fonte nova`) : 'confira a potência da sua';
+    const fm = pc.opc && pc.opc.fonteMod;
+    confira.push(`Fonte: o fabricante recomenda ${p.fonteW} W para este modelo; ${psu}. Potência sozinha não garante: a fonte precisa ser de boa qualidade e ter os cabos que a placa pede. A certificação 80 Plus mede eficiência energética e, sozinha, não garante qualidade: prefira modelos com boas análises técnicas${fm ? `; confira na ficha da sua (${esc(fm)}) os cabos PCIe` : ''}. Fonte genérica que só promete os watts pode não entregar.`);
+    if (p.conectores) confira.push(`Energia: ${esc(p.conectores)}${/16|12V/i.test(p.conectores) ? ' (fontes sem esse cabo usam o adaptador que vem com a placa)' : ''}.`);
+    if (p.comprimento) confira.push(`Comprimento deste modelo: ${p.comprimento} mm. Meça o espaço livre do seu gabinete.`);
+    const t = techs(p.chave, jogo);
+    if (t.length) confira.push(`Em ${esc(jogo.nome)}: ${t.join('; ')}.`);
+    const junto = [];
+    if (W && W < p.fonteW){
+      const f = R.pecas.psu.find(f => f.w >= p.fonteW);
+      if (f) junto.push({ ...f, rot: 'Fonte que entra na conta:', obs: `${f.w} W, para a placa nova.` });
+    }
+    return cartao3({ ...p, modelo: `Modelo da consulta: ${p.modelo} (${p.sku})`,
+      extra: (x != null ? `Estimativa: cerca de ${x}% mais rápida que a sua (TechPowerUp)` : 'Placa de vídeo dedicada (TechPowerUp)') + ` · ${g.v} GB de VRAM · faixa ${FX[p.faixa]}`,
+      porque: p.folga ? `Nenhuma placa à venda na consulta fica perto do que o "${esc(nv.n)}" pede (teto de folga: 60% acima). Esta é a adequada ${PRECO_OK ? 'de <b>menor custo</b>' : 'mais próxima do requisito (preços vencidos)'} e fica cerca de ${acima}% acima do requisito: é folga, não exigência. Por isso aparece sozinha.` : p.selos.includes('perf') && acima > 15 ? `Fica cerca de ${acima}% acima do que o "${esc(nv.n)}" pede: é folga para jogos mais pesados, não uma exigência.` : '',
+      confira, junto });
+  }).join('');
+}
+
+// ---------- processador ----------
+function placaPara(c, ramTipo){
+  const ok = R.ordemPlacas[c.plat].map(i => R.pecas.mobo[i]).filter(b => b.suporte[c.chave] && b.suporte[c.chave].ok === true);
+  let pool = ok.filter(b => b.ram === ramTipo); if (!pool.length) pool = ok.filter(b => b.ram === 'ddr5'); if (!pool.length) pool = ok;
+  if (ALTO(c.chave)){ const b = pool.filter(b => !ENTRADA(b.nome)); if (b.length) pool = b; }
+  return pool[0] || null;
+}
+function notaCooler(c, pc, p0){
+  if (c.coolerCaixa === true) return 'Vem com cooler na caixa.';
+  const ck = (pc.opc && pc.opc.cooler) || '0', sock = PLAT_NOME[c.plat];
+  const sem = c.coolerCaixa === null ? 'As páginas da AMD divergem se este vem com cooler: confira no anúncio.' : 'Este processador vem <b>sem cooler</b>.';
+  if (ck === 'caixa' && p0 !== c.plat && /am/.test(p0 + c.plat) && CAIXA_SERVE.has(p0 + '>' + c.plat)) return `${sem} Coolers AM4 presos no suporte original da placa costumam servir no AM5 (segundo os fabricantes de cooler): dá pra tentar reaproveitar o seu; confira antes.`;
+  if (ck === 'caixa') return CAIXA_SERVE.has(p0 + '>' + c.plat) ? `${sem} O cooler que você já tem serve no ${sock} (mesma furação): dá pra reaproveitar.` : `${sem} O cooler original do seu processador não serve no ${sock}: a conta inclui um cooler.`;
+  if (ck === 'outro') return `${sem} Seu cooler comprado à parte pode servir: confira no site do fabricante dele se há suporte ao ${sock}.`;
+  return `${sem} Se o seu cooler não servir no ${sock}, some um cooler (informe o seu cooler nos detalhes opcionais).`;
+}
+function notaPlaca(c, pc){
+  const nome = pc.opc && pc.opc.placa, pm = nome && PLACAS_USU[nome];
+  if (pm){
+    const s = pm.cpus && pm.cpus[c.chave];
+    const rev = pc.opc.rev ? ` Revisão informada: ${esc(pc.opc.rev)}; a lista pode mudar entre revisões.` : '';
+    if (s && s.suporta === true) return `Na lista oficial da sua placa (${esc(nome)}): suportado${biosTxt(s.bios_min)}. Sua BIOS: ${pc.opc.bios ? esc(pc.opc.bios) : 'não informada'}. Atualize a BIOS <b>antes</b> de trocar o processador.${rev} <a href="${esc(pm.url)}" target="_blank" rel="noopener">Lista oficial</a>${ALTO(c.chave) && ENTRADA(nome) ? '<br>' + vrm(c.chave, nome) : ''}`;
+    if (s && s.suporta === false) return null;
+    return `Não confirmamos este processador na lista oficial da sua placa (${esc(nome)}). Confira antes de comprar: <a href="${esc(pm.url)}" target="_blank" rel="noopener">lista oficial</a>.${rev}`;
+  }
+  const txt = pc.opc && pc.opc.placaTxt;
+  return `<b>Compatibilidade condicional:</b> depende do modelo da sua placa-mãe e da versão da BIOS${txt ? ` (não temos a lista da "${esc(txt)}")` : ''}. Procure "${esc(c.chave)}" na lista oficial de suporte (CPU support) do fabricante da sua placa e veja a BIOS mínima.${ALTO(c.chave) ? ' Em placa de chipset de entrada (A320, A520, H610...), confira também o VRM: a lista não garante que a placa sustente um processador de alto desempenho em carga longa.' : ''}`;
+}
+// separa as opções em definitivas e condicionais (alto consumo em placa de entrada, sem evidência de VRM)
+function comVrm(lista, sc, ord, teto, incerto){
+  const def = lista.filter(c => !incerto(c)), cnd = lista.filter(incerto);
+  const out = escolhe(def, sc, ord, teto);
+  const melhor = out.length ? Math.max(...out.map(sc)) : 0;
+  const c = cnd.filter(c => sc(c) <= teto && sc(c) > melhor).sort((a, b) => sc(a) - sc(b))[0]
+    || (!out.length ? escolhe(cnd, sc, ord, teto)[0] : null);
+  if (c) out.push({ ...c, selos: ['cond'], folga: false });
+  return out;
+}
+function porqueNaoMesma(pc, nv, alvo, s0, p0, pm){
+  const P = PLAT_NOME[p0];
+  if (!['am4', 'am5', 'lga1700', 'lga1851'].includes(p0))
+    return `<p class="cond">Sua plataforma (${P}) não tem processador novo à venda na consulta: a troca é de plataforma.</p>`;
+  const sc = n => CPU.get(n), fl = (a, b) => Math.floor((a / b - 1) * 100);
+  const dec = (a, b) => ((a / b - 1) * 100).toFixed(1).replace('.', ',');
+  const vende = new Set(R.pecas.cpu.map(c => c.chave));
+  const fora = n => pm && pm.cpus && pm.cpus[n] && pm.cpus[n].suporta === false;
+  const todos = T.cpus.map(c => c[0]).filter(n => n !== pc.cpu && platU(n) === p0);
+  const incompat = todos.filter(fora);
+  const tec = todos.filter(n => !fora(n)).sort((a, b) => sc(b) - sc(a));
+  const x3d = n => /X3D/.test(n) ? ', já com o bônus de cache X3D' : '';
+  const it = [];
+  const melh = tec.filter(n => sc(n) >= s0 * 1.10);
+  if (!melh.length){
+    const top = tec[0];
+    it.push(top && sc(top) > s0
+      ? `<b>Viabilidade técnica:</b> o mais forte da ${P} na nossa lista é o ${esc(top)}, ${dec(sc(top), s0)}% acima do seu na nota de um núcleo (PassMark${x3d(top)}). Nosso critério interno só recomenda trocar o processador a partir de 10% nessa nota; não é uma medida de ganho real em jogos. Por isso não indicamos trocar dentro da ${P}.`
+      : `<b>Viabilidade técnica:</b> nenhum processador da ${P} na nossa lista é mais rápido que o seu em um núcleo.`);
+  } else {
+    const servem = melh.filter(n => sc(n) >= alvo * 0.92);
+    if (!servem.length){
+      const top = melh[0];
+      it.push(`<b>Viabilidade técnica:</b> o mais forte da ${P}, o ${esc(top)}, melhora cerca de ${fl(sc(top), s0)}%, mas fica ${Math.round((1 - sc(top) / (alvo / TOL)) * 100)}% abaixo da referência do "${esc(nv.n)}": longe demais até para upgrade parcial (regra provisória: até 8% abaixo do que a página aceita).`);
+    } else {
+      const semVenda = servem.filter(n => !vende.has(n));
+      it.push(`<b>Viabilidade técnica:</b> ${semVenda.slice(0, 3).map(n => `o ${esc(n)}`).join(', ')} ${semVenda.length > 1 ? 'serviriam' : 'serviria'} na sua ${P}.`);
+      it.push(`<b>Disponibilidade comercial:</b> ${semVenda.length > 1 ? 'nenhum estava' : 'não estava'} à venda, novo, pela própria KaBuM! na consulta de ${dataBR(R.consultado)}. Sem preço confiável, fica fora da ordem; se achar novo em loja confiável, é uma opção sem trocar a placa-mãe.`);
+    }
+  }
+  if (incompat.length) it.push(`<b>Compatibilidade:</b> ${incompat.length} processador(es) da ${P} não estão na lista oficial da sua placa e ficaram de fora.`);
+  return `<p class="cond">Por que não indicamos trocar só o processador:</p><ul class="confira">${it.map(t => `<li>${t}</li>`).join('')}</ul>`;
+}
+function passoCpu(pc, nv, jogo){
+  if (!R) return '';
+  const req = reguaCpu(nv.cpu); if (req == null) return '';
+  const alvo = req * TOL, s0 = pc.cpuS, p0 = platU(pc.cpu);
+  const ru = ramUsuario(pc), gb = Math.max(pc.ram, nv.ram || 0), ck = (pc.opc && pc.opc.cooler) || '0';
+  const ord = ordens(R.cpuPor[pc.cpu], comboIdx(ru.tipo, gb, ck));
+  const N = R.pecas.cpu.length, sc = a => CPU.get(a.chave);
+  const pm = pc.opc && pc.opc.placa && PLACAS_USU[pc.opc.placa];
+  const naPlaca = c => !pm || !(pm.cpus && pm.cpus[c.chave] && pm.cpus[c.chave].suporta === false);
+  const melhora = R.pecas.cpu.filter(c => sc(c) >= s0 * 1.10);
+  const mesma = melhora.filter(c => c.plat === p0 && naPlaca(c));
+  const tetoCpu = req * 1.35;
+  const incertos = [];
+  if (!pm) incertos.push('o modelo da sua placa-mãe e a versão da BIOS');
+  if (ck === '0') incertos.push('o seu cooler');
+  if (!ru.certo) incertos.push('o tipo da sua memória (contamos DDR4)');
+  const sup = [!pm && 'que a sua placa aceita o processador com a BIOS atualizada', ck === '0' && 'que o seu cooler serve no soquete', !ru.certo && 'memória DDR4'].filter(Boolean);
+  const cond = condicional(incertos, `A compatibilidade e o custo-benefício abaixo dependem disso: a ordem supõe ${sup.join(', ').replace(/, ([^,]*)$/, ' e $1')}.`);
+  const folgaTxt = c => `Nenhum processador à venda fica perto da referência do "${esc(nv.n)}" (teto de folga: 35% acima). Este é o adequado ${PRECO_OK ? 'de <b>menor custo</b>' : 'mais próximo do requisito (preços vencidos)'} e fica cerca de ${Math.round((sc(c) / req - 1) * 100)}% acima: é folga, não exigência.`;
+  const cartaoCpu = (c, extraTxt, junto, confira) => {
+    const x = pct(sc(c), s0);
+    const td = tdpTxt(c.chave);
+    return cartao3({ ...c, modelo: '', extra: `Estimativa: cerca de ${x}% mais rápido que o seu em um núcleo (PassMark, não é FPS)`, porque: extraTxt, confira: td ? [...(confira || []), td] : confira, junto });
+  };
+  let html = cond;
+  const adeqMesma = mesma.filter(c => sc(c) >= alvo).map(c => ({ ...c, k: c.id }));
+  if (adeqMesma.length){
+    html += `<p>Sua plataforma é <b>${PLAT_NOME[p0]}</b>: dá pra trocar <b>só o processador</b>, sem placa-mãe nova.</p>`;
+    const pmNome = pm && pc.opc.placa;
+    html += notaSelos('cpu') + comVrm(adeqMesma, sc, ord, tetoCpu, c => !!pmNome && ALTO(c.chave) && ENTRADA(pmNome)).map(c => cartaoCpu(c, c.folga ? folgaTxt(c) : c.selos.includes('perf') && sc(c) / req > 1.15 ? `Fica cerca de ${Math.round((sc(c) / req - 1) * 100)}% acima da referência do "${esc(nv.n)}" (PassMark): é folga, não exigência.` : '', null, [notaPlaca(c, pc), notaCooler(c, pc, p0)].filter(Boolean))).join('');
+    return html;
+  }
+  // nada na plataforma atual chega: upgrade parcial (regra provisória: até 8% abaixo da referência) e troca de plataforma
+  const parc = mesma.filter(c => sc(c) < alvo && sc(c) >= alvo * 0.92).sort((a, b) => sc(b) - sc(a))[0];
+  if (!parc) html += porqueNaoMesma(pc, nv, alvo, s0, p0, pm);
+  if (parc){
+    const falta = Math.round((1 - sc(parc) / req) * 100);
+    html += `<p>Na sua plataforma (${PLAT_NOME[p0]}), nenhum processador à venda chega no "${esc(nv.n)}". O mais perto:</p>`
+      + cartaoCpu({ ...parc, selos: ['parcial'] }, `Fica cerca de ${falta}% abaixo da referência do estúdio para o "${esc(nv.n)}": melhora o PC, mas <b>não garante</b> o nível. Regra provisória: só mostramos parcial até 8% abaixo do que a página já aceita.`, null, [notaPlaca(parc, pc), notaCooler(parc, pc, p0)].filter(Boolean));
+  }
+  // troca de plataforma: kits com placa-mãe nova (+ memória e cooler quando precisa); o que serve é reaproveitado
+  const kits = melhora.filter(c => sc(c) >= alvo && (c.plat !== p0 || (pm && !naPlaca(c)))).map(c => {
+    const b = placaPara(c, ru.tipo); if (!b) return null;
+    const ramNova = b.ram !== ru.tipo ? R.pecas.ram[`${b.ram}-${gb > 16 ? 32 : 16}`] : null;
+    if (b.ram !== ru.tipo && !ramNova) return null;
+    return { ...c, k: N + c.id, b, ramNova };
+  }).filter(Boolean);
+  if (!kits.length){
+    if (!parc) html += `<p>Nenhum processador à venda na consulta de ${dataBR(R.consultado)} chega no "${esc(nv.n)}" com as peças que conseguimos montar.</p>`;
+    return html;
+  }
+  html += `<p>${parc ? 'Para chegar de verdade no nível, a' : 'Aqui a'} troca é de <b>plataforma</b>: processador + placa-mãe${kits.some(k => k.ramNova) ? ' (e memória, quando a sua não serve na plataforma nova)' : ''}. A ordem considera o custo de tudo o que é obrigatório e reaproveita o que serve.</p>`;
+  html += notaSelos('cpu') + comVrm(kits, sc, ord, tetoCpu, c => ALTO(c.chave) && ENTRADA(c.b.nome)).map(c => {
+    const s = c.b.suporte[c.chave] || {};
+    const junto = [{ ...c.b, rot: 'Placa-mãe:', obs: `Na lista oficial dela${biosTxt(s.bios)}. Placa nova pode sair da loja com BIOS antiga: confira antes de montar.${c.b.lista ? ` <a href="${esc(c.b.lista)}" target="_blank" rel="noopener">Lista oficial</a>` : ''}${ALTO(c.chave) && ENTRADA(c.b.nome) ? ' <b>Condicional:</b> ' + vrm(c.chave) + ' Na consulta, não havia placa de chipset B com este processador na lista oficial. Por isso este kit não é uma recomendação definitiva.' : ''}` }];
+    if (c.ramNova) junto.push({ ...c.ramNova, nome: c.ramNova.desc, rot: 'Memória:', obs: `A ${PLAT_NOME[c.plat]} usa ${c.b.ram.toUpperCase()}; a sua ${ru.tipo.toUpperCase()} não serve nela.${c.ramNova.qtd === 2 ? ' Compre 2 pentes iguais.' : ''}` });
+    const confira = [`Memória: ${c.ramNova ? 'entra na conta.' : `reaproveita a sua ${ru.tipo.toUpperCase()}${ru.certo ? '' : ' (contamos DDR4 porque não sabemos a sua placa-mãe; se for DDR5, informe a placa)'}.`}`, notaCooler(c, pc, p0)];
+    if (c.coolerCaixa === false && ck === 'caixa' && !CAIXA_SERVE.has(p0 + '>' + c.plat) && R.pecas.cooler) junto.push({ ...R.pecas.cooler, rot: 'Cooler:', obs: '' });
+    const acima = Math.round((sc(c) / req - 1) * 100);
+    return cartaoCpu({ ...c, nome: `${c.nome} + placa-mãe ${PLAT_NOME[c.plat]}` }, c.folga ? folgaTxt(c) : c.selos.includes('perf') && acima > 15 ? `Fica cerca de ${acima}% acima da referência do "${esc(nv.n)}" (PassMark): é folga, não exigência.` : '', junto, confira);
+  }).join('');
+  return html;
 }
 
 function testa(pc, jogo){
@@ -353,28 +688,30 @@ function testa(pc, jogo){
 
 function render(pc, jogo){
   const {res, nivel, alvo, topo} = testa(pc, jogo);
-  const r = alvo.r, nv = alvo.nv;
+  // objetivo escolhido (padrão: Recomendado). O veredito continua o homologado; o objetivo guia o que comprar.
+  const oi = objIdx(jogo), ob = res[oi], meta = nivel >= oi;
+  const r = ob.r, nv = ob.nv;
   const ultimo = res.length-1;
 
   // veredito
   let cls, tit, sub;
   if (nivel < 0){ cls='ruim'; tit='Abaixo do mínimo'; sub=`Seu PC não chega no requisito mínimo oficial de ${jogo.nome}. Pode até abrir, mas o estúdio não garante que rode bem.`; }
   else if (topo){ cls='ok'; tit=`Atende o nível "${res[nivel].nv.n}"`; sub=`Seu PC atende o nível mais alto que o estúdio publica para ${jogo.nome}.`; }
-  else { cls = nivel===0 ? 'meio' : 'ok'; tit=`Atende o nível "${res[nivel].nv.n}"`; sub=`Para chegar no "${nv.n}", veja a peça mais abaixo do requisito.`; }
+  else { cls = nivel===0 ? 'meio' : 'ok'; tit=`Atende o nível "${res[nivel].nv.n}"`; sub = meta ? `Seu PC já atende o objetivo escolhido ("${nv.n}"). Para ir além, escolha um nível acima em "Quero chegar em".` : `Para chegar no "${nv.n}", veja a peça mais abaixo do requisito.`; }
 
   // status por peça, comparando com o mínimo e com o nível-alvo
   const st = (minR, alvoR) => alvoR>=TOL ? ['sv','ev','Atende'] : (minR>=TOL ? ['sa','ea','Só o mínimo'] : ['sr','er','Abaixo']);
   const m = res[0].r;
   const linhas = [
-    ['Processador', pc.cpu, st(m.cpu, topo ? 1 : r.cpu)],
-    ['Placa de vídeo', pc.gpu + (pc.gpuS ? ` · ${pc.vram} GB de VRAM` : ''), st(Math.min(m.gpu, m.vram), topo ? 1 : Math.min(r.gpu, r.vram))],
-    ['Memória RAM', `${pc.ram} GB` + (pc.pentes==='1' ? ' em 1 pente' : ''), st(m.ram>=1?1:0, topo?1:(r.ram>=1?1:0))],
-    ['Armazenamento', pc.disco==='ssd' ? 'SSD' : pc.disco==='hd' ? 'HD' : 'Não informado', pc.disco==='0' ? ['sc','ec','Confira'] : st(m.ssd, topo?1:r.ssd)]
+    ['Processador', pc.cpu, st(m.cpu, meta ? 1 : r.cpu)],
+    ['Placa de vídeo', pc.gpu + (pc.gpuS ? ` · ${pc.vram} GB de VRAM` : ''), st(Math.min(m.gpu, m.vram), meta ? 1 : Math.min(r.gpu, r.vram))],
+    ['Memória RAM', `${pc.ram} GB` + (pc.pentes==='1' ? ' em 1 pente' : ''), st(m.ram>=1?1:0, meta?1:(r.ram>=1?1:0))],
+    ['Armazenamento', pc.disco==='ssd' ? 'SSD' : pc.disco==='hd' ? 'HD' : 'Não informado', pc.disco==='0' ? ['sc','ec','Confira'] : st(m.ssd, meta?1:r.ssd)]
   ];
 
   // gargalo: a peça mais longe do nível-alvo
   const faltas = [];
-  if (!topo){
+  if (!meta){
     if (r.gpu < TOL) faltas.push({k:'gpu', x:r.gpu});
     if (r.vram < 1) faltas.push({k:'vram', x:r.vram});
     if (r.cpu < TOL) faltas.push({k:'cpu', x:r.cpu});
@@ -388,7 +725,7 @@ function render(pc, jogo){
   const resto = faltas.slice(1).filter(f => !(['gpu','vram'].includes(g && g.k) && ['gpu','vram'].includes(f.k)));
   const varias = resto.length > 0;
   const NOME = {gpu:'placa de vídeo',vram:'placa de vídeo (VRAM)',cpu:'processador',ram:'memória RAM',ssd:'SSD'};
-  const depois = varias ? `<p class="sub">Só essa troca não basta: para chegar no "${esc(nv.n)}" também falta ${resto.map(f=>NOME[f.k]).join(', depois ')}. Troque nessa ordem.</p>` : '';
+  const depois = varias ? `<p class="sub">Só uma troca não basta: para chegar no "${esc(nv.n)}" faça os passos nessa ordem.</p>` : '';
 
   // dicas grátis (no máximo 3)
   const rtx = /RTX/.test(pc.gpu);
@@ -402,56 +739,43 @@ function render(pc, jogo){
     ? `Ative o <b>XMP</b> da memória DDR4 na BIOS (em placa-mãe AMD ele pode aparecer como <b>DOCP</b> ou <b>A-XMP</b>; o EXPO é só para DDR5).`
     : `Ative o <b>XMP</b> na BIOS, se a sua placa-mãe tiver essa opção.`;
   if (pc.pentes !== '1') dicas.push(perfil + ` Sem isso a memória roda abaixo da velocidade que você pagou.`);
-  // reconstrução de imagem: depende da placa (o que ela suporta) E do jogo (o que ele oferece no menu).
-  // Ainda não temos a lista por jogo, então a dica sempre manda conferir no menu de gráficos.
-  const upscale = rtx
-    ? `Sua RTX suporta <b>DLSS</b>: se ${esc(jogo.nome)} oferecer no menu de gráficos, ligue no modo Qualidade ou Equilibrado. Se o jogo não tiver DLSS, procure FSR ou XeSS.`
-    : /Radeon RX 9\d{3}/.test(pc.gpu)
-    ? `Sua Radeon RX 9000 suporta <b>FSR 4</b>: se ${esc(jogo.nome)} oferecer no menu de gráficos, ligue no modo Qualidade. Se o jogo só tiver versões antigas do FSR, elas também funcionam.`
-    : /Intel Arc/.test(pc.gpu)
-    ? `Sua Intel Arc é a placa feita para o <b>XeSS</b>: se ${esc(jogo.nome)} oferecer no menu de gráficos, ligue no modo Qualidade. Se não tiver, procure o FSR.`
-    : `Sua placa não tem DLSS (só as GeForce RTX têm) nem FSR 4 (só as Radeon RX 9000). Se ${esc(jogo.nome)} oferecer <b>FSR</b> até a versão 3, ou <b>XeSS</b>, no menu de gráficos, ligue no modo Qualidade; nem todo jogo tem essas opções.`;
-  if (!topo && pc.gpuS > 0) dicas.push(upscale);
+  // DLSS, FSR e XeSS: só o que o jogo oferece (listas oficiais) E a placa suporta
+  const upscale = R ? dicaUpscale(pc, jogo) : null;
+  if (!meta && pc.gpuS > 0 && upscale) dicas.push(upscale);
   if (pc.disco === 'hd' && jogo.niveis.some(n=>n.ssd)) dicas.push(`Se você tiver um SSD, <b>mova o jogo pra ele</b>: esse jogo pede SSD e no HD os carregamentos e engasgos pioram.`);
   if (g && g.k==='ram') dicas.push(`Feche o navegador e o Discord com vídeo antes de jogar: com pouca RAM, cada aba aberta tira memória do jogo.`);
   if (g && g.k==='cpu') dicas.push(`Quando o processador limita, baixar a resolução quase não dá FPS. Baixe o que pesa nele (<b>sombras, multidão e distância de visão</b>); se a placa de vídeo estiver com folga, dá pra subir a qualidade da imagem sem perder FPS.`);
   dicas.push(`Atualize o <b>driver da placa de vídeo</b> e ligue o <b>Modo de Jogo</b> do Windows.`);
   if (pc.gpuS === 0 && !topo) dicas.unshift(`No vídeo integrado, deixe o jogo em <b>720p e gráficos no baixo</b>: a memória RAM vira memória de vídeo, então dois pentes fazem muita diferença.`);
 
-  // o que trocar
+  // o que trocar: um passo por peça, na ordem do limitador, rumo ao objetivo
   let troca = '';
   if (!g){
-    troca = `<p>Nada. Para ${esc(jogo.nome)}, seu PC já está no nível mais alto que o estúdio publica. Guarde o dinheiro.</p>`;
-  } else if (g.k==='gpu' || g.k==='vram'){
-    const ps = sugerePlaca(pc, nv);
-    troca = `<p><b>${varias ? 'Comece pela placa de vídeo.' : 'Só a placa de vídeo.'}</b> ${g.k==='vram' ? `O jogo pede ${nv.vram} GB de VRAM no "${esc(nv.n)}" e a sua tem ${pc.vram} GB.` : `A sua placa está abaixo do que o estúdio pede no "${esc(nv.n)}".`}${varias ? '' : ' O resto do PC acompanha.'} Estas são as mais em conta que resolvem, da mais barata pra cima.</p>`
-      + ps.map(cartao).join('')
-      + `<p class="sub">Antes de comprar, confira se a sua fonte aguenta a placa nova (veja a seção <a href="produtos.html#fonte">Fonte</a>).</p>`;
-  } else if (g.k==='cpu'){
-    const plat = plataforma(pc.cpu);
-    const mesma = plat && plat !== 'am5' ? sugereCpu(pc, nv, plat) : (plat === 'am5' ? sugereCpu(pc, nv, 'am5') : []);
-    const nome = {am4:'AM4', lga1700:'LGA1700', am5:'AM5'}[plat];
-    troca = `<p><b>O processador é a peça mais abaixo do requisito.</b> Trocar só a placa de vídeo não faria o PC chegar no que o estúdio pede.</p>`;
-    if (mesma.length){
-      troca += `<p>Boa notícia: sua placa-mãe é <b>${nome}</b>. Dá pra trocar <b>só o processador</b> (atualize a BIOS antes). Estes são os mais em conta que resolvem:</p>` + mesma.map(cartao).join('');
-    } else {
-      const nova = sugereCpu(pc, nv, null);
-      troca += (plat && plat !== 'am5' ? `<p>Sua placa-mãe é ${nome}, mas nenhum processador dela chega no que ${esc(jogo.nome)} pede no "${esc(nv.n)}". Antes de trocar tudo, veja se os ajustes grátis acima já bastam.</p>` : '')
-        + `<p>Aqui a troca é de plataforma: processador, placa-mãe e, às vezes, memória. Os mais em conta que resolvem:</p>` + nova.map(cartao).join('');
-    }
-  } else if (g.k==='ram'){
-    const tipo = plataformaRam(pc.cpu);
-    const kits = T.sugestoes.ram.filter(k => (tipo==='ambas' || k.tipo===tipo) && k.gb >= nv.ram);
-    const ps = tipo==='ddr3' ? [] : ['ddr4','ddr5'].map(t => kits.filter(k => k.tipo===t).sort((a,b)=>a.gb-b.gb)[0]).filter(Boolean);
-    troca = `<p><b>${varias ? 'Comece pela memória RAM.' : 'Só a memória RAM.'}</b> O jogo pede ${nv.ram} GB no "${esc(nv.n)}" e você tem ${pc.ram} GB. É o upgrade mais barato do PC.</p>`
-      + (tipo==='ddr3' ? `<p>Seu processador usa memória <b>DDR3</b>, que não é mais fabricada para PC novo. Dá pra achar kit usado de DDR3 (2 pentes iguais, mesma frequência). Se a ideia for gastar mais, aí já vale pensar em plataforma nova.</p>` : '')
-      + (tipo==='ambas' ? `<p class="sub">Seu processador aceita DDR4 ou DDR5: confira qual a sua placa-mãe usa antes de comprar.</p>` : '')
-      + ps.map(cartao).join('')
-      + `<p class="sub">Prefira kit de 2 pentes iguais: rende mais que um pente só.</p>`;
-  } else if (g.k==='ssd'){
-    troca = `<p><b>Só um SSD.</b> O jogo pede SSD e o seu está no HD. É barato e resolve carregamento e engasgo.</p>` + produtos('ssd').map(cartao).join('');
+    troca = topo ? `<p>Nada. Para ${esc(jogo.nome)}, seu PC já está no nível mais alto que o estúdio publica. Guarde o dinheiro.</p>`
+      : `<p><b>Nada a comprar.</b> Seu PC já atende o objetivo escolhido, "${esc(nv.n)}". Se quiser ir além, escolha um nível acima em "Quero chegar em".</p>`;
+  } else {
+    const TIT = {gpu:'Placa de vídeo',vram:'Placa de vídeo (VRAM)',cpu:'Processador',ram:'Memória RAM',ssd:'SSD'};
+    troca = [g, ...resto].map((f, i) => {
+      const prim = i === 0, cab = varias ? `<h3 class="passo">${i+1}. ${TIT[f.k]}</h3>` : '';
+      if (f.k==='gpu' || f.k==='vram')
+        return cab + `<p><b>${varias ? (prim ? 'Comece pela placa de vídeo.' : 'Depois, a placa de vídeo.') : 'Só a placa de vídeo.'}</b> ${f.k==='vram' || r.gpu >= TOL ? `O jogo pede ${nv.vram} GB de VRAM no "${esc(nv.n)}" e a sua tem ${pc.vram} GB.` : `A sua placa está abaixo do que o estúdio pede no "${esc(nv.n)}".`}${varias ? '' : ' O resto do PC acompanha.'}</p>` + passoPlaca(pc, nv, jogo);
+      if (f.k==='cpu')
+        return cab + `<p><b>O processador está abaixo do requisito.</b> ${prim && !varias ? 'Trocar só a placa de vídeo não faria o PC chegar no que o estúdio pede.' : ''}</p>` + passoCpu(pc, nv, jogo);
+      if (f.k==='ram'){
+        const tipo = plataformaRam(pc.cpu);
+        const kits = T.sugestoes.ram.filter(k => (tipo==='ambas' || k.tipo===tipo) && k.gb >= nv.ram);
+        const ps = tipo==='ddr3' ? [] : ['ddr4','ddr5'].map(t => kits.filter(k => k.tipo===t).sort((a,b)=>a.gb-b.gb)[0]).filter(Boolean);
+        return cab + `<p><b>${varias ? (prim ? 'Comece pela memória RAM.' : 'Memória RAM.') : 'Só a memória RAM.'}</b> O jogo pede ${nv.ram} GB no "${esc(nv.n)}" e você tem ${pc.ram} GB.</p>`
+          + (tipo==='ddr3' ? `<p>Seu processador usa memória <b>DDR3</b>, que não é mais fabricada para PC novo. Dá pra achar kit usado de DDR3 (2 pentes iguais, mesma frequência). Se a ideia for gastar mais, aí já vale pensar em plataforma nova.</p>` : '')
+          + (tipo==='ambas' ? `<p class="sub">Seu processador aceita DDR4 ou DDR5: confira qual a sua placa-mãe usa antes de comprar.</p>` : '')
+          + ps.map(cartao).join('')
+          + `<p class="sub">Prefira kit de 2 pentes iguais: rende mais que um pente só.${resto.some(x=>x.k==='cpu') || g.k==='cpu' ? ' Se você escolher uma troca de plataforma no passo do processador que já inclui memória nova, pule este passo.' : ''}</p>`;
+      }
+      return cab + `<p><b>${varias ? 'SSD.' : 'Só um SSD.'}</b> O jogo pede SSD e o seu está no HD. É barato e resolve carregamento e engasgo.</p>` + produtos('ssd').map(cartao).join('');
+    }).join('');
   }
-  troca += depois;
+  if (g && R && [g, ...resto].some(f => f.k !== 'ram' && f.k !== 'ssd')) troca += avisoPreco();
+  troca = depois + troca;
   if (pc.pentes==='1' && g && g.k!=='ram') troca += `<p class="sub">Extra barato: você usa 1 pente de memória. Com 2 pentes iguais o processador conversa com a memória por dois canais, e isso ajuda em jogo.</p>`;
 
   const outras = resto.map(f => NOME[f.k]);
@@ -463,9 +787,9 @@ function render(pc, jogo){
     <div class="bloco b1"><h2>✅ Faça já (grátis)</h2><ul>${dicas.slice(0,3).map(d=>`<li>${d}</li>`).join('')}</ul></div>
     <div class="bloco b2"><h2>⚠️ Provável limitador</h2>${g
       ? `<p><b>${gNome}</b>${outras.length ? `. Depois dela, também fica abaixo: ${outras.join(', ')}.` : '.'}</p><p class="sub">É a peça mais distante do requisito oficial, não um gargalo medido em jogo: o limite real muda com a resolução e os gráficos.</p>`
-      : `<p>Nenhum frente aos requisitos: todas as peças atendem o nível mais alto que o estúdio publica.</p>`}
+      : topo ? `<p>Nenhum frente aos requisitos: todas as peças atendem o nível mais alto que o estúdio publica.</p>` : `<p>Nenhum para o objetivo escolhido ("${esc(nv.n)}"): todas as peças atendem.</p>`}
       ${nv.nota ? `<p class="sub">${esc(nv.nota)}</p>` : ''}${jogo.obs ? `<p class="sub">${esc(jogo.obs)}</p>` : ''}</div>
-    <div class="bloco b3"><h2>🛒 ${varias ? 'Upgrades necessários — Ordem de prioridade' : 'Se for trocar, troque só isto'}</h2>${troca}</div>
+    <div class="bloco b3"><h2>🛒 ${varias ? 'Upgrades necessários — Ordem de prioridade' : g ? 'Se for trocar, troque só isto' : 'O que comprar'}</h2><p class="sub">Objetivo: ${esc(nv.n)}</p>${troca}</div>
     <p class="fontes">Requisitos de ${esc(jogo.nome)}: ${esc(jogo.fonte)}. Níveis: ${jogo.niveis.map(n=>esc(n.n)).join(' · ')}.</p>`;
   $('res').style.display = 'block';
   $('res').scrollIntoView({behavior:'smooth', block:'start'});
@@ -479,7 +803,8 @@ const PREVIA = /\/previa\//.test(location.pathname);
 const CHAVE = PREVIA ? 'giro-meupc-previa' : 'giro-meupc';
 const URL_BASE = location.origin + location.pathname;
 const IG_DM = 'https://ig.me/m/giropcgamer';
-const OPC = { ram: [...$('ram').options].map(o => o.value), pentes: [...$('pentes').options].map(o => o.value), disco: [...$('disco').options].map(o => o.value) };
+const OPC = { ram: [...$('ram').options].map(o => o.value), pentes: [...$('pentes').options].map(o => o.value), disco: [...$('disco').options].map(o => o.value), fonte: [...$('fonte').options].map(o => o.value), cooler: [...$('cooler').options].map(o => o.value) };
+const OPC_TXT = { placa: 'placaTxt', rev: 'rev', bios: 'bios', fonteMod: 'fonteMod' };
 const CAMPOS = ['cpu','gpu','ram','pentes','disco'];
 const tira = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let ATUAL = null;            // PC do último teste válido
@@ -497,10 +822,15 @@ function cfgValida(c){
   if (!c || typeof c !== 'object') return null;
   const ok = T.cpus.some(x => x[0] === c.cpu) && T.gpus.some(x => x[0] === c.gpu)
     && OPC.ram.includes(String(c.ram)) && OPC.pentes.includes(String(c.pentes)) && OPC.disco.includes(String(c.disco));
-  return ok ? { cpu: c.cpu, gpu: c.gpu, ram: String(c.ram), pentes: String(c.pentes), disco: String(c.disco) } : null;
+  if (!ok) return null;
+  const o = c.opc && typeof c.opc === 'object' ? c.opc : {};
+  const txt = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
+  const opc = { placaTxt: txt(o.placaTxt, 80), rev: txt(o.rev, 20), bios: txt(o.bios, 40), fonteMod: txt(o.fonteMod, 60),
+    fonte: OPC.fonte.includes(String(o.fonte)) ? String(o.fonte) : '0', cooler: OPC.cooler.includes(String(o.cooler)) ? String(o.cooler) : '0' };
+  return { cpu: c.cpu, gpu: c.gpu, ram: String(c.ram), pentes: String(c.pentes), disco: String(c.disco), opc };
 }
 const resumo = c => `${c.cpu} · ${c.gpu} · ${c.ram} GB · ${({ssd:'SSD',hd:'HD','0':'disco não informado'})[c.disco]}`;
-function preenche(c){ CAMPOS.forEach(k => { $(k).value = c[k]; $(k).classList.remove('erro'); }); }
+function preenche(c){ CAMPOS.forEach(k => { $(k).value = c[k]; $(k).classList.remove('erro'); }); const o = c.opc || {}; for (const [id, k] of Object.entries(OPC_TXT)) $(id).value = o[k] || ''; $('fonte').value = o.fonte || '0'; $('cooler').value = o.cooler || '0'; }
 function mostraSalvo(){
   const s = cfgValida(loja.ler());
   $('salvo').style.display = s ? 'flex' : 'none';
@@ -508,7 +838,8 @@ function mostraSalvo(){
   return s;
 }
 function salvar(pc){
-  const ok = loja.gravar({ cpu: pc.cpu, gpu: pc.gpu, ram: String(pc.ram), pentes: pc.pentes, disco: pc.disco, em: new Date().toISOString().slice(0,10) });
+  const o = pc.opc || {};
+  const ok = loja.gravar({ cpu: pc.cpu, gpu: pc.gpu, ram: String(pc.ram), pentes: pc.pentes, disco: pc.disco, opc: { placaTxt: o.placaTxt || '', rev: o.rev || '', bios: o.bios || '', fonteMod: o.fonteMod || '', fonte: o.fonte || '0', cooler: o.cooler || '0' }, em: new Date().toISOString().slice(0,10) });
   mostraSalvo();
   return ok;
 }
@@ -531,7 +862,9 @@ function erro(texto, faltou){
 // lê e valida o formulário; nada é calculado se a configuração não for válida
 function lerForm(){
   const cpu = acha($('cpu').value, T.cpus.map(c => c[0]));
-  const gpu = acha($('gpu').value, T.gpus.map(g => g[0]));
+  const vg = variantes($('gpu').value, T.gpus.map(g => g[0]));
+  if (vg && cpu){ $('cpu').value = cpu; return { variantes: vg }; }
+  const gpu = vg ? null : acha($('gpu').value, T.gpus.map(g => g[0]));
   $('cpu').classList.toggle('erro', !cpu); $('gpu').classList.toggle('erro', !gpu);
   if (!cpu || !gpu){
     const faltou = !cpu ? { tipo: 'processador', nome: $('cpu').value.trim() } : { tipo: 'placa de vídeo', nome: $('gpu').value.trim() };
@@ -544,12 +877,16 @@ function lerForm(){
   }
   $('cpu').value = cpu; $('gpu').value = gpu;
   const g = GPU.get(gpu);
-  return { pc: { cpu, cpuS: CPU.get(cpu), gpu, gpuS: g.s, vram: g.v, ram: +$('ram').value, pentes: $('pentes').value, disco: $('disco').value } };
+  const v = id => $(id).value.trim();
+  const opc = { placaTxt: v('placa').slice(0, 80), placa: placaUsuario(v('placa')), rev: v('rev').slice(0, 20), bios: v('bios').slice(0, 40),
+    fonteMod: v('fonteMod').slice(0, 60), fonte: $('fonte').value, cooler: $('cooler').value };
+  return { pc: { cpu, cpuS: CPU.get(cpu), gpu, gpuS: g.s, vram: g.v, ram: +$('ram').value, pentes: $('pentes').value, disco: $('disco').value, opc } };
 }
 
 function executar(modo){
   limpaSaida();
   const r = lerForm();
+  if (r.variantes) return pedeVariante(r.variantes, modo);
   if (r.erro) return erro(r.erro, r.faltou);
   $('msg').style.display = 'none'; $('pedido').style.display = 'none';
   ATUAL = r.pc;
@@ -564,7 +901,7 @@ function veredito(pc, jogo){
   return nivel < 0 ? 'Abaixo do mínimo' : `Atende o nível "${res[nivel].nv.n}"`;
 }
 function mostraUm(pc, jogo, daGrade){
-  $('jogo').value = jogo.id;
+  if ($('jogo').value !== jogo.id || daGrade){ $('jogo').value = jogo.id; preencheObj(jogo); }
   render(pc, jogo);
   if (daGrade) $('res').insertAdjacentHTML('afterbegin', `<button type="button" class="volta" id="volta">← Voltar aos meus jogos</button>`);
   $('res').insertAdjacentHTML('beforeend', blocoCompartilhar());
@@ -635,7 +972,11 @@ $('res').addEventListener('click', e => {
 // ---------- compartilhar (só peças e jogo; nada pessoal) ----------
 function linkDe(pc, jogoId){
   const p = new URLSearchParams({ cpu: pc.cpu, gpu: pc.gpu, ram: String(pc.ram), pentes: pc.pentes, disco: pc.disco });
-  if (jogoId) p.set('jogo', jogoId); else p.set('ver', 'todos');
+  if (jogoId){ p.set('jogo', jogoId); p.set('obj', $('obj').value); } else p.set('ver', 'todos');
+  const o = pc.opc || {};
+  if (o.fonte && o.fonte !== '0') p.set('fonte', o.fonte);
+  if (o.cooler && o.cooler !== '0') p.set('cooler', o.cooler);
+  if (o.placa) p.set('placa', o.placa);   // só placa que está na nossa base (sem texto livre no link)
   return URL_BASE + '?' + p.toString();
 }
 function textoCompartilhar(){
@@ -689,7 +1030,7 @@ $('pedido-ir').onclick = async () => {
 };
 
 // resultado antigo some quando qualquer campo muda: nada de diagnóstico de outro PC na tela
-['cpu','gpu','ram','pentes','disco','jogo'].forEach(id => $(id).addEventListener('input', () => {
+['cpu','gpu','ram','pentes','disco','jogo','obj','placa','rev','bios','fonte','fonteMod','cooler'].forEach(id => $(id).addEventListener('input', () => {
   if ($('res').style.display === 'block' || $('todos').style.display === 'block') limpaSaida();
 }));
 
@@ -700,7 +1041,7 @@ $('ir-todos').addEventListener('click', () => executar('todos'));
 (function inicio(){
   const salvo = mostraSalvo();
   const q = new URLSearchParams(location.search);
-  const veio = CAMPOS.some(k => q.has(k)) || q.has('jogo') || q.has('ver');
+  const veio = CAMPOS.some(k => q.has(k)) || q.has('jogo') || q.has('ver') || q.has('obj');
   if (!veio){ if (salvo) preenche(salvo); return; }
   const ruins = [];
   const cpu = q.get('cpu'), gpu = q.get('gpu');
@@ -712,6 +1053,12 @@ $('ir-todos').addEventListener('click', () => executar('todos'));
   if (disco !== null && !OPC.disco.includes(disco)) ruins.push('disco');
   if (jogo !== null && !T.jogos.some(j => j.id === jogo)) ruins.push('jogo');
   if (ver !== null && ver !== 'todos') ruins.push('modo');
+  const obj = q.get('obj'), fonte = q.get('fonte'), cooler = q.get('cooler'), placa = q.get('placa');
+  const jg = jogo !== null && T.jogos.find(j => j.id === jogo);
+  if (obj !== null && !(jg && /^\d+$/.test(obj) && +obj < jg.niveis.length)) ruins.push('objetivo');
+  if (fonte !== null && !OPC.fonte.includes(fonte)) ruins.push('fonte');
+  if (cooler !== null && !OPC.cooler.includes(cooler)) ruins.push('cooler');
+  if (placa !== null && !PLACAS_USU[placa]) ruins.push('placa-mãe');
   $('lembrar').checked = false;
   if (ruins.length){
     const a = $('aviso-link');
@@ -722,14 +1069,16 @@ $('ir-todos').addEventListener('click', () => executar('todos'));
     if (ram !== null && OPC.ram.includes(ram)) $('ram').value = ram;
     if (pentes !== null && OPC.pentes.includes(pentes)) $('pentes').value = pentes;
     if (disco !== null && OPC.disco.includes(disco)) $('disco').value = disco;
-    if (jogo !== null && T.jogos.some(j => j.id === jogo)) $('jogo').value = jogo;
+    if (jg){ $('jogo').value = jogo; preencheObj(jg); }
     return;   // não calcula nada com link quebrado
   }
   $('cpu').value = cpu; $('gpu').value = gpu;
   if (ram !== null) $('ram').value = ram;
   if (pentes !== null) $('pentes').value = pentes;
   if (disco !== null) $('disco').value = disco;
-  if (jogo !== null) $('jogo').value = jogo;
+  if (jogo !== null){ $('jogo').value = jogo; preencheObj(jg, obj !== null ? +obj : null); }
+  $('placa').value = placa || ''; $('rev').value = ''; $('bios').value = ''; $('fonteMod').value = '';
+  $('fonte').value = fonte || '0'; $('cooler').value = cooler || '0';
   executar(jogo !== null ? 'um' : 'todos');
 })();
 </script>
