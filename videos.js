@@ -1,6 +1,12 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "Ve2bE-Vgk6c",
+  "titulo": "O presente de Natal que mais dá FPS",
+  "data": "2026-12-21",
+  "tipo": "short"
+ },
+ {
   "yt": "uedNJ0ZkaI0",
   "titulo": "Seu SSD M.2 pode estar preso no SATA",
   "data": "2026-12-20",
