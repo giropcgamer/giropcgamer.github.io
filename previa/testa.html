@@ -310,9 +310,16 @@ function render(pc, jogo){
     ? `Ative o <b>XMP</b> da memória DDR4 na BIOS (em placa-mãe AMD ele pode aparecer como <b>DOCP</b> ou <b>A-XMP</b>; o EXPO é só para DDR5).`
     : `Ative o <b>XMP</b> na BIOS, se a sua placa-mãe tiver essa opção.`;
   if (pc.pentes !== '1') dicas.push(perfil + ` Sem isso a memória roda abaixo da velocidade que você pagou.`);
-  if (!topo && pc.gpuS > 0) dicas.push(rtx
-    ? `Se o jogo tiver a opção, ligue o <b>DLSS</b> no modo Qualidade ou Equilibrado: o jogo renderiza menor e a placa reconstrói a imagem. Nem todo jogo tem.`
-    : `Se o jogo tiver a opção, ligue o <b>FSR</b> (ou XeSS) no modo Qualidade: o jogo renderiza menor e reconstrói a imagem. Até o FSR 3 funciona em placa de qualquer marca; o FSR 4 é só das Radeon RX 9000.`);
+  // reconstrução de imagem: depende da placa (o que ela suporta) E do jogo (o que ele oferece no menu).
+  // Ainda não temos a lista por jogo, então a dica sempre manda conferir no menu de gráficos.
+  const upscale = rtx
+    ? `Sua RTX suporta <b>DLSS</b>: se ${esc(jogo.nome)} oferecer no menu de gráficos, ligue no modo Qualidade ou Equilibrado. Se o jogo não tiver DLSS, procure FSR ou XeSS.`
+    : /Radeon RX 9\d{3}/.test(pc.gpu)
+    ? `Sua Radeon RX 9000 suporta <b>FSR 4</b>: se ${esc(jogo.nome)} oferecer no menu de gráficos, ligue no modo Qualidade. Se o jogo só tiver versões antigas do FSR, elas também funcionam.`
+    : /Intel Arc/.test(pc.gpu)
+    ? `Sua Intel Arc é a placa feita para o <b>XeSS</b>: se ${esc(jogo.nome)} oferecer no menu de gráficos, ligue no modo Qualidade. Se não tiver, procure o FSR.`
+    : `Sua placa não tem DLSS (só as GeForce RTX têm) nem FSR 4 (só as Radeon RX 9000). Se ${esc(jogo.nome)} oferecer <b>FSR</b> até a versão 3, ou <b>XeSS</b>, no menu de gráficos, ligue no modo Qualidade; nem todo jogo tem essas opções.`;
+  if (!topo && pc.gpuS > 0) dicas.push(upscale);
   if (pc.disco === 'hd' && jogo.niveis.some(n=>n.ssd)) dicas.push(`Se você tiver um SSD, <b>mova o jogo pra ele</b>: esse jogo pede SSD e no HD os carregamentos e engasgos pioram.`);
   if (g && g.k==='ram') dicas.push(`Feche o navegador e o Discord com vídeo antes de jogar: com pouca RAM, cada aba aberta tira memória do jogo.`);
   if (g && g.k==='cpu') dicas.push(`Quando o processador limita, baixar a resolução quase não dá FPS. Baixe o que pesa nele (<b>sombras, multidão e distância de visão</b>); se a placa de vídeo estiver com folga, dá pra subir a qualidade da imagem sem perder FPS.`);
@@ -366,7 +373,7 @@ function render(pc, jogo){
       ? `<p><b>${gNome}</b>${outras.length ? `. Depois dela, também fica abaixo: ${outras.join(', ')}.` : '.'}</p><p class="sub">É a peça mais distante do requisito oficial, não um gargalo medido em jogo: o limite real muda com a resolução e os gráficos.</p>`
       : `<p>Nenhum frente aos requisitos: todas as peças atendem o nível mais alto que o estúdio publica.</p>`}
       ${nv.nota ? `<p class="sub">${esc(nv.nota)}</p>` : ''}${jogo.obs ? `<p class="sub">${esc(jogo.obs)}</p>` : ''}</div>
-    <div class="bloco b3"><h2>🛒 Se for trocar, troque só isto</h2>${troca}</div>
+    <div class="bloco b3"><h2>🛒 ${varias ? 'Upgrades necessários — Ordem de prioridade' : 'Se for trocar, troque só isto'}</h2>${troca}</div>
     <p class="fontes">Requisitos de ${esc(jogo.nome)}: ${esc(jogo.fonte)}. Níveis: ${jogo.niveis.map(n=>esc(n.n)).join(' · ')}.</p>`;
   $('res').style.display = 'block';
   $('res').scrollIntoView({behavior:'smooth', block:'start'});
