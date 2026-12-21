@@ -285,10 +285,16 @@ function render(pc, jogo){
     if (r.vram < 1) faltas.push({k:'vram', x:r.vram});
     if (r.cpu < TOL) faltas.push({k:'cpu', x:r.cpu});
     if (r.ram < 1) faltas.push({k:'ram', x:r.ram});
-    if (r.ssd < 1) faltas.push({k:'ssd', x:0.5});
+    // SSD vai sempre por último: HD só piora carregamento, não impede o jogo de rodar
+    if (r.ssd < 1) faltas.push({k:'ssd', x:2});
   }
   faltas.sort((a,b)=>a.x-b.x);
   const g = faltas[0];
+  // placa e VRAM são a mesma troca: não repete na lista
+  const resto = faltas.slice(1).filter(f => !(['gpu','vram'].includes(g && g.k) && ['gpu','vram'].includes(f.k)));
+  const varias = resto.length > 0;
+  const NOME = {gpu:'placa de vídeo',vram:'placa de vídeo (VRAM)',cpu:'processador',ram:'memória RAM',ssd:'SSD'};
+  const depois = varias ? `<p class="sub">Só essa troca não basta: para chegar no "${esc(nv.n)}" também falta ${resto.map(f=>NOME[f.k]).join(', depois ')}. Troque nessa ordem.</p>` : '';
 
   // dicas grátis (no máximo 3)
   const rtx = /RTX/.test(pc.gpu);
@@ -309,7 +315,7 @@ function render(pc, jogo){
     troca = `<p>Nada. Para ${esc(jogo.nome)}, seu PC já está no nível mais alto que o estúdio publica. Guarde o dinheiro.</p>`;
   } else if (g.k==='gpu' || g.k==='vram'){
     const ps = sugerePlaca(pc, nv);
-    troca = `<p><b>Só a placa de vídeo.</b> ${g.k==='vram' ? `O jogo pede ${nv.vram} GB de VRAM no "${esc(nv.n)}" e a sua tem ${pc.vram} GB.` : `A sua placa está abaixo do que o estúdio pede no "${esc(nv.n)}".`} O resto do PC acompanha. Estas são as mais em conta que resolvem, da mais barata pra cima.</p>`
+    troca = `<p><b>${varias ? 'Comece pela placa de vídeo.' : 'Só a placa de vídeo.'}</b> ${g.k==='vram' ? `O jogo pede ${nv.vram} GB de VRAM no "${esc(nv.n)}" e a sua tem ${pc.vram} GB.` : `A sua placa está abaixo do que o estúdio pede no "${esc(nv.n)}".`}${varias ? '' : ' O resto do PC acompanha.'} Estas são as mais em conta que resolvem, da mais barata pra cima.</p>`
       + ps.map(cartao).join('')
       + `<p class="sub">Antes de comprar, confira se a sua fonte aguenta a placa nova (veja a seção <a href="produtos.html#fonte">Fonte</a>).</p>`;
   } else if (g.k==='cpu'){
@@ -328,7 +334,7 @@ function render(pc, jogo){
     const tipo = plataformaRam(pc.cpu);
     const kits = T.sugestoes.ram.filter(k => (tipo==='ambas' || k.tipo===tipo) && k.gb >= nv.ram);
     const ps = tipo==='ddr3' ? [] : ['ddr4','ddr5'].map(t => kits.filter(k => k.tipo===t).sort((a,b)=>a.gb-b.gb)[0]).filter(Boolean);
-    troca = `<p><b>Só a memória RAM.</b> O jogo pede ${nv.ram} GB no "${esc(nv.n)}" e você tem ${pc.ram} GB. É o upgrade mais barato do PC.</p>`
+    troca = `<p><b>${varias ? 'Comece pela memória RAM.' : 'Só a memória RAM.'}</b> O jogo pede ${nv.ram} GB no "${esc(nv.n)}" e você tem ${pc.ram} GB. É o upgrade mais barato do PC.</p>`
       + (tipo==='ddr3' ? `<p>Seu processador usa memória <b>DDR3</b>, que não é mais fabricada para PC novo. Dá pra achar kit usado de DDR3 (2 pentes iguais, mesma frequência). Se a ideia for gastar mais, aí já vale pensar em plataforma nova.</p>` : '')
       + (tipo==='ambas' ? `<p class="sub">Seu processador aceita DDR4 ou DDR5: confira qual a sua placa-mãe usa antes de comprar.</p>` : '')
       + ps.map(cartao).join('')
@@ -336,9 +342,10 @@ function render(pc, jogo){
   } else if (g.k==='ssd'){
     troca = `<p><b>Só um SSD.</b> O jogo pede SSD e o seu está no HD. É barato e resolve carregamento e engasgo.</p>` + produtos('ssd').map(cartao).join('');
   }
+  troca += depois;
   if (pc.pentes==='1' && g && g.k!=='ram') troca += `<p class="sub">Extra barato: você usa 1 pente de memória. Com 2 pentes iguais o processador conversa com a memória por dois canais, e isso ajuda em jogo.</p>`;
 
-  const outras = faltas.slice(1).map(f => ({gpu:'placa de vídeo',vram:'VRAM',cpu:'processador',ram:'memória RAM',ssd:'SSD'}[f.k]));
+  const outras = resto.map(f => NOME[f.k]);
   const gNome = g ? {gpu:'Placa de vídeo',vram:'Memória da placa de vídeo (VRAM)',cpu:'Processador',ram:'Memória RAM',ssd:'Armazenamento (HD)'}[g.k] : '';
 
   $('res').innerHTML = `
