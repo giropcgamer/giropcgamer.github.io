@@ -273,7 +273,7 @@
       <input id="busca" type="search" placeholder="Buscar jogo pelo nome" aria-label="Buscar jogo pelo nome">
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar por classificação"></div>
       <div class="grade" id="grade"></div>
-      <p class="sub legenda">✔ Atende o recomendado · ◐ Só o mínimo · ✖ Abaixo do mínimo · ? Inconclusivo (falta dado autorizado de alguma peça) ou sem dados suficientes do jogo. Comparação com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível: não garante desempenho nem FPS.</p>
+      <p class="sub legenda">✔ Atende o recomendado · ◐ Só o mínimo · ✖ Abaixo do mínimo · ? Inconclusivo (falta dado de alguma peça) ou sem dados suficientes do jogo. Comparação com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível: não garante desempenho nem FPS.</p>
       <div id="todos-compart"></div>
     </div>
   </section>
@@ -281,7 +281,7 @@
   <section id="res" aria-live="polite"></section>
 
   <p class="aviso">Isto compara o seu PC com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível (quando ele informa). Não é medição de FPS: a peça apontada é a que fica mais abaixo do requisito, uma estimativa.</p>
-  <p class="fontes">Como a conta é feita: placas comparadas pelo desempenho relativo da TechPowerUp; processadores pela nota de um núcleo da PassMark (X3D com bônus de 15% pelo cache); requisitos copiados das páginas oficiais (Steam, Epic Games e Riot Games). Especificações de notebook (vídeo integrado, potência, memória, TGP e VRAM): páginas oficiais da Intel, AMD e NVIDIA, consultadas em 21/12/2026. Peça sem índice de desempenho autorizado aparece como "sem conclusão", nunca como nota zero. Dados de <span id="atual"></span>.</p>
+  <p class="fontes">Como a conta é feita: placas comparadas pelo desempenho relativo da TechPowerUp; processadores pela nota de um núcleo da PassMark (X3D com bônus de 15% pelo cache); requisitos copiados das páginas oficiais (Steam, Epic Games e Riot Games). Especificações de notebook (vídeo integrado, potência, memória, TGP e VRAM): páginas oficiais da Intel, AMD e NVIDIA, consultadas em 21/12/2026. Peça sem índice de desempenho aparece como "sem conclusão", nunca como nota zero. Dados de <span id="atual"></span>.</p>
 </main>
 <footer><div class="wrap"><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games<small class="afil" style="display:block;margin:10px auto 0;max-width:640px;font-size:11px;line-height:1.5;opacity:.75;font-weight:400">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Como Associado da Amazon, recebo por compras qualificadas.</small></div></footer>
 
@@ -672,7 +672,7 @@ function comVrm(lista, sc, ord, teto, incerto){
 function porqueNaoMesma(pc, nv, alvo, s0, p0, pm){
   const P = PLAT_NOME[p0];
   if (s0 == null && ['am4', 'am5', 'lga1700', 'lga1851'].includes(p0))
-    return `<p class="cond">Sem índice de desempenho autorizado para o seu processador, não dá pra dizer quanto um processador novo da ${P} melhoraria: por isso não indicamos trocar só o processador.</p>`;
+    return `<p class="cond">Sem índice de desempenho para o seu processador, não dá pra dizer quanto um processador novo da ${P} melhoraria: por isso não indicamos trocar só o processador.</p>`;
   if (!['am4', 'am5', 'lga1700', 'lga1851'].includes(p0))
     return `<p class="cond">Sua plataforma (${P}) não tem processador novo à venda na consulta: a troca é de plataforma.</p>`;
   const sc = n => CPU.get(n), fl = (a, b) => Math.floor((a / b - 1) * 100);
@@ -726,7 +726,7 @@ function passoCpu(pc, nv, jogo){
   const cartaoCpu = (c, extraTxt, junto, confira) => {
     const x = pct(sc(c), s0);
     const td = tdpTxt(c.chave);
-    return cartao3({ ...c, modelo: '', extra: x != null ? `Estimativa: cerca de ${x}% mais rápido que o seu em um núcleo (PassMark, não é FPS)` : 'Atende a referência do estúdio na nota de um núcleo (PassMark, não é FPS). Não comparamos com o seu: ele não tem índice autorizado.', porque: extraTxt, confira: td ? [...(confira || []), td] : confira, junto });
+    return cartao3({ ...c, modelo: '', extra: x != null ? `Estimativa: cerca de ${x}% mais rápido que o seu em um núcleo (PassMark, não é FPS)` : 'Atende a referência do estúdio na nota de um núcleo (PassMark, não é FPS). Não comparamos com o seu: ele não tem índice na nossa base.', porque: extraTxt, confira: td ? [...(confira || []), td] : confira, junto });
   };
   let html = cond;
   const adeqMesma = mesma.filter(c => sc(c) >= alvo).map(c => ({ ...c, k: c.id }));
@@ -801,19 +801,19 @@ function testa(pc, jogo){
 
 // por que uma peça ficou sem conclusão (texto para o bloco "Sem conclusão")
 function porqueInc(k, pc, nv){
-  if (k === 'cpu') return `<b>Processador:</b> não temos um índice de desempenho autorizado para o ${esc(pc.cpu)}, então não dá pra comparar com o processador que o estúdio cita.${pc.eq === 'n' ? ' Em notebook, o desempenho dele também depende dos limites de energia e da refrigeração que o fabricante definiu.' : ''}`;
+  if (k === 'cpu') return `<b>Processador:</b> não temos um índice de desempenho para o ${esc(pc.cpu)}, então não dá pra comparar com o processador que o estúdio cita.${pc.eq === 'n' ? ' Em notebook, o desempenho dele também depende dos limites de energia e da refrigeração que o fabricante definiu.' : ''}`;
   if (k === 'vram' && pc.integ) return `<b>VRAM:</b> o estúdio pede ${nv && nv.vram} GB de VRAM (memória dedicada da placa de vídeo). O vídeo integrado não tem VRAM dedicada: ele usa parte da memória RAM (memória compartilhada), e isso não é a mesma coisa. Sem conclusão.`;
   if (k === 'vram') return `<b>VRAM:</b> a memória da ${esc(pc.gpu)} não foi confirmada em página oficial${pc.gpuNota ? ` (${esc(pc.gpuNota)})` : ''}. Confira no dxdiag, aba Exibir, em "Memória dedicada".`;
   if (pc.integ){
     const ig = pc.igpu;
     const nome = ig === '?' ? `o vídeo integrado do ${esc(pc.cpu)} (modelo não identificado)` : ig && ig.nome !== 'Vídeo integrado do processador' ? esc(nomeIgpu(pc)) : `o vídeo integrado do ${esc(pc.cpu)}`;
-    return `<b>Vídeo integrado:</b> não há dados de desempenho confiáveis e autorizados para ${nome}. A avaliação fica <b>inconclusiva</b>: não é nota zero. Ele usa parte da memória RAM como memória de vídeo (memória compartilhada), que não é VRAM dedicada.${nv && nv.vram ? ` O estúdio pede ${nv.vram} GB de VRAM dedicada nesse nível, e isso também fica sem conclusão.` : ''}`;
+    return `<b>Vídeo integrado:</b> não há dados de desempenho confiáveis para ${nome}. A avaliação fica <b>inconclusiva</b>: não é nota zero. Ele usa parte da memória RAM como memória de vídeo (memória compartilhada), que não é VRAM dedicada.${nv && nv.vram ? ` O estúdio pede ${nv.vram} GB de VRAM dedicada nesse nível, e isso também fica sem conclusão.` : ''}`;
   }
   if (pc.eq === 'n'){
     const g = SPG.get(pc.gpu), f = g && g.tgp;
-    return `<b>Placa de vídeo:</b> não temos um índice de desempenho autorizado para a ${esc(pc.gpu)}. Em notebook, a mesma placa rende bem diferente conforme a potência (TGP) que o fabricante escolheu${f ? `: a faixa oficial dela vai de ${f[0]} a ${f[1]} W` : ''}${pc.tgp ? `, e você informou ${pc.tgp} W` : ''}.`;
+    return `<b>Placa de vídeo:</b> não temos um índice de desempenho para a ${esc(pc.gpu)}. Em notebook, a mesma placa rende bem diferente conforme a potência (TGP) que o fabricante escolheu${f ? `: a faixa oficial dela vai de ${f[0]} a ${f[1]} W` : ''}${pc.tgp ? `, e você informou ${pc.tgp} W` : ''}.`;
   }
-  return `<b>Placa de vídeo:</b> não temos um índice de desempenho autorizado para a ${esc(pc.gpu)}, então não dá pra comparar com a placa que o estúdio cita${nv && nv.gpu === 0 ? ' (o estúdio cita placas de entrada, mas sem índice não dá pra confirmar que a sua fica acima delas)' : ''}.`;
+  return `<b>Placa de vídeo:</b> não temos um índice de desempenho para a ${esc(pc.gpu)}, então não dá pra comparar com a placa que o estúdio cita${nv && nv.gpu === 0 ? ' (o estúdio cita placas de entrada, mas sem índice não dá pra confirmar que a sua fica acima delas)' : ''}.`;
 }
 // limitador quando há peça comprovadamente abaixo E peça sem conclusão: nunca apresenta uma peça como o único gargalo
 function limitadorParcial(g, resto, incs, pc){
@@ -855,10 +855,10 @@ function render(pc, jogo){
 
   // veredito
   let cls, tit, sub;
-  if (nivel < 0 && res[0].r.inc){ cls='inc'; tit='Avaliação inconclusiva'; sub=`Não dá pra confirmar se o seu PC atende o mínimo oficial de ${jogo.nome}: faltam dados confiáveis e autorizados para ${lista(res[0].r.inc)}. As outras peças foram conferidas abaixo.`; }
+  if (nivel < 0 && res[0].r.inc){ cls='inc'; tit='Avaliação inconclusiva'; sub=`Não dá pra confirmar se o seu PC atende o mínimo oficial de ${jogo.nome}: faltam dados confiáveis para ${lista(res[0].r.inc)}. As outras peças foram conferidas abaixo.`; }
   else if (nivel < 0){ cls='ruim'; tit='Abaixo do mínimo'; sub=`Seu PC não chega no requisito mínimo oficial de ${jogo.nome}. Pode até abrir, mas o estúdio não garante que rode bem.`; }
   else if (topo){ cls='ok'; tit=`Atende o nível "${res[nivel].nv.n}"`; sub=`Seu PC atende o nível mais alto que o estúdio publica para ${jogo.nome}.`; }
-  else { cls = nivel===0 ? 'meio' : 'ok'; tit=`Atende o nível "${res[nivel].nv.n}"`; sub = meta ? `Seu PC já atende o objetivo escolhido ("${nv.n}"). Para ir além, escolha um nível acima em "Quero chegar em".` : proxInc ? `O nível "${prox.nv.n}" ficou sem conclusão: faltam dados confiáveis e autorizados para ${lista(proxInc)}.` : `Para chegar no "${nv.n}", veja a peça mais abaixo do requisito.`; }
+  else { cls = nivel===0 ? 'meio' : 'ok'; tit=`Atende o nível "${res[nivel].nv.n}"`; sub = meta ? `Seu PC já atende o objetivo escolhido ("${nv.n}"). Para ir além, escolha um nível acima em "Quero chegar em".` : proxInc ? `O nível "${prox.nv.n}" ficou sem conclusão: faltam dados confiáveis para ${lista(proxInc)}.` : `Para chegar no "${nv.n}", veja a peça mais abaixo do requisito.`; }
 
   // status por peça, comparando com o mínimo e com o nível-alvo
   const estado = (rr, ks) => ks.some(k => rr[k] != null && rr[k] < LIM[k]) ? 'f' : ks.some(k => rr[k] == null) ? 'i' : 'a';
@@ -972,7 +972,7 @@ function render(pc, jogo){
   const gNome = g ? {gpu:'Placa de vídeo',vram:'Memória da placa de vídeo (VRAM)',cpu:'Processador',ram:'Memória RAM',ssd:'Armazenamento (HD)'}[g.k] : '';
   // peças sem conclusão no objetivo (ou no mínimo, quando nada foi atendido)
   const incMostra = meta ? [] : incs.filter(k => k !== 'vram' || !incs.includes('gpu') || !pc.integ);
-  const blocoInc = incMostra.length ? `<div class="bloco"><h2>❔ Sem conclusão</h2>${incMostra.map(k => `<p>${porqueInc(k, pc, nv)}</p>`).join('')}<p class="sub">Só usamos índices de desempenho com autorização de uso confirmada. Quando não há, mostramos "sem conclusão" em vez de inventar uma nota.</p></div>` : '';
+  const blocoInc = incMostra.length ? `<div class="bloco"><h2>❔ Sem conclusão</h2>${incMostra.map(k => `<p>${porqueInc(k, pc, nv)}</p>`).join('')}<p class="sub">Quando não temos um índice de desempenho para a peça, mostramos "sem conclusão" em vez de inventar uma nota.</p></div>` : '';
   const extraNb = nb ? notaNotebook(pc) : '';
 
   $('res').innerHTML = `
@@ -985,7 +985,7 @@ function render(pc, jogo){
       : topo ? `<p>Nenhum frente aos requisitos: todas as peças atendem o nível mais alto que o estúdio publica.</p>` : `<p>Nenhum para o objetivo escolhido ("${esc(nv.n)}"): todas as peças atendem.</p>`}
       ${nv.nota ? `<p class="sub">${esc(nv.nota)}</p>` : ''}${jogo.obs ? `<p class="sub">${esc(jogo.obs)}</p>` : ''}</div>
     ${blocoInc}${extraNb}
-    <div class="bloco b3"><h2>🛒 ${varias ? 'Upgrades necessários — Ordem de prioridade' : passos.length ? 'Se for trocar, troque só isto' : 'O que comprar'}</h2><p class="sub">Objetivo: ${esc(nv.n)}</p>${troca}</div>
+    <div class="bloco b3"><h2>🛒 ${passos.length && passos.every(f => f.inc) ? 'Troca opcional' : passos.length && SEM_CONCL ? 'O que dá pra melhorar' : varias ? 'Upgrades necessários — Ordem de prioridade' : passos.length ? 'Se for trocar, troque só isto' : 'O que comprar'}</h2><p class="sub">Objetivo: ${esc(nv.n)}</p>${troca}</div>
     <p class="fontes">Requisitos de ${esc(jogo.nome)}: ${esc(jogo.fonte)}. Níveis: ${jogo.niveis.map(n=>esc(n.n)).join(' · ')}.</p>`;
   $('res').style.display = 'block';
   $('res').scrollIntoView({behavior:'smooth', block:'start'});
