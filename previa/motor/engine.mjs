@@ -105,24 +105,29 @@ function analisa(e,game,o){
  return {t,P,issues,semDado:uniq(semDado),av:uniq(av),c,g,s,fo};
 }
 // ---------- upgrade ----------
-const KITS={3:[8,16],4:[8,16,32,64],5:[16,32,48,64]},PLAT=["AM4","AM5","LGA1700","LGA1851"],TETO=1.34;
+const KITS={3:[8,16],4:[8,16,32,64],5:[16,32,48,64]},PLAT=["AM4","AM5","LGA1700","LGA1851"],TETO=1.34,GANHO_PLACA=.6,GANHO_PLATAFORMA=.9; // ganho mínimo, em classes, para a compra compensar
 const vale=(o,id)=>o.id===id&&pos(o.price)&&o.currency==="BRL"&&Number.isFinite(Date.parse(o.asOf))&&Date.parse(o.asOf)<=Date.now()+864e5;
 const cabe=(ddr,n)=>(KITS[ddr]||KITS[4]).find(v=>v>=n)||null;
 function planeja(e,game,o,A,ofertas,subir){
- const partes=A.issues.map(i=>i.part),{c,g,t}=A,preco=id=>{const v=ofertas.filter(x=>vale(x,id)).sort((a,b)=>a.price-b.price)[0];return v?v.price:null},faltam=[],pools={};let fora=[],kitRam=false;
- const filtra=(l,k)=>{const f=l.map(x=>({...x,preco:preco(x.id)})),ok=f.filter(x=>x.ok&&x.preco!=null),lim=f.filter(x=>!x.ok&&x.preco!=null);pools[k+"Sem"]=f.filter(x=>x.preco==null&&x.ok).sort((a,b)=>a.nivel-b.nivel).slice(0,4);return ok.length?ok:lim.map(x=>({...x,edge:true}))};
+ const partes=A.issues.map(i=>i.part),{c,g,t}=A,preco=id=>{const v=ofertas.filter(x=>vale(x,id)).sort((a,b)=>a.price-b.price)[0];return v?v.price:null},faltam=[],pools={};const naoCompensa=[];let fora=[],kitRam=false;
+ const filtra=(l0,k)=>{let l=l0.map(x=>({...x,preco:preco(x.id)}));const bons=l.filter(x=>x.ok&&x.preco!=null),dentro=bons.filter(x=>x.nivel<=x.teto);
+  // nada exagerado; se tudo à venda passa do teto, fica a menor peça que resolve
+  if(dentro.length||!bons.length)l=l.filter(x=>x.nivel<=x.teto);else{const m=Math.min(...bons.map(x=>x.nivel));l=l.filter(x=>x.nivel<=m+.34).map(x=>({...x,unico:true}))}
+  const f=l,ok=f.filter(x=>x.ok&&x.preco!=null),lim=f.filter(x=>!x.ok&&x.preco!=null);pools[k+"Sem"]=f.filter(x=>x.preco==null&&x.ok).sort((a,b)=>a.nivel-b.nivel).slice(0,4);return ok.length?ok:lim.map(x=>({...x,edge:true}))};
  const minimo=(k,x)=>subir&&subir.part===k?x.lo+subir.classes:-9;
  if(partes.includes("gpu")){
-  const l=gpus.filter(x=>!x.igpu&&!x.nb&&(!g||x.lo>g.hi+.01||(x.lo>=g.hi-.01&&x.vram>(g.vram||0)))&&(x.vram??0)>=t.vram&&(!o.rt||x.rt)).map(x=>{const n={...o,modo:modoReal(game,x,e.modo||"nativo",o.comp)},r=julga(game,n,"gpu",x,marca(x)),ci=citado(game,n,"gpu",x.id);return {x,r,ok:!!ci||r.ok===true}})
-   .filter(({x,r,ok})=>(ok||r.ok===null&&!r.topo)&&x.lo<=Math.max(r.need,minimo("gpu",g||x))+TETO&&x.lo>=minimo("gpu",g||x)-.05).map(({x,r,ok})=>({part:"gpu",id:x.id,name:x.name,nivel:x.lo,folga:+r.margem.toFixed(3),vram:x.vram,ok,changes:{gpu:x.id,gpuName:x.name,gpuVram:x.vram,igpu:false},condicao:"Confira fonte, conectores e espaço no gabinete."}));
+  const l=gpus.filter(x=>!x.igpu&&!x.nb&&(!g||g.igpu||x.lo>=g.hi+GANHO_PLACA-.01||((g.vram??99)<t.vram&&x.lo>=g.hi-.01&&x.vram>g.vram))&&(x.vram??0)>=t.vram&&(!o.rt||x.rt)).map(x=>{const n={...o,modo:modoReal(game,x,e.modo||"nativo",o.comp)},r=julga(game,n,"gpu",x,marca(x)),ci=citado(game,n,"gpu",x.id);return {x,r,ok:!!ci||r.ok===true}})
+   .filter(({x,r,ok})=>(ok||r.ok===null&&!r.topo)&&x.lo>=minimo("gpu",g||x)-.05).map(({x,r,ok})=>({part:"gpu",id:x.id,name:x.name,nivel:x.lo,folga:+r.margem.toFixed(3),teto:Math.max(r.need,minimo("gpu",g||x))+TETO,vram:x.vram,menosVram:!!g&&!g.igpu&&g.vram!=null&&x.vram<g.vram,ok,changes:{gpu:x.id,gpuName:x.name,gpuVram:x.vram,igpu:false},condicao:"Confira fonte, conectores e espaço no gabinete."}));
   pools.gpu=filtra(l,"gpu");
  }
  if(partes.includes("cpu")&&c){
-  const serve=x=>{const r=julga(game,o,"cpu",x),ci=citado(game,o,"cpu",x.id);return {folga:+r.margem.toFixed(3),ok:!!ci&&!o.comp||r.ok===true,passa:(ci||r.ok===true||r.ok===null&&!r.topo)&&x.lo>c.lo+.01&&x.lo<=Math.max(r.need,minimo("cpu",c))+TETO&&x.lo>=minimo("cpu",c)-.05}};
+  const serve=x=>{const r=julga(game,o,"cpu",x),ci=citado(game,o,"cpu",x.id);return {folga:+r.margem.toFixed(3),teto:Math.max(r.need,minimo("cpu",c))+TETO,ok:!!ci&&!o.comp||r.ok===true,passa:(ci||r.ok===true||r.ok===null&&!r.topo)&&x.lo>c.lo+.01&&x.lo>=minimo("cpu",c)-.05}};
   const temVideo=!g?.igpu||partes.includes("gpu"),M=cpus.filter(x=>!x.nb&&x.socket===c.socket&&(!Array.isArray(e.supportedCpuIds)||e.supportedCpuIds.includes(x.id))&&temVideo).map(x=>({x,...serve(x)})).filter(y=>y.passa);
-  const item=(y,kit)=>({part:"cpu",id:(kit?"kit-":"")+y.x.id,name:y.x.name,nivel:y.x.lo,folga:y.folga,ok:y.ok,kit,changes:{cpu:y.x.id,cpuName:y.x.name,...(kit?{ddr:y.x.ddr,ram:Math.max(e.ram||0,cabe(y.x.ddr||4,t.ram)||t.ram),channel:"dual",maxRam:null,supportedCpuIds:null}:{})},condicao:kit?"Troca de plataforma: placa-mãe e, se preciso, memória entram na conta.":"Confirme o modelo da placa-mãe, a versão da BIOS e a lista de processadores aceitos."});
+  const item=(y,kit)=>({part:"cpu",id:(kit?"kit-":"")+y.x.id,name:y.x.name,nivel:y.x.lo,folga:y.folga,teto:y.teto,ok:y.ok,kit,changes:{cpu:y.x.id,cpuName:y.x.name,...(kit?{ddr:y.x.ddr,ram:Math.max(e.ram||0,cabe(y.x.ddr||4,t.ram)||t.ram),channel:"dual",maxRam:null,supportedCpuIds:null}:{})},condicao:kit?"Troca de plataforma: placa-mãe e, se preciso, memória entram na conta.":"Confirme o modelo da placa-mãe, a versão da BIOS e a lista de processadores aceitos."});
   pools.cpu=filtra(M.map(y=>item(y,false)),"cpu");
-  if(!pools.cpu.length){fora=M.filter(y=>y.ok).map(y=>y.x.name);kitRam=true;pools.cpu=temVideo?filtra(cpus.filter(x=>!x.nb&&PLAT.includes(x.socket)&&!M.some(y=>y.x===x)&&(x.socket!==c.socket||Array.isArray(e.supportedCpuIds))).map(x=>({x,...serve(x)})).filter(y=>y.passa).map(y=>item(y,true)),"cpu"):[];}
+  const falta=A.issues.find(i=>i.part==="cpu");
+  if(!pools.cpu.length&&falta.severity==="near"&&falta.gap<.5){naoCompensa.push("cpu");fora=M.filter(y=>y.ok).map(y=>y.x.name)} // placa-mãe e memória novas por tão pouco: não vale
+  else if(!pools.cpu.length){fora=M.filter(y=>y.ok).map(y=>y.x.name);kitRam=true;pools.cpu=temVideo?filtra(cpus.filter(x=>!x.nb&&PLAT.includes(x.socket)&&!M.some(y=>y.x===x)&&(x.socket!==c.socket||Array.isArray(e.supportedCpuIds))).map(x=>({x,...serve(x)})).filter(y=>y.passa&&y.x.lo>=c.lo+GANHO_PLATAFORMA).map(y=>item(y,true)),"cpu"):[];}
  }
  if(partes.includes("ram")&&!(kitRam&&pools.cpu?.length)){
   const D=+e.ddr,v=[3,4,5].includes(D)?cabe(D,Math.max(t.ram,e.ram||0)):null;
@@ -131,13 +136,13 @@ function planeja(e,game,o,A,ofertas,subir){
  }
  if(partes.includes("storage"))pools.storage=[{part:"storage",id:t.storage===2?"nvme":"ssd",name:t.storage===2?"SSD NVMe":"SSD",nivel:1,ok:true,preco:null,changes:{storage:t.storage===2?"nvme":"ssd"},condicao:"Se você já tem SSD com espaço, mova o jogo para ele antes de comprar."}];
  const eco=[],ben=[];
- for(const k of partes){if(k==="ram"&&!pools.ram)continue;const p=(pools[k]||[]).slice().sort((a,b)=>(a.preco??0)-(b.preco??0)||a.nivel-b.nivel);if(!p.length){faltam.push(k);continue}
+ for(const k of partes){if(k==="ram"&&!pools.ram||naoCompensa.includes(k))continue;const p=(pools[k]||[]).slice().sort((a,b)=>(a.preco??0)-(b.preco??0)||a.nivel-b.nivel);if(!p.length){faltam.push(k);continue}
   const a=p[0],val=x=>x.folga+(k==="gpu"&&(x.vram||0)>(a.vram||0)&&(o.resolution>=1440||Q[o.preset]>=2)?.34:0);eco.push(a);
   ben.push(fisico.includes(k)?p.filter(x=>val(x)>=val(a)+.3&&x.preco<=a.preco*1.25).sort((x,y)=>val(y)-val(x)||x.preco-y.preco)[0]||a:a);}
- const lim=x=>x.map(({preco,...r})=>r),igual=eco.every((x,i)=>x===ben[i]);
- const opcoes=faltam.length?[]:igual?[{papel:"ambos",itens:lim(eco)}]:[{papel:"minimo",itens:lim(eco)},{papel:"beneficio",itens:lim(ben)}];
+ const lim=x=>x.map(({preco,teto,...r})=>r),igual=eco.every((x,i)=>x===ben[i]);
+ const opcoes=faltam.length||!eco.length?[]:igual?[{papel:"ambos",itens:lim(eco)}]:[{papel:"minimo",itens:lim(eco)},{papel:"beneficio",itens:lim(ben)}];
  const resta=fisico.filter(k=>A.P[k]?.ok===null&&!partes.includes(k)); // na divisa: a compra não resolve isso com certeza
- return {opcoes,faltam,fora,resta,semOferta:uniq(faltam.flatMap(k=>(pools[k+"Sem"]||[]).map(x=>x.name)))};
+ return {opcoes,faltam,fora,resta,naoCompensa,semOferta:uniq(faltam.flatMap(k=>(pools[k+"Sem"]||[]).map(x=>x.name)))};
 }
 function gratis(part,o,game){
  const vis=["Baixe sombras, reflexos e volumetria antes das texturas: é onde mais se ganha FPS com menos perda visual.",o.rt&&"Desligue o Ray Tracing: é o ajuste que mais alivia a placa de vídeo."];
