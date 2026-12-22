@@ -105,29 +105,33 @@ function analisa(e,game,o){
  return {t,P,issues,semDado:uniq(semDado),av:uniq(av),c,g,s,fo};
 }
 // ---------- upgrade ----------
-const KITS={3:[8,16],4:[8,16,32,64],5:[16,32,48,64]},PLAT=["AM4","AM5","LGA1700","LGA1851"],TETO=1.34,GANHO_PLACA=.6,GANHO_PLATAFORMA=.9; // ganho mínimo, em classes, para a compra compensar
+const KITS={3:[8,16],4:[8,16,32,64],5:[16,32,48,64]},PLAT=["AM4","AM5","LGA1700","LGA1851"],TETO=1.34,GANHO_PLACA=.6,GANHO_PLATAFORMA=.9; // ganho mínimo, em classes: é critério de preferência, não bloqueio (exceções em filtra)
 const vale=(o,id)=>o.id===id&&pos(o.price)&&o.currency==="BRL"&&Number.isFinite(Date.parse(o.asOf))&&Date.parse(o.asOf)<=Date.now()+864e5;
 const cabe=(ddr,n)=>(KITS[ddr]||KITS[4]).find(v=>v>=n)||null;
-function planeja(e,game,o,A,ofertas,subir){
+function planeja(e,game,o,A,ofertas,subir,medidoAbaixo){
  const partes=A.issues.map(i=>i.part),{c,g,t}=A,preco=id=>{const v=ofertas.filter(x=>vale(x,id)).sort((a,b)=>a.price-b.price)[0];return v?v.price:null},faltam=[],pools={};const naoCompensa=[];let fora=[],kitRam=false;
- const filtra=(l0,k)=>{let l=l0.map(x=>({...x,preco:preco(x.id)}));const bons=l.filter(x=>x.ok&&x.preco!=null),dentro=bons.filter(x=>x.nivel<=x.teto);
+ const filtra=(l0,k)=>{let l=l0.map(x=>({...x,preco:preco(x.id)}));
+  // upgrade de ganho pequeno: só entra se resolve com folga, não perde VRAM e é o único ou a peça de ganho maior custa mais de 25% a mais
+  const mn=Math.min(...l.filter(x=>!x.pequeno&&x.ok&&x.preco!=null&&x.nivel<=x.teto).map(x=>x.preco));
+  l=l.filter(x=>!x.pequeno||x.ok&&x.preco!=null&&!x.menosVram&&mn>x.preco*1.25).map(x=>x.pequeno?{...x,excecao:mn===Infinity?"unica":"economia"}:x);
+  const bons=l.filter(x=>x.ok&&x.preco!=null),dentro=bons.filter(x=>x.nivel<=x.teto);
   // nada exagerado; se tudo à venda passa do teto, fica a menor peça que resolve
   if(dentro.length||!bons.length)l=l.filter(x=>x.nivel<=x.teto);else{const m=Math.min(...bons.map(x=>x.nivel));l=l.filter(x=>x.nivel<=m+.34).map(x=>({...x,unico:true}))}
   const f=l,ok=f.filter(x=>x.ok&&x.preco!=null),lim=f.filter(x=>!x.ok&&x.preco!=null);pools[k+"Sem"]=f.filter(x=>x.preco==null&&x.ok).sort((a,b)=>a.nivel-b.nivel).slice(0,4);return ok.length?ok:lim.map(x=>({...x,edge:true}))};
  const minimo=(k,x)=>subir&&subir.part===k?x.lo+subir.classes:-9;
  if(partes.includes("gpu")){
-  const l=gpus.filter(x=>!x.igpu&&!x.nb&&(!g||g.igpu||x.lo>=g.hi+GANHO_PLACA-.01||((g.vram??99)<t.vram&&x.lo>=g.hi-.01&&x.vram>g.vram))&&(x.vram??0)>=t.vram&&(!o.rt||x.rt)).map(x=>{const n={...o,modo:modoReal(game,x,e.modo||"nativo",o.comp)},r=julga(game,n,"gpu",x,marca(x)),ci=citado(game,n,"gpu",x.id);return {x,r,ok:!!ci||r.ok===true}})
-   .filter(({x,r,ok})=>(ok||r.ok===null&&!r.topo)&&x.lo>=minimo("gpu",g||x)-.05).map(({x,r,ok})=>({part:"gpu",id:x.id,name:x.name,nivel:x.lo,folga:+r.margem.toFixed(3),teto:Math.max(r.need,minimo("gpu",g||x))+TETO,vram:x.vram,menosVram:!!g&&!g.igpu&&g.vram!=null&&x.vram<g.vram,ok,changes:{gpu:x.id,gpuName:x.name,gpuVram:x.vram,igpu:false},condicao:"Confira fonte, conectores e espaço no gabinete."}));
+  const l=gpus.filter(x=>!x.igpu&&!x.nb&&(!g||g.igpu||x.lo>g.hi+.01)&&(x.vram??0)>=t.vram&&(!o.rt||x.rt)).map(x=>{const n={...o,modo:modoReal(game,x,e.modo||"nativo",o.comp)},r=julga(game,n,"gpu",x,marca(x)),ci=citado(game,n,"gpu",x.id);return {x,r,ok:!!ci||r.ok===true}})
+   .filter(({x,r,ok})=>(ok||r.ok===null&&!r.topo)&&x.lo>=minimo("gpu",g||x)-.05).map(({x,r,ok})=>({part:"gpu",id:x.id,name:x.name,nivel:x.lo,folga:+r.margem.toFixed(3),teto:Math.max(r.need,minimo("gpu",g||x))+TETO,vram:x.vram,pequeno:!!g&&!g.igpu&&x.lo<g.hi+GANHO_PLACA-.01,menosVram:!!g&&!g.igpu&&g.vram!=null&&x.vram<g.vram,ok,changes:{gpu:x.id,gpuName:x.name,gpuVram:x.vram,igpu:false},condicao:"Confira fonte, conectores e espaço no gabinete."}));
   pools.gpu=filtra(l,"gpu");
  }
  if(partes.includes("cpu")&&c){
   const serve=x=>{const r=julga(game,o,"cpu",x),ci=citado(game,o,"cpu",x.id);return {folga:+r.margem.toFixed(3),teto:Math.max(r.need,minimo("cpu",c))+TETO,ok:!!ci&&!o.comp||r.ok===true,passa:(ci||r.ok===true||r.ok===null&&!r.topo)&&x.lo>c.lo+.01&&x.lo>=minimo("cpu",c)-.05}};
   const temVideo=!g?.igpu||partes.includes("gpu"),M=cpus.filter(x=>!x.nb&&x.socket===c.socket&&(!Array.isArray(e.supportedCpuIds)||e.supportedCpuIds.includes(x.id))&&temVideo).map(x=>({x,...serve(x)})).filter(y=>y.passa);
-  const item=(y,kit)=>({part:"cpu",id:(kit?"kit-":"")+y.x.id,name:y.x.name,nivel:y.x.lo,folga:y.folga,teto:y.teto,ok:y.ok,kit,changes:{cpu:y.x.id,cpuName:y.x.name,...(kit?{ddr:y.x.ddr,ram:Math.max(e.ram||0,cabe(y.x.ddr||4,t.ram)||t.ram),channel:"dual",maxRam:null,supportedCpuIds:null}:{})},condicao:kit?"Troca de plataforma: placa-mãe e, se preciso, memória entram na conta.":"Confirme o modelo da placa-mãe, a versão da BIOS e a lista de processadores aceitos."});
+  const item=(y,kit)=>({part:"cpu",id:(kit?"kit-":"")+y.x.id,name:y.x.name,nivel:y.x.lo,folga:y.folga,teto:y.teto,ok:y.ok,kit,pequeno:!!kit&&y.x.lo<c.lo+GANHO_PLATAFORMA-.01,changes:{cpu:y.x.id,cpuName:y.x.name,...(kit?{ddr:y.x.ddr,ram:Math.max(e.ram||0,cabe(y.x.ddr||4,t.ram)||t.ram),channel:"dual",maxRam:null,supportedCpuIds:null}:{})},condicao:kit?"Troca de plataforma: placa-mãe e, se preciso, memória entram na conta.":"Confirme o modelo da placa-mãe, a versão da BIOS e a lista de processadores aceitos."});
   pools.cpu=filtra(M.map(y=>item(y,false)),"cpu");
   const falta=A.issues.find(i=>i.part==="cpu");
-  if(!pools.cpu.length&&falta.severity==="near"&&falta.gap<.5){naoCompensa.push("cpu");fora=M.filter(y=>y.ok).map(y=>y.x.name)} // placa-mãe e memória novas por tão pouco: não vale
-  else if(!pools.cpu.length){fora=M.filter(y=>y.ok).map(y=>y.x.name);kitRam=true;pools.cpu=temVideo?filtra(cpus.filter(x=>!x.nb&&PLAT.includes(x.socket)&&!M.some(y=>y.x===x)&&(x.socket!==c.socket||Array.isArray(e.supportedCpuIds))).map(x=>({x,...serve(x)})).filter(y=>y.passa&&y.x.lo>=c.lo+GANHO_PLATAFORMA).map(y=>item(y,true)),"cpu"):[];}
+  if(!pools.cpu.length&&falta.severity==="near"&&falta.gap<.5&&!medidoAbaixo){naoCompensa.push("cpu");fora=M.filter(y=>y.ok).map(y=>y.x.name)} // placa-mãe e memória novas por tão pouco: não vale
+  else if(!pools.cpu.length){fora=M.filter(y=>y.ok).map(y=>y.x.name);kitRam=true;pools.cpu=temVideo?filtra(cpus.filter(x=>!x.nb&&PLAT.includes(x.socket)&&!M.some(y=>y.x===x)&&(x.socket!==c.socket||Array.isArray(e.supportedCpuIds))).map(x=>({x,...serve(x)})).filter(y=>y.passa&&(falta.severity==="required"||medidoAbaixo||y.x.lo>=c.lo+GANHO_PLATAFORMA-.01)).map(y=>item(y,true)),"cpu"):[];}
  }
  if(partes.includes("ram")&&!(kitRam&&pools.cpu?.length)){
   const D=+e.ddr,v=[3,4,5].includes(D)?cabe(D,Math.max(t.ram,e.ram||0)):null;
@@ -138,8 +142,9 @@ function planeja(e,game,o,A,ofertas,subir){
  const eco=[],ben=[];
  for(const k of partes){if(k==="ram"&&!pools.ram||naoCompensa.includes(k))continue;const p=(pools[k]||[]).slice().sort((a,b)=>(a.preco??0)-(b.preco??0)||a.nivel-b.nivel);if(!p.length){faltam.push(k);continue}
   const a=p[0],val=x=>x.folga+(k==="gpu"&&(x.vram||0)>(a.vram||0)&&(o.resolution>=1440||Q[o.preset]>=2)?.34:0);eco.push(a);
+  if(a.excecao==="economia"){ben.push({...p.find(x=>!x.excecao&&x.ok),acima:true});continue} // a exceção é o mínimo; a peça de ganho real é a outra opção
   ben.push(fisico.includes(k)?p.filter(x=>val(x)>=val(a)+.3&&x.preco<=a.preco*1.25).sort((x,y)=>val(y)-val(x)||x.preco-y.preco)[0]||a:a);}
- const lim=x=>x.map(({preco,teto,...r})=>r),igual=eco.every((x,i)=>x===ben[i]);
+ const lim=x=>x.map(({preco,teto,pequeno,...r})=>r),igual=eco.every((x,i)=>x===ben[i]);
  const opcoes=faltam.length||!eco.length?[]:igual?[{papel:"ambos",itens:lim(eco)}]:[{papel:"minimo",itens:lim(eco)},{papel:"beneficio",itens:lim(ben)}];
  const resta=fisico.filter(k=>A.P[k]?.ok===null&&!partes.includes(k)); // na divisa: a compra não resolve isso com certeza
  return {opcoes,faltam,fora,resta,naoCompensa,semOferta:uniq(faltam.flatMap(k=>(pools[k+"Sem"]||[]).map(x=>x.name)))};
@@ -194,7 +199,7 @@ export function evaluate(e,ofertas=[]){
   if(!primary)return {...base,status,primary:null,issues:[],confidence:"informada",message:`Você mediu ${atual} FPS, abaixo do objetivo. A nossa estimativa fica na divisa e não separa com segurança qual peça limita.`,closest:k,alcance:null,advice:["Teste rápido: baixe a resolução. Se o FPS quase não subir, quem limita é o processador; se subir bastante, é a placa de vídeo.",...gratis(k||"gpu",o,game).filter(Boolean)],answers:{attend:status==="near"?"quase":"provavelmente_nao",limiter:null,change:[],keep,unsure:uniq([...unsure,...fisico.filter(q=>!keep.includes(q))])}};
   if(k==="gpu"&&primary.part==="gpu"&&!A.g?.igpu)subir={part:"gpu",classes:Math.min(3,game.perfil.k*Math.log(o.fps/atual)/L15*.85)};
  }
- const upgrade=e.nb||semDado.length&&!lista.every(i=>["ram","storage"].includes(i.part))?null:planeja(e,game,o,{...A,issues:lista},ofertas,subir),opcional=status==="near";
+ const upgrade=e.nb||semDado.length&&!lista.every(i=>["ram","storage"].includes(i.part))?null:planeja(e,game,o,{...A,issues:lista},ofertas,subir,!!atual&&atual<o.fps*.85),opcional=status==="near";
  return {...base,status,primary:primary.part,primaryReason:primary.reasons,issues:lista,confidence:status==="inconclusive"?null:primary.conf||"baixa",upgrade,optional:opcional,alcance:alcance(),
   message:(atual?`Você mediu ${atual} FPS. `:"")+(status==="inconclusive"?"Há um item abaixo do que o jogo pede, mas falta certeza sobre outra peça para concluir.":opcional?"Seu PC está perto do objetivo. Faça os ajustes grátis antes; a compra é opcional.":"Há uma limitação clara para este objetivo. Comece pela peça indicada."),
   advice:uniq([...gratis(primary.part,o,game).filter(Boolean),...A.av]),answers:{attend:status==="inconclusive"?"nao_da_para_afirmar":opcional?"quase":"provavelmente_nao",limiter:primary.part,change:lista.map(i=>i.part),keep,unsure}};
