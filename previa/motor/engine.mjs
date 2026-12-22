@@ -1,270 +1,196 @@
-// v0.2 (homologação, 22/12/2026). Parte da v0.1 do Júlio; cada mudança está marcada com [v0.2] e listada em precos/ghi/MUDANCAS_V02.md.
-import {version,cpus,gpus,games,storage,presets,fpsOptions,resolutions} from "./catalog.mjs";
-export {version,cpus,gpus,games,storage,presets,fpsOptions,resolutions};
-const byId=(list,id)=>list.find(x=>x.id===id);
-const positive=n=>typeof n==="number"&&Number.isFinite(n)&&n>0;
-const unique=a=>[...new Set(a)];
-const qualityOrder={performance:0,baixo:0,medio:1,alto:2,ultra:3};
-// [v0.2] A régua da v0.1 (rawTarget) continua a mesma. target() garante duas coisas sobre ela:
-//  1. exigência nunca cai quando FPS, resolução ou qualidade sobem (vale o maior valor entre as metas iguais ou menores);
-//  2. em condição igual ou menor que a de um nível do estúdio, a exigência não passa das peças que ele cita; acima dela, não fica abaixo.
-const LV=x=>({resolution:x.resolution,q:qualityOrder[x.preset],fps:x.fps});
-const le=(a,b)=>a.resolution<=b.resolution&&a.q<=b.q&&a.fps<=b.fps;
-const MAXC=7,MAXG=8,KEYS=["cpu","gpu","ram","vram","rt","storage"];
-const minTier=(ids,list)=>{const v=(ids||[]).map(i=>byId(list,i)?.tier).filter(x=>x!=null);return v.length?Math.min(...v):null;};
-const levelsOf=game=>game.levels||[];
-const memo=new Map();
-export const limpaMemo=()=>memo.clear(); // só para testes que mudam classes em memória
-function target(game,input){
- const k=[game.id,input.resolution,input.preset,input.fps,input.rt].join("|"); if(!memo.has(k))memo.set(k,computeTarget(game,input));
- const t=memo.get(k); return {...t};
+// Giro Hardware Intelligence v0.3 (prévia). Regras em precos/ghi/MUDANCAS_V03.md. Não prevê FPS: compara posição de peças com a exigência do objetivo.
+import {version,cpus,gpus,games,storage} from "./catalog.mjs";
+export {version,cpus,gpus,games,storage};
+export const presets=["performance","baixo","medio","alto","ultra"],resolutions=[720,1080,1440,2160],fpsOptions=[30,60,120,144,165,240,360],modos=["nativo","up","fg"];
+const Q={performance:0,baixo:0,medio:1,alto:2,ultra:3},L15=Math.log(1.5),MAXC=Math.max(...cpus.map(x=>x.hi)),MAXG=Math.max(...gpus.map(x=>x.hi));
+const byId=(l,i)=>l.find(x=>x.id===i),uniq=a=>[...new Set(a)],pos=n=>typeof n==="number"&&Number.isFinite(n)&&n>0,ordem=m=>modos.indexOf(m);
+const LV=x=>({resolution:x.resolution,q:Q[x.preset],fps:x.fps}),le=(a,b)=>a.resolution<=b.resolution&&a.q<=b.q&&a.fps<=b.fps;
+const marca=x=>/^GeForce/.test(x.name)?"nv":/^Radeon|^AMD/.test(x.name)?"amd":"intel";
+const fisico=["cpu","gpu"];
+// ---------- modo de imagem: só vale se o jogo e a placa aceitam ----------
+export function modoReal(game,g,modo,comp){
+ if(modo==="fg"&&comp)modo="up"; // quadro gerado aumenta a latência: não conta como meta competitiva
+ const u=game.up||{},n=g?.name||"",v=g?marca(g):"",rtx=+(n.match(/RTX (\d)0/)||[])[1]||0,rx=+(n.match(/RX (\d)\d{3}/)||[])[1]||0;
+ if(modo==="fg"){if(g&&((rtx>=4&&u.dlssFg)||(u.fsrFg&&(rtx||rx>=6||/Arc/.test(n)))||(/Arc/.test(n)&&u.xessFg)))return "fg";modo="up";}
+ if(modo==="up"){if(g&&((rtx&&u.dlss)||u.fsr||(v==="intel"&&u.xess)))return "up";return "nativo";}
+ return "nativo";
 }
-function computeTarget(game,input){
- const own=rawTarget(game,input); if(own.error&&!own.over)return own;
- const goal=LV(input),t={...own,cpu:own.cpu??0,gpu:own.gpu??0,ram:own.ram??0,vram:own.vram??0,rt:own.rt??0,storage:own.storage??0};
- if(!input.rt)for(const resolution of resolutions)for(const preset of ["baixo","medio","alto","ultra"])for(const fps of fpsOptions){
-  if(!le(LV({resolution,preset,fps}),goal))continue;
-  const r=rawTarget(game,{...input,resolution,preset,fps});
-  for(const k of KEYS)if(r[k]!=null)t[k]=Math.max(t[k],r[k]);
- }
- const L=levelsOf(game).filter(l=>!!l.rt===!!input.rt);
- for(const l of L)if(le(LV(l),goal)){ // piso oficial
-  t.cpu=Math.max(t.cpu,minTier(l.cpu,cpus)??0);t.gpu=Math.max(t.gpu,minTier(l.gpu,gpus)??0);
-  t.ram=Math.max(t.ram,l.ram||0);t.vram=Math.max(t.vram,l.vram||0);t.storage=Math.max(t.storage,l.storage||0);
- }
- delete t.error; t.official=null;
- for(const l of L)if(!l.noCap&&le(goal,LV(l))){ // teto oficial
-  const c=minTier(l.cpu,cpus),g=minTier(l.gpu,gpus);
-  if(c!=null)t.cpu=Math.min(t.cpu,c);
-  if(g!=null){t.gpu=Math.min(t.gpu,g);if(input.rt)t.rt=Math.min(t.rt,Math.min(...l.gpu.map(i=>byId(gpus,i)?.rt??9)));}
-  if(l.ram)t.ram=Math.min(t.ram,l.ram); {const v=l.vram??(l.gpu?.length?Math.min(...l.gpu.map(i=>byId(gpus,i)?.vram??99)):null); if(v!=null)t.vram=Math.min(t.vram,v);} if(l.storage!=null)t.storage=Math.min(t.storage,Math.max(l.storage,0));
-  if(!t.official||le(LV(l),LV(t.official)))t.official=l;
- }
- t.over=t.cpu>MAXC||t.gpu>MAXG; t.doubt=doubtOf(L,goal);
- return t;
+// ---------- exigência ----------
+const interp=(c,f)=>{const F=fpsOptions;if(f<=F[0])return c[0];for(let i=1;i<F.length;i++)if(f<=F[i])return c[i-1]+(c[i]-c[i-1])*Math.log(f/F[i-1])/Math.log(F[i]/F[i-1]);return c.at(-1)};
+const menor=r=>resolutions[Math.max(0,resolutions.indexOf(r)-1)];
+const pesoDe=p=>p.g+p.q[1];
+function bruto(game,o){
+ const p=game.perfil,q=Q[o.preset],fps=o.modo==="fg"?Math.max(o.fps/2,30):o.fps,res=o.modo==="nativo"?o.resolution:menor(o.resolution);
+ const g=p.g+(o.preset==="performance"?p.perf||0:q?p.q[q-1]:0)+({720:-.7,1080:0,1440:p.r[0],2160:p.r[1]})[res]+p.k*Math.log(fps/60)/L15+({nativo:0,up:.12,fg:.25})[o.modo];
+ let vram=p.vm;const x=pesoDe(p); // memória de vídeo estimada pela resolução e qualidade
+ if(o.resolution===1440&&q>=2)vram=Math.max(vram,x>3.15?8:6);if(o.resolution===2160)vram=Math.max(vram,q>=2&&x>3.15?12:8);if(q===3&&x>3.15)vram=Math.max(vram,8);
+ return {gpu:Math.max(g,p.gm-(o.resolution===720?.7:0)),cpu:interp(p.c,fps)+(q>=2?p.cq:0),ram:o.fps<=30&&q===0?p.ram[0]:p.ram[1],vram,storage:p.ssd};
 }
-// [v0.2] distância entre a meta e a condição oficial mais próxima: quanto mais longe, mais margem a estimativa precisa ter
-const FSTEP={30:0,60:1,120:2,144:2,240:3},RSTEP={720:0,1080:0,1440:1,2160:2},QSTEP=[0,0,1,2];
-function doubtOf(L,goal){
- let best={steps:3,assumed:1};
- for(const l of L){const a=LV(l),up=(x,y)=>Math.max(0,x-y);
-  const steps=Math.min(3,up(FSTEP[goal.fps],FSTEP[a.fps])+up(RSTEP[goal.resolution],RSTEP[a.resolution])+up(QSTEP[goal.q],QSTEP[a.q])),assumed=l.published?0:1;
-  if(steps+assumed<best.steps+best.assumed)best={steps,assumed};}
- return best;
+const classeCit=(ids,l,mk)=>{let v=(ids||[]).map(i=>byId(l,i)).filter(Boolean);if(mk){const m=v.filter(x=>marca(x)===mk);if(m.length)v=m;else return v.length?Math.max(...v.map(x=>x.lo)):null}const s=v.filter(x=>!/Arc/.test(x.name));if(s.length)v=s;return v.length?Math.min(...v.map(x=>x.lo)):null};
+const passo=f=>f<=30?0:f<60?.5:f<=60?1:f<=165?2:f<=240?3:4,RP={720:0,1080:0,1440:1,2160:2},QP=[0,0,1,2],memo=new Map();
+export const limpaMemo=()=>memo.clear();
+const pisoVale=(l,o)=>{const e={...LV(o)};if(l.modo==="nativo"&&o.modo!=="nativo")e.resolution=menor(o.resolution);if(l.modo!=="fg"&&o.modo==="fg")e.fps=Math.max(o.fps/2,30);return le(LV(l),e)};
+const tetoVale=(l,o)=>ordem(l.modo)<=ordem(o.modo)&&le(LV(o),LV(l));
+function alvo(game,o,mk){
+ const key=[game.id,o.resolution,o.preset,o.fps,o.rt,o.modo,o.comp,o.rt?mk:""].join("|");if(memo.has(key))return memo.get(key);
+ const L=game.levels.filter(l=>!!l.rt===o.rt&&!/Path/.test(l.name)),mv=o.rt?mk:null;
+ const t=o.rt?{...alvo(game,{...o,rt:false,comp:false})}:bruto(game,o);t.oficial=null;
+ for(const l of L)if(pisoVale(l,o)){t.cpu=Math.max(t.cpu,classeCit(l.cpu,cpus)??0);t.gpu=Math.max(t.gpu,classeCit(l.gpu,gpus,mv)??0);t.ram=Math.max(t.ram,l.ram||0);t.vram=Math.max(t.vram,l.vram||0);t.storage=Math.max(t.storage,l.storage||0);}
+ for(const l of L)if(tetoVale(l,o)){const c=classeCit(l.cpu,cpus),g=classeCit(l.gpu,gpus,mv);
+  if(c!=null)t.cpu=Math.min(t.cpu,c);if(g!=null)t.gpu=Math.min(t.gpu,g);if(l.ram)t.ram=Math.min(t.ram,l.ram);
+  const v=l.vram??(l.gpu?.length?Math.min(...l.gpu.map(i=>byId(gpus,i)?.vram??99)):null);if(v!=null)t.vram=Math.min(t.vram,v);if(l.storage!=null)t.storage=Math.min(t.storage,Math.max(l.storage,game.perfil.ssd));
+  if(!t.oficial||le(LV(l),LV(t.oficial)))t.oficial=l;}
+ const passos=(l,so)=>Math.min(4,Math.max(0,passo(o.fps)-passo(l.fps))+(so?0:Math.max(0,RP[o.resolution]-RP[l.resolution])+Math.max(0,QP[Q[o.preset]]-QP[Q[l.preset]])));
+ let d={g:4,c:4,ass:1};for(const l of L){const e={g:passos(l),c:passos(l,true),ass:l.ass??1};if(e.g+e.ass<d.g+d.ass)d=e;}if(t.oficial)d={g:0,c:0,ass:Math.min(...L.filter(l=>tetoVale(l,o)).map(l=>l.ass??1))};
+ t.duvida=d;t.tolG=.09*d.g+.1*d.ass;t.tolC=.09*d.c+.1*d.ass;if(o.comp)t.cpu+=.34; // jogo competitivo cobra folga para o FPS não cair na hora da briga
+ t.rtSolto=o.rt&&!t.oficial;memo.set(key,t);return t;
 }
-function rawTarget(game,input){
- const {fps,resolution,preset,rt}=input;
- const q=qualityOrder[preset];
- if(!fpsOptions.includes(fps)||!resolutions.includes(resolution)||!presets.includes(preset)||
- typeof rt!=="boolean") return {error:"Informe uma meta, resolução, qualidade e Ray Tracing válidos."};
- if(preset==="performance" && !["fortnite","valorant"].includes(game.id))return {error:"Modo Performance não cadastrado para este jogo."};
- if(rt){
-  if(!game.rt)return {error:"Ray Tracing não possui perfil validado para este jogo nesta versão."};
-  if(resolution!==1080 || ![30,60].includes(fps))return {error:"Ray Tracing fora dos perfis iniciais de 1080p/30 e 1080p/60. Não extrapolamos."};
-  if((fps===30&&q!==0)||(fps===60&&q!==3))return {error:"Perfis RT iniciais: 1080p / baixo / 30 FPS ou 1080p / ultra / 60 FPS."};
-  return fps===30?{cpu:3,gpu:4,ram:16,vram:8,rt:2,storage:1,reference:"CDPR: RT baixo, 1080p, 30 FPS (aproximação por classes)"}:
-   {cpu:6,gpu:6,ram:20,vram:12,rt:4,storage:2,reference:"CDPR: RT ultra, 1080p, 60 FPS (aproximação por classes)"};
- }
- const min=game.min,b=game.base;
- let cpu=fps===30?Math.max(min.cpu,b.cpu-1):b.cpu;
- let gpu=fps===30?Math.max(min.gpu,b.gpu-1):b.gpu;
- let ram=fps===30?min.ram:b.ram, vram=fps===30?min.vram:b.vram, st=game.requiredStorage;
- if(q===1)gpu+=game.highGpu>=2?1:0;
- if(q>=2){gpu+=q===2?game.highGpu:game.ultraGpu;cpu+=game.highCpu;
-  if(["cyberpunk","fortnite","gta-enhanced","starfield"].includes(game.id))vram=Math.max(vram,q===2?8:12);
-  ram=Math.max(ram,b.ram);
- }
- if(fps>=120){cpu+=game.fastCpu;gpu+=game.fastGpu;}
- if(fps>=144&&(game.fast144||["cyberpunk","starfield","gta-enhanced"].includes(game.id))){cpu++;gpu++;}
- if(game.id==="valorant"&&fps>=144){cpu=Math.max(cpu,3);gpu=Math.max(gpu,2);}
- if(fps>144){cpu++;gpu++;} // [v0.2] 240 FPS: um degrau acima de 144
- if(resolution===1440){gpu++; if(q>=2)vram=Math.max(vram,8);}
- if(resolution===2160){gpu+=2;vram=Math.max(vram,8);if(q>=2)vram=Math.max(vram,12);}
- if(game.id==="cyberpunk"&&resolution===1080&&q===0&&fps===30){cpu=min.cpu;gpu=min.gpu;ram=min.ram;vram=min.vram;}
- if(game.id==="cyberpunk"&&resolution===1080&&q===2&&fps===60){cpu=5;gpu=4;ram=16;vram=8;}
- if(game.id==="cyberpunk"&&resolution===2160&&q===3&&fps===60){cpu=6;gpu=6;ram=20;vram=12;st=2;}
- if(game.id==="fortnite"&&q===3){cpu=Math.max(cpu,3);gpu=Math.max(gpu,5);vram=resolution<=1080?8:Math.max(vram,8);}
- if(game.id==="gta-enhanced"&&q===2&&fps===60&&resolution===1080){cpu=3;gpu=4;vram=8;}
- if(game.id==="valorant"&&fps===30&&resolution===1080&&q===0){cpu=min.cpu;gpu=min.gpu;}
- // Avoid silent clipping when heuristic asks for a class outside supported inventory.
- if(cpu>7||gpu>8)return {over:true,cpu,gpu,ram,vram,rt:0,storage:st,reference:"Perfil editorial por classe; não é benchmark nem previsão numérica.",error:"Meta fora da cobertura das classes cadastradas. Reduza a meta ou valide um perfil específico."};
- return {cpu,gpu,ram,vram,rt:0,storage:st,reference:"Perfil editorial por classe; não é benchmark nem previsão numérica."};
+// piso de cada peça: abaixo do mínimo citado pelo estúdio é limitação clara
+const pisoJogo=(game,k)=>{const l=game.levels.find(x=>!x.rt&&(x[k]||[]).length);return l?Math.min(...l[k].map(i=>byId(k==="cpu"?cpus:gpus,i).lo)):k==="gpu"?game.perfil.gm:null};
+const citado=(game,o,k,id,nome)=>game.levels.filter(l=>!!l.rt===o.rt&&!/Path/.test(l.name)&&tetoVale(l,o)&&((l[k+"Exact"]||l[k]||[]).includes(id)||(l[k+"Names"]||[]).includes(nome))).sort((a,b)=>(a.ass??1)-(b.ass??1))[0];
+function compara(game,o,k,x,mk){ // sim | nao | null
+ const t=alvo(game,o,mk),need=t[k],max=k==="cpu"?MAXC:MAXG,tol=t[k==="cpu"?"tolC":"tolG"]+(x.nb?.1:0)+(x.igpu?.15:0),a=x.lo-need,b=x.hi-need,base={need,margem:a};
+ if(need>max+1e-9&&x.hi>=max-.34)return {...base,ok:null,topo:true};
+ if(a>=tol-1e-9&&!t.rtSolto)return {...base,ok:true,conf:a>=tol+.3+.05*t.duvida.g?"media":"baixa"};
+ if(b<-tol-1e-9)return {...base,ok:false,gap:-b,conf:-b>=tol+.3?"media":"baixa"};
+ return {...base,ok:null};
 }
-// [v0.2] margem x dúvida. dúvida = peça de grau C (1) + condição oficial presumida (1) + degraus acima dela (0 a 3)
-const certainty=(margin,d)=>margin>=d?"media":margin>=d-1?"baixa":null;
-function componentChecks(input,game,t){
- const c=byId(cpus,input.cpu),g=byId(gpus,input.gpu),s=byId(storage,input.storage);
- const issues=[], unknown=[], partial=[], advice=[], parts={};
- const add=(part,severity,gap,reason,fact=false,conf=null)=>issues.push({part,severity,gap,reason,fact,conf});
- const goal=LV(input),d0=t.doubt.steps+t.doubt.assumed;
- // [v0.2] modelo exato citado pelo estúdio em condição igual ou acima da meta: atende, mesmo sem classe na base
- const cited=(k,id,name)=>levelsOf(game).filter(l=>!l.noCap&&!!l.rt===!!input.rt&&le(goal,LV(l))&&((l[k+"Exact"]||l[k]||[]).includes(id)||(l[k+"Names"]||[]).includes(name))).sort((x,y)=>!!y.published-!!x.published)[0];
- const cc=cited("cpu",input.cpu,input.cpuName),cg=cited("gpu",input.gpu,input.gpuName);
- if(!c&&!cc)partial.push("processador");
- if(!g&&!cg)partial.push(input.igpu?"vídeo integrado":"placa de vídeo/variante exata");
- if(g?.cpuId&&g.cpuId!==c?.id)unknown.push("vídeo integrado incompatível com o processador selecionado");
- // [v0.2] se a peça já fica abaixo numa meta menor, não pode virar "sem conclusão" numa meta maior
- const failsLower=(part,x)=>!input.rt&&resolutions.some(resolution=>["baixo","medio","alto","ultra"].some(preset=>fpsOptions.some(fps=>{
-  const lo=LV({resolution,preset,fps});if(!le(lo,goal)||le(goal,lo))return false;
-  const u=target(game,{...input,resolution,preset,fps}),d=Math.min(4,u.doubt.steps+u.doubt.assumed+(x.grade==="C"?1:0)),nd=Math.min(u[part],part==="cpu"?MAXC:MAXG);
-  return x.tier<nd&&certainty(nd-x.tier,d)!==null;})));
- // maior valor que o estúdio publica para uma condição igual ou menor que a meta
- const pub=k=>levelsOf(game).filter(l=>!!l.rt===!!input.rt&&le(LV(l),goal)&&l[k]).sort((a,b)=>b[k]-a[k]||(!!b.published-!!a.published))[0];
- const byClass=(part,x,need,max,floor,why)=>{
-  const d=Math.min(4,d0+(x.grade==="C"?1:0)),margin=Math.min(x.tier,max)-Math.min(need,max);
-  if(need>max&&x.tier>=max){parts[part]={ok:null,margin:0};return;}      // meta acima da maior classe da base: não extrapola
-  if(margin>=0){parts[part]={ok:certainty(margin,d)?true:null,conf:certainty(margin,d),margin};return;}
-  let gap=need-x.tier;const conf=x.tier<floor?(certainty(gap,d-1)||"baixa"):certainty(gap,d);
-  if(!conf&&!failsLower(part,x)){parts[part]={ok:null,margin};return;}
-  {const cf=conf||"baixa";parts[part]={ok:false,conf:cf,margin};add(part,x.tier<floor||gap>=2?"required":"near",gap,why,false,cf);}
- };
- if(cc)parts.cpu={ok:true,conf:cc.published?"alta":"media",cited:cc.name};
- else if(c)byClass("cpu",c,t.cpu,MAXC,t.official?Math.min(game.min.cpu,t.cpu):game.min.cpu,"Processador abaixo da classe estimada para a meta.");
- if(cg)parts.gpu={ok:true,conf:cg.published?"alta":"media",cited:cg.name};
- else if(g){
-  // [v0.2] vídeo integrado em jogo sem perfil: só é "abaixo" se a classe dele ficar sob o mínimo; senão, inconclusivo
-  if(g.igpu&&!game.igpu&&g.tier>=game.min.gpu)parts.gpu={ok:null,margin:0};
-  else if(g.igpu&&!game.igpu){parts.gpu={ok:false,conf:"baixa"};add("gpu","required",4,"Vídeo integrado abaixo da classe mínima estimada para este jogo.",false,"baixa");}
-  else byClass("gpu",g,t.gpu,MAXG,t.official?Math.min(game.min.gpu,t.gpu):game.min.gpu,"Placa gráfica abaixo da classe estimada para a meta.");
-  if(!g.igpu&&t.rt>g.rt){add("gpu",g.rt===0||t.rt-g.rt>=2?"required":"near",t.rt-g.rt,"Capacidade de Ray Tracing insuficiente para o perfil.",false,g.rt===0?"media":"baixa");parts.gpu={ok:false,conf:g.rt===0?"media":"baixa"};}
+const metasAte=o=>{const r=[],g=LV(o);for(const resolution of resolutions)for(const preset of o.preset==="performance"?["performance"]:presets.slice(1))for(const fps of fpsOptions){const n={...o,resolution,preset,fps};if(le(LV(n),g)&&!le(g,LV(n)))r.push(n)}return r};
+function julga(game,o,k,x,mk){const r=compara(game,o,k,x,mk);if(r.ok===null&&!r.topo&&metasAte(o).some(n=>compara(game,n,k,x,mk).ok===false))return {...r,ok:false,gap:Math.max(.1,-r.margem),conf:"baixa"};return r}
+// FPS que cada peça sustentaria na régua do jogo. Uso interno, só para dizer quem limita primeiro. Nunca é mostrado.
+function folego(game,o,k,x){let f=20;for(let i=20;i<=600;i*=1.03){if(bruto(game,{...o,fps:i})[k]>x.lo)break;f=i}return f}
+export function placaDe(e){ // resolve vídeo integrado e notebook
+ let g=byId(gpus,e.gpu);if(!g)return null;
+ if(g.igpu){const d=e.channel==="single"?.67:e.channel==="dual"?0:.33;return {...g,lo:g.lo-(e.channel==="unknown"||!e.channel?.67:d),hi:g.hi-(e.channel==="single"?.67:0)}}
+ if(g.nb&&g.tgp&&pos(e.tgp)){const p=Math.min(1,Math.max(0,(e.tgp-g.tgp[0])/Math.max(1,g.tgp[1]-g.tgp[0]))),n=g.lo+(g.hi-g.lo)*p;return {...g,lo:n,hi:n,tgpOk:true}}
+ return g;
+}
+function analisa(e,game,o){
+ const c=byId(cpus,e.cpu),g=placaDe(e),s=byId(storage,e.storage),mk=g?marca(g):null,t=alvo(game,o,mk),P={},I=[],semDado=[],av=[];
+ const add=(part,severity,gap,reason,fact,conf)=>I.push({part,severity,gap,reason,fact,conf});
+ const nivelPub=k=>game.levels.filter(l=>!!l.rt===o.rt&&!/Path/.test(l.name)&&pisoVale(l,o)&&l[k]).sort((a,b)=>b[k]-a[k]||(a.ass??1)-(b.ass??1))[0];
+ for(const [k,x,id,nome] of [["cpu",c,e.cpu,e.cpuName],["gpu",g,e.gpu,e.gpuName]]){
+  const ci=citado(game,o,k,id,nome),txt=k==="cpu"?"Processador":g?.igpu?"Vídeo integrado":"Placa de vídeo";
+  if(k==="gpu"&&g?.cpuId&&g.cpuId!==e.cpu)semDado.push("vídeo integrado incompatível com o processador selecionado");
+  if(ci&&!(k==="gpu"&&o.rt&&g&&!g.rt)&&!(e.igpu&&e.channel==="single")){P[k]={ok:true,conf:o.comp||ci.ass===1?"baixa":ci.ass?"media":"alta",citado:ci.name};continue;}
+  if(!x){semDado.push(k==="cpu"?"processador":e.igpu?"vídeo integrado":"modelo exato da placa de vídeo");continue;}
+  if(k==="gpu"&&o.rt&&!x.rt){P.gpu={ok:false,conf:"alta"};add("gpu","required",3,x.igpu?"Este vídeo integrado não tem Ray Tracing útil para jogo.":"Sua placa não tem Ray Tracing por hardware.",false,"alta");continue;}
+  const r=julga(game,o,k,x,mk);P[k]=r;
+  if(r.ok===false){const p=pisoJogo(game,k),abaixo=p!=null&&x.hi<p-.01&&!(k==="gpu"&&o.modo!=="nativo"),grave=r.gap>=.95||abaixo&&r.gap>=.3;
+   add(k,grave?"required":"near",r.gap,`${txt} abaixo da faixa que estimamos para este objetivo${abaixo?" e do mínimo que o estúdio cita":""}.`,false,r.conf);}
  }
- // VRAM é dado de ficha: vale também para placa sem classe (gpuVram) e para placa citada
- const vram=g&&!g.igpu?g.vram:input.igpu?null:input.gpuVram??null;
- if(vram!=null&&vram<t.vram){const o=pub("vram"),fact=!!o&&vram<o.vram||vram<Math.min(game.min.vram,t.vram),num=o&&vram<o.vram?o.vram:game.min.vram;
-  if(cg){if(fact)advice.push(`O estúdio cita a sua placa, mas também pede ${num} GB de VRAM: se faltar memória, reduza as texturas.`);}
-  else{ // placa citada pelo estúdio não é reprovada pela VRAM
-   const cf=fact?(o&&vram<o.vram&&!o.published&&vram>=game.min.vram?"media":"alta"):"baixa";
-   add("gpu",vram<Math.min(game.min.vram,t.vram)||t.vram-vram>=4?"required":"near",vram<game.min.vram?3:1,fact?`VRAM de ${vram} GB, abaixo dos ${num} GB que o estúdio pede.`:"VRAM abaixo da referência do perfil.",fact,cf);
-   parts.gpu={...parts.gpu,ok:false,conf:cf};}}
- if(!positive(input.ram))unknown.push("capacidade de RAM");
- if(positive(input.maxRam)&&positive(input.ram)&&input.ram>input.maxRam)unknown.push("RAM informada acima do máximo declarado da placa-mãe");
+ const vram=g&&!g.igpu?g.vram??e.gpuVram:e.igpu?null:e.gpuVram??null;
+ if(vram!=null&&vram<t.vram){const l=nivelPub("vram"),fato=!!l&&vram<l.vram;
+  if(P.gpu?.citado){if(fato)av.push(`O estúdio cita a sua placa, mas também pede ${l.vram} GB de VRAM: se faltar memória, reduza as texturas.`);}
+  else if(fato||t.vram-vram>=2){const cf=fato?(l.ass===1?"media":"alta"):"baixa",gr=fato&&vram<(game.perfil.vm||0)||t.vram-vram>=4;P.gpu={...P.gpu,ok:false,conf:cf};add("gpu",gr?"required":"near",fato?.6:.3,fato?`VRAM de ${vram} GB, abaixo dos ${l.vram} GB que o estúdio pede.`:`VRAM de ${vram} GB pode faltar nesta resolução e qualidade (estimativa: ${t.vram} GB). Reduzir as texturas costuma resolver.`,fato,cf);}
+ }
+ if(!pos(e.ram))semDado.push("capacidade de RAM");
+ else if(pos(e.maxRam)&&e.ram>e.maxRam)semDado.push("RAM informada acima do máximo declarado da placa-mãe");
  else{
-  if(input.ram<game.min.ram)add("ram","required",3,"RAM abaixo do requisito mínimo publicado.",true,"alta");
-  else if(input.ram<t.ram){const o=pub("ram"),f=!!o&&input.ram<o.ram;add("ram","near",2,f?`RAM de ${input.ram} GB, abaixo dos ${o.ram} GB que o estúdio pede.`:"RAM abaixo da referência estimada; ampliar pode reduzir travamentos e melhorar margem.",f,f?(o.published?"alta":"media"):"baixa");}
-  if(g?.igpu&&input.ram<8)add("ram","required",3,"Memória compartilhada limitada para o vídeo integrado.");
-  if(input.channel==="single" && (g?.igpu||game.dual)){
-   if(input.ram>=t.ram)add("ram","near",1,"Single-channel pode limitar desempenho, especialmente com vídeo integrado.");
-   advice.push("Verificar possibilidade de dual-channel com módulos compatíveis.");
-  }
-  if(input.channel!=="dual" && input.channel!=="single")advice.push("Confirme se a RAM está em dual-channel; a topologia não foi informada.");
+  if(e.ram<t.ram){const l=nivelPub("ram"),fato=!!l&&e.ram<l.ram,min=game.levels[0]?.ram||0;add("ram",e.ram<min?"required":"near",e.ram<min?1.5:.7,fato?`RAM de ${e.ram} GB, abaixo dos ${l.ram} GB que o estúdio pede.`:`RAM de ${e.ram} GB, abaixo dos ${t.ram} GB que estimamos para este objetivo.`,fato,fato?(l.ass===1&&e.ram>=min?"media":"alta"):"baixa");P.ram={ok:false};}
+  else if(e.channel==="single"&&(e.igpu||g?.igpu||game.perfil.dual)){add("ram","near",.3,"Um pente só (canal único) pode limitar, principalmente com vídeo integrado.",false,"baixa");P.ram={ok:false};}
+  else P.ram={ok:true,conf:"alta"};
+  if(e.channel==="single")av.push("Coloque um segundo pente igual ao seu, se a placa-mãe aceitar: a memória passa a trabalhar em dois canais.");
+  else if(e.channel!=="dual")av.push("Confirme se a memória está em dois canais (dois pentes): você não informou.");
  }
- if(!issues.some(i=>i.part==="ram")&&positive(input.ram))parts.ram={ok:true,conf:"alta"};else if(positive(input.ram))parts.ram={ok:false};
- if(input.ddr!=null && c?.ddr && Number(input.ddr)!==c.ddr)unknown.push("geração de RAM incompatível com a plataforma selecionada");
- // Frequency is diagnostic/advisory only; JEDEC/board limits vary.
- if(positive(input.ramSpeed)&&input.ddr&&input.ramSpeed<({3:1333,4:2400,5:4800}[input.ddr]||0))
-  advice.push("Confirme a frequência efetiva e o perfil de memória suportado pela placa-mãe; não compre RAM apenas por frequência.");
- if(!s){if(t.storage>0){parts.storage={ok:null};advice.push("Confirme se o jogo está no SSD: você não informou, e este jogo pede SSD nesta meta.");}} // [v0.2] não trava o resto da avaliação
- else if(s.id==="ssd"&&t.storage===2){parts.storage={ok:true,conf:"media"};advice.push("O estúdio pede SSD NVMe nesta meta: confirme se o seu é NVMe.");}
- else if(s.tier<t.storage)add("storage",s.tier<game.requiredStorage?"required":"near",s.tier<game.requiredStorage?4:1,s.tier<game.requiredStorage?"O jogo exige SSD; instalação em HD está abaixo do requisito oficial.":t.storage===2?"O perfil oficial usa NVMe; SSD SATA pode ser uma limitação de armazenamento, não de FPS médio.":"O estúdio recomenda SSD; no HD, carregamentos e engasgos podem piorar.",true,"alta");
- else parts.storage={ok:true,conf:"alta"};
- if(issues.some(i=>i.part==="storage"))parts.storage={ok:false,conf:"alta"};
- if(game.id==="fortnite"&&s?.tier===0)advice.push("Instale o jogo no SSD, caso disponível, para melhorar carregamentos e reduzir engasgos.");
- if(t.storage>0)advice.push("Confirme espaço livre no SSD para o jogo.");
- const groups={};
- for(const issue of issues){let old=groups[issue.part];if(!old)groups[issue.part]={...issue,reasons:[issue.reason]};else {if(issue.fact){old.fact=true;old.conf=[old.conf,issue.conf].includes("alta")?"alta":issue.conf;}old.reasons.push(issue.reason);old.gap=Math.max(old.gap,issue.gap);if(issue.severity==="required")old.severity="required";}}
- const priority={storage:4,ram:2,cpu:game.focus==="cpu"?3:1,gpu:game.focus==="gpu"?3:1};
- const ordered=Object.values(groups).sort((a,b)=>(b.severity==="required")-(a.severity==="required")||b.gap-a.gap||priority[b.part]-priority[a.part]);
- return {ordered,unknown:unique(unknown),partial:unique(partial),advice:unique(advice),parts,c,g,s};
+ if(e.ddr!=null&&c?.ddr&&+e.ddr!==c.ddr)semDado.push("geração de RAM incompatível com a plataforma selecionada");
+ if(!s){if(t.storage>0){P.storage={ok:null};av.push("Confirme se o jogo está no SSD: você não informou, e este jogo pede SSD neste objetivo.");}}
+ else if(s.id==="ssd"&&t.storage===2){P.storage={ok:true,conf:"media"};av.push("O estúdio pede SSD NVMe neste objetivo: confirme se o seu é NVMe.");}
+ else if(s.tier<t.storage){const ex=s.tier<game.perfil.ssd;P.storage={ok:false};add("storage",ex?"required":"near",ex?2:.2,ex?"O jogo exige SSD, e o seu está em HD.":t.storage===2&&s.tier?"O estúdio usa NVMe neste nível. SSD SATA afeta carregamento, não o FPS médio.":"O estúdio pede SSD neste nível: no HD, o carregamento demora e pode engasgar.",true,"alta");}
+ else P.storage={ok:true,conf:"alta"};
+ const G={};for(const i of I){const a=G[i.part];if(!a)G[i.part]={...i,reasons:[i.reason]};else{a.reasons.push(i.reason);a.gap=Math.max(a.gap,i.gap);if(i.severity==="required")a.severity="required";if(i.fact){a.fact=true;a.conf=i.conf}}}
+ // quem limita primeiro: exigência de instalação, depois memória mínima, depois a peça que sustenta menos na régua do jogo
+ const fo={cpu:c&&folego(game,o,"cpu",c),gpu:g&&folego(game,o,"gpu",g)},pr=i=>i.part==="storage"?(i.severity==="required"?0:9):i.part==="ram"?(i.severity==="required"?1:7):i.severity==="required"?2:6;
+ const issues=Object.values(G).sort((a,b)=>pr(a)-pr(b)||(fo[a.part]||0)-(fo[b.part]||0)||b.gap-a.gap);
+ return {t,P,issues,semDado:uniq(semDado),av:uniq(av),c,g,s,fo};
 }
-function tips(part,game,input){
- if(part==="gpu")return ["Reduza sombras, reflexos e qualidade de texturas; teste se a VRAM é suficiente.","Desative Ray Tracing se estiver ativo; use upscaling compatível, quando disponível.","Reduza resolução ou preset e teste novamente. Frame generation não equivale a FPS nativo."];
- if(part==="cpu")return ["Feche aplicações em segundo plano.","Reduza densidade de NPCs, distância de visão e opções dependentes de CPU, quando disponíveis.","Meça FPS e 1% lows no jogo antes de comprar."];
- if(part==="ram")return ["Feche aplicações em segundo plano e teste o jogo.","Verifique dual-channel e configuração de memória suportada pela placa-mãe."];
- if(part==="storage")return ["Se já houver SSD com espaço livre, mova o jogo para ele antes de comprar um novo.","SSD melhora carregamentos e streaming; não garante aumento do FPS médio."];
- return [];
-}
-// Offers are supplied by the user's own catalog; no fabricated current prices.
-// [v0.2] só capacidades que existem em kits de dois módulos iguais
-const KITS={3:[8,16],4:[8,16,32,64],5:[16,32,48,64]};
-const ramSize=(n,ddr=4)=>(KITS[ddr]||KITS[4]).find(v=>v>=n)||128;
-const validOffer=(o,id)=>o.id===id&&positive(o.price)&&o.currency==="BRL"&&typeof o.asOf==="string"&&Number.isFinite(Date.parse(o.asOf))&&Date.parse(o.asOf)<=Date.now()+86400000;
-// [v0.2] Intel atual também entra em kit, como já acontecia na Etapa 3 do site
-const KIT_SOCKETS=["AM4","AM5","LGA1700","LGA1851"];
-function candidates(input,game,t,checks,primary,offers){
- const {c,g}=checks,part=primary.part;
- let pool=[];
- if(part==="cpu"&&c){
-  const acceptable=x=>x.tier>=t.cpu&&x.tier>c.tier&&x.tier<=t.cpu+1;
-  const same=cpus.filter(x=>acceptable(x)&&x.socket===c.socket&&
-   (!Array.isArray(input.supportedCpuIds)||input.supportedCpuIds.includes(x.id))&&(!g?.igpu||x.id==="r5-5600g"));
-  // [v0.2] plataforma atual primeiro; se nada dela está à venda no catálogo com preço válido, avalia o kit
-  const onSale=same.some(x=>offers.some(o=>validOffer(o,x.id))),noPrices=!offers.length;
-  if(same.length&&(onSale||noPrices))pool=same.map(x=>({id:x.id,name:x.name,band:x.tier,changes:{cpu:x.id},condition:Array.isArray(input.supportedCpuIds)?"Confira BIOS e suporte térmico.":"Confirme modelo da placa-mãe, BIOS e lista de CPUs suportadas."}));
-  else {
-   checks.unavailable=same.map(x=>x.name);
-   pool=cpus.filter(x=>acceptable(x)&&KIT_SOCKETS.includes(x.socket)&&(x.socket!==c.socket||Array.isArray(input.supportedCpuIds))&&!same.includes(x)&&!g?.igpu)
-   .map(x=>({id:"kit-"+x.id,name:"Kit "+x.name+" + placa-mãe "+x.socket+(x.ddr?" + RAM DDR"+x.ddr:" + RAM"),band:x.tier,
-   changes:{cpu:x.id,ddr:x.ddr,ram:Math.max(ramSize(t.ram,x.ddr||4),input.ram||0),channel:"dual",supportedCpuIds:null,maxRam:null},condition:same.length?"Há processador compatível com a sua plataforma, mas nenhum à venda no nosso catálogo. Kit a avaliar: confirme placa/BIOS, RAM e custo completo.":"Kit a avaliar: nenhum candidato adequado da plataforma atual consta nesta base; confirme placa/BIOS, RAM e custo completo."}));
-  }
- }else if(part==="gpu"&&g){
-  pool=gpus.filter(x=>!x.igpu&&(g.igpu||x.tier>=g.tier)&&x.tier>=t.gpu&&x.tier<=t.gpu+1&&x.vram>=t.vram&&x.rt>=t.rt&&
-   (x.tier>g.tier||x.vram>(g.vram||0)||x.rt>g.rt||g.igpu))
-   .map(x=>({id:x.id,name:x.name,band:x.tier,changes:{gpu:x.id},condition:"Confirme fonte, conectores, gabinete, PCIe e, quando aplicável, ReBAR."}));
- }else if(part==="ram"){
-  if(![3,4,5].includes(Number(input.ddr)))return [];
-  const D=Number(input.ddr),bottom=ramSize(Math.max(t.ram,input.ram||0),D);
-  pool=unique([bottom,ramSize(bottom+1,D)]).filter(v=>v<=64&&(!positive(input.maxRam)||v<=input.maxRam)).map(v=>({id:"ram-ddr"+input.ddr+"-"+v,name:"Kit DDR"+input.ddr+" "+v+" GB ("+(v/2)+" + "+(v/2)+" GB)",band:v===bottom?1:2,changes:{ram:v,channel:"dual"},condition:"Confirme slots, capacidade suportada, tipo, frequência e compatibilidade dos módulos."}));
-  if(!pool.length&&positive(input.maxRam)&&input.maxRam<bottom&&c&&!g?.igpu){
-   const tier=Math.max(c.tier,t.cpu);
-   pool=cpus.filter(x=>x.socket!==c.socket&&KIT_SOCKETS.includes(x.socket)&&x.tier>=tier&&x.tier<=tier+1)
-   .map(x=>({id:"kit-"+x.id,name:"Kit "+x.name+" + placa-mãe "+x.socket+" + "+bottom+" GB DDR"+x.ddr,band:x.tier,changes:{cpu:x.id,ddr:x.ddr,ram:bottom,channel:"dual",maxRam:null,supportedCpuIds:null},condition:"O máximo de RAM informado da placa atual não atende à meta. Confirme capacidade da nova placa, compatibilidade e custo completo; não compre antes de testar ajustes se a limitação for opcional."}));
-  }
- }else if(part==="storage"){
-  pool=storage.filter(x=>x.id!=="ssd"&&x.tier>=t.storage&&x.tier>checks.s.tier&&x.tier>0).map(x=>({id:x.id+"-ssd",name:x.name+" (capacidade conforme espaço necessário)",band:1,changes:{storage:x.id},condition:"Confirme interface, espaço disponível e compatibilidade; não prometa FPS adicional."}));
+// ---------- upgrade ----------
+const KITS={3:[8,16],4:[8,16,32,64],5:[16,32,48,64]},PLAT=["AM4","AM5","LGA1700","LGA1851"],TETO=1.34;
+const vale=(o,id)=>o.id===id&&pos(o.price)&&o.currency==="BRL"&&Number.isFinite(Date.parse(o.asOf))&&Date.parse(o.asOf)<=Date.now()+864e5;
+const cabe=(ddr,n)=>(KITS[ddr]||KITS[4]).find(v=>v>=n)||null;
+function planeja(e,game,o,A,ofertas,subir){
+ const partes=A.issues.map(i=>i.part),{c,g,t}=A,preco=id=>{const v=ofertas.filter(x=>vale(x,id)).sort((a,b)=>a.price-b.price)[0];return v?v.price:null},faltam=[],pools={};let fora=[],kitRam=false;
+ const filtra=(l,k)=>{const f=l.map(x=>({...x,preco:preco(x.id)})),ok=f.filter(x=>x.ok&&x.preco!=null),lim=f.filter(x=>!x.ok&&x.preco!=null);pools[k+"Sem"]=f.filter(x=>x.preco==null&&x.ok).sort((a,b)=>a.nivel-b.nivel).slice(0,4);return ok.length?ok:lim.map(x=>({...x,edge:true}))};
+ const minimo=(k,x)=>subir&&subir.part===k?x.lo+subir.classes:-9;
+ if(partes.includes("gpu")){
+  const l=gpus.filter(x=>!x.igpu&&!x.nb&&(!g||x.lo>g.hi+.01||(x.lo>=g.hi-.01&&x.vram>(g.vram||0)))&&(x.vram??0)>=t.vram&&(!o.rt||x.rt)).map(x=>{const n={...o,modo:modoReal(game,x,e.modo||"nativo",o.comp)},r=julga(game,n,"gpu",x,marca(x)),ci=citado(game,n,"gpu",x.id);return {x,r,ok:!!ci||r.ok===true}})
+   .filter(({x,r,ok})=>(ok||r.ok===null&&!r.topo)&&x.lo<=Math.max(r.need,minimo("gpu",g||x))+TETO&&x.lo>=minimo("gpu",g||x)-.05).map(({x,r,ok})=>({part:"gpu",id:x.id,name:x.name,nivel:x.lo,folga:+r.margem.toFixed(3),vram:x.vram,ok,changes:{gpu:x.id,gpuName:x.name,gpuVram:x.vram,igpu:false},condicao:"Confira fonte, conectores e espaço no gabinete."}));
+  pools.gpu=filtra(l,"gpu");
  }
- 
- return pool.map(p=>{
-  const sim=componentChecks({...input,...p.changes},game,t);
-  // Must actually resolve the primary constraint; list secondary issues honestly.
-  const primaryLeft=sim.ordered.find(x=>x.part===part);
-  if(primaryLeft)return null;
-  // [v0.2] peça que chega à classe sem folga vai marcada (edge); em meta muito além do publicado (3+ de dúvida), só com folga
-  const alvo=part==="cpu"||p.changes.cpu?"cpu":part;let edge=false;if(alvo==="cpu"||alvo==="gpu"){const k=sim.parts[alvo]?.ok;if(k===false||k===undefined||(k===null&&(t.over||t.doubt.steps+t.doubt.assumed>=3)))return null;edge=k===null;}
-  const matches=offers.filter(o=>validOffer(o,p.id));
-  const offer=matches.sort((a,b)=>a.price-b.price)[0]||null;
-  return {...p,edge,remaining:sim.ordered.filter(x=>x.part!==part).map(x=>x.part),remainingUnknown:sim.unknown,offer};
- }).filter(Boolean);
-}
-function rank(pool){
- let priced=pool.filter(p=>p.offer).sort((a,b)=>a.offer.price-b.offer.price||a.band-b.band);
- let economic=priced[0]||null, benefit=null;
- if(economic){
-  // Within one class/size step and <=25% more money. Not measured FPS/R$.
-  benefit=priced.filter(p=>p.band>economic.band&&p.offer.price<=economic.offer.price*1.25&&p.remaining.length<=economic.remaining.length)
-   .sort((a,b)=>b.band-a.band||a.offer.price-b.offer.price)[0]||null;
+ if(partes.includes("cpu")&&c){
+  const serve=x=>{const r=julga(game,o,"cpu",x),ci=citado(game,o,"cpu",x.id);return {folga:+r.margem.toFixed(3),ok:!!ci&&!o.comp||r.ok===true,passa:(ci||r.ok===true||r.ok===null&&!r.topo)&&x.lo>c.lo+.01&&x.lo<=Math.max(r.need,minimo("cpu",c))+TETO&&x.lo>=minimo("cpu",c)-.05}};
+  const temVideo=!g?.igpu||partes.includes("gpu"),M=cpus.filter(x=>!x.nb&&x.socket===c.socket&&(!Array.isArray(e.supportedCpuIds)||e.supportedCpuIds.includes(x.id))&&temVideo).map(x=>({x,...serve(x)})).filter(y=>y.passa);
+  const item=(y,kit)=>({part:"cpu",id:(kit?"kit-":"")+y.x.id,name:y.x.name,nivel:y.x.lo,folga:y.folga,ok:y.ok,kit,changes:{cpu:y.x.id,cpuName:y.x.name,...(kit?{ddr:y.x.ddr,ram:Math.max(e.ram||0,cabe(y.x.ddr||4,t.ram)||t.ram),channel:"dual",maxRam:null,supportedCpuIds:null}:{})},condicao:kit?"Troca de plataforma: placa-mãe e, se preciso, memória entram na conta.":"Confirme o modelo da placa-mãe, a versão da BIOS e a lista de processadores aceitos."});
+  pools.cpu=filtra(M.map(y=>item(y,false)),"cpu");
+  if(!pools.cpu.length){fora=M.filter(y=>y.ok).map(y=>y.x.name);kitRam=true;pools.cpu=temVideo?filtra(cpus.filter(x=>!x.nb&&PLAT.includes(x.socket)&&!M.some(y=>y.x===x)&&(x.socket!==c.socket||Array.isArray(e.supportedCpuIds))).map(x=>({x,...serve(x)})).filter(y=>y.passa).map(y=>item(y,true)),"cpu"):[];}
  }
- return {economic,benefit,pricedCount:priced.length,candidateCount:pool.length,
-  alternativesUnpriced:pool.filter(x=>!x.offer).sort((a,b)=>a.band-b.band).slice(0,6),
-  pricingNote:!priced.length?"Sem preços válidos: candidatos técnicos, sem classificar menor preço ou custo-benefício.":priced.length<pool.length?"Ranking limitado aos candidatos com preço informado; não é o menor preço de todo o mercado.":"Ranking dentro do catálogo informado; custo-benefício usa margem ordinal, não FPS/R$."};
-}
-export function evaluate(input,offers=[]){
- if(!input||typeof input!=="object")return {status:"inconclusive",message:"Configuração não informada."};
- if(!Array.isArray(offers))offers=[];
- const game=byId(games,input.game);
- if(!game)return {status:"inconclusive",message:"Jogo ou edição não cadastrado."};
- const t=target(game,input);
- const meta={version,game:game.name,source:game.source,official:game.official,confidence:"estimativa editorial não calibrada",requested:{fps:input.fps,resolution:input.resolution,preset:input.preset,rt:input.rt}};
- if(t.error)return {...meta,status:"inconclusive",message:t.error,primary:null,confidence:null,answers:{attend:"nao_da_para_afirmar",limiter:null,change:[],keep:[],unsure:["cpu","gpu"]}};
- const checks=componentChecks(input,game,t),P=checks.parts,missing=unique([...checks.unknown,...checks.partial]);
- const issues=checks.ordered,facts=issues.filter(i=>i.fact),blocked=missing.length>0,doubtful=["cpu","gpu"].filter(k=>P[k]?.ok===null);
- const official=t.official?{name:t.official.name,published:!!t.official.published}:null;
- const keep=Object.keys(P).filter(k=>P[k].ok===true),unsure=unique([...["cpu","gpu"].filter(k=>!P[k]||P[k].ok===null),...(P.storage?.ok===null?["storage"]:[])]);
- // [v0.2] com peça desconhecida, só o que é dado de ficha (RAM, SSD, VRAM oficial) sustenta recomendação
- const pool0=blocked?facts:issues,primary=pool0[0]||null;
- const base={...meta,requirement:Object.fromEntries(KEYS.map(k=>[k,t[k]])),official,doubt:t.doubt,parts:P,reference:t.reference,advice:checks.advice};
- const lvl={alta:3,media:2,baixa:1},low=a=>a.length?a.reduce((x,y)=>lvl[y]<lvl[x]?y:x):null;
- if(!primary){
-  if(blocked||doubtful.length||checks.unknown.length)return {...base,status:"inconclusive",primary:null,confidence:null,
-   message:blocked?"Dados insuficientes para uma recomendação segura.":t.over?"A meta passa da maior classe da nossa base. Não extrapolamos.":"Não há sustentação técnica suficiente para dizer se o seu PC chega nesta meta.",
-   unknown:missing,issues,closest:doubtful.sort((x,y)=>(P[x].margin??0)-(P[y].margin??0))[0]||null,answers:{attend:"nao_da_para_afirmar",limiter:null,change:[],keep,unsure}};
-  const confidence=low(["cpu","gpu"].map(k=>P[k].conf).concat(P.storage?.ok===null?["baixa"]:[]));
-  return {...base,status:"likely",primary:null,issues:[],confidence,message:confidence==="alta"?"Parabéns, jogador! O estúdio cita as suas peças para esta condição. Nenhum upgrade necessário.":"Parabéns, jogador! Sua configuração parece adequada à meta escolhida. Teste no jogo antes de gastar: nenhum upgrade necessário pela estimativa atual.",answers:{attend:confidence==="alta"?"sim":"provavelmente",limiter:null,change:[],keep,unsure}};
+ if(partes.includes("ram")&&!(kitRam&&pools.cpu?.length)){
+  const D=+e.ddr,v=[3,4,5].includes(D)?cabe(D,Math.max(t.ram,e.ram||0)):null;
+  pools.ram=v&&(!pos(e.maxRam)||v<=e.maxRam)?[{part:"ram",id:"ram-ddr"+D+"-"+v,name:`Kit DDR${D} de ${v} GB (2 x ${v/2} GB)`,nivel:v,ok:true,preco:preco("ram-ddr"+D+"-"+v),changes:{ram:v,channel:"dual"},condicao:"Confira os slots, o máximo da placa-mãe e o tipo de memória."}]:v||!D?[]:[];
+  if(!pools.ram.length)pools.ram=[{part:"ram",id:"ram-livre",name:`Memória até ${Math.max(t.ram,e.ram||0)} GB em dois pentes iguais`,nivel:1,ok:true,preco:null,changes:{ram:Math.max(t.ram,e.ram||0),channel:"dual"},condicao:"Confira o tipo e o máximo de memória que a sua placa-mãe aceita."}];
  }
- const sev=pool0.some(i=>i.severity==="required")?"below":"near",status=sev==="near"&&(blocked||doubtful.length)?"inconclusive":sev;
- const upgrade=rank(candidates(input,game,t,checks,primary,offers));
- if(checks.unavailable?.length)upgrade.unavailable=checks.unavailable;
- return {...base,status,primary:primary.part,primaryReason:primary.reasons,issues:pool0,confidence:status==="inconclusive"?null:primary.conf||"baixa",unknown:missing,upgrade,optional:sev==="near",
-  message:status==="inconclusive"?"Há um item abaixo do que o estúdio pede, mas faltam dados sobre as outras peças para concluir.":status==="near"?"Seu PC parece próximo da meta. Teste os ajustes gratuitos; o upgrade é opcional se precisar de mais margem.":"Há uma limitação prioritária estimada para a sua meta. Comece por ela; outras limitações podem permanecer.",
-  advice:unique([...tips(primary.part,game,input),...checks.advice]),
-  answers:{attend:status==="inconclusive"?"nao_da_para_afirmar":status==="near"?"quase":"provavelmente_nao",limiter:primary.part,change:pool0.map(i=>i.part),keep,unsure}};
+ if(partes.includes("storage"))pools.storage=[{part:"storage",id:t.storage===2?"nvme":"ssd",name:t.storage===2?"SSD NVMe":"SSD",nivel:1,ok:true,preco:null,changes:{storage:t.storage===2?"nvme":"ssd"},condicao:"Se você já tem SSD com espaço, mova o jogo para ele antes de comprar."}];
+ const eco=[],ben=[];
+ for(const k of partes){if(k==="ram"&&!pools.ram)continue;const p=(pools[k]||[]).slice().sort((a,b)=>(a.preco??0)-(b.preco??0)||a.nivel-b.nivel);if(!p.length){faltam.push(k);continue}
+  const a=p[0],val=x=>x.folga+(k==="gpu"&&(x.vram||0)>(a.vram||0)&&(o.resolution>=1440||Q[o.preset]>=2)?.34:0);eco.push(a);
+  ben.push(fisico.includes(k)?p.filter(x=>val(x)>=val(a)+.3&&x.preco<=a.preco*1.25).sort((x,y)=>val(y)-val(x)||x.preco-y.preco)[0]||a:a);}
+ const lim=x=>x.map(({preco,...r})=>r),igual=eco.every((x,i)=>x===ben[i]);
+ const opcoes=faltam.length?[]:igual?[{papel:"ambos",itens:lim(eco)}]:[{papel:"minimo",itens:lim(eco)},{papel:"beneficio",itens:lim(ben)}];
+ const resta=fisico.filter(k=>A.P[k]?.ok===null&&!partes.includes(k)); // na divisa: a compra não resolve isso com certeza
+ return {opcoes,faltam,fora,resta,semOferta:uniq(faltam.flatMap(k=>(pools[k+"Sem"]||[]).map(x=>x.name)))};
+}
+function gratis(part,o,game){
+ const vis=["Baixe sombras, reflexos e volumetria antes das texturas: é onde mais se ganha FPS com menos perda visual.",o.rt&&"Desligue o Ray Tracing: é o ajuste que mais alivia a placa de vídeo."];
+ if(part==="gpu")return [...vis,(game.up?.dlss||game.up?.fsr||game.up?.xess)&&o.modo==="nativo"&&"Teste a reescala (DLSS, FSR ou XeSS) no modo Qualidade, se o jogo mostrar a opção para a sua placa.",o.resolution>1080&&"Teste uma resolução abaixo."];
+ if(part==="cpu")return ["Feche navegador, gravação e programas em segundo plano.","Reduza densidade de personagens, distância de visão e física: baixar a resolução não ajuda o processador.","Confira no Gerenciador de Tarefas se a memória está na velocidade certa (XMP ou EXPO)."];
+ if(part==="ram")return ["Feche navegador e programas em segundo plano antes de jogar."];
+ if(part==="storage")return ["Se já houver SSD com espaço livre, mova o jogo para ele antes de comprar outro."];
+ return vis;
+}
+const NF={alta:3,media:2,baixa:1},pior=a=>a.filter(Boolean).reduce((x,y)=>NF[y]<NF[x]?y:x,"alta");
+function estado(A){
+ const {P,issues,semDado}=A,duv=fisico.filter(k=>P[k]?.ok===null),fatos=issues.filter(i=>i.fact),lista=semDado.length?fatos:issues;
+ if(!lista.length)return {status:semDado.length||duv.length?"inconclusive":"likely",lista,duv};
+ const s=lista.some(i=>i.severity==="required")?"below":"near";return {status:s==="near"&&semDado.length?"inconclusive":s,lista,duv};
+}
+function prepara(e){
+ const game=byId(games,e?.game);if(!game)return {erro:"Jogo ou edição não cadastrado."};
+ if(!fpsOptions.includes(e.fps)||!resolutions.includes(e.resolution)||!presets.includes(e.preset))return {erro:"Informe FPS, resolução e qualidade válidos.",game};
+ if(e.preset==="performance"&&game.perfil.perf==null)return {erro:"O Modo Performance não existe neste jogo.",game};
+ if(e.rt&&!game.levels.some(l=>l.rt))return {erro:"O estúdio não publica requisitos de Ray Tracing que sirvam de base para este jogo.",game};
+ const lim=game.perfil.lim,fps=lim&&e.fps>lim[0]?(fpsOptions.filter(f=>f<=lim[0]).at(-1)):e.fps,comp=!!e.comp&&!!game.perfil.comp;
+ return {game,o:{resolution:e.resolution,preset:e.preset,fps,rt:!!e.rt,comp,modo:modoReal(game,byId(gpus,e.gpu),e.modo||"nativo",comp)},limitado:lim&&e.fps>lim[0]?{cap:lim[0],pedido:e.fps,texto:lim[1],oficial:!!lim[2]}:null};
+}
+export function evaluate(e,ofertas=[]){
+ const p=prepara(e||{});if(!Array.isArray(ofertas))ofertas=[];
+ const nada={attend:"nao_da_para_afirmar",limiter:null,change:[],keep:[],unsure:["cpu","gpu"]};
+ if(p.erro)return {version,status:"inconclusive",game:p.game?.name,message:p.erro,primary:null,confidence:null,issues:[],parts:{},answers:nada};
+ const {game,o,limitado}=p,A=analisa(e,game,o),{P,t,semDado}=A,S=estado(A);let {status,lista}=S;
+ const keep=Object.keys(P).filter(k=>P[k].ok===true),unsure=uniq([...fisico.filter(k=>!P[k]||P[k].ok===null),...(P.storage?.ok===null?["storage"]:[])]);
+ const atual=pos(e.atual)?e.atual:null,notas=[];
+ if(limitado)notas.push(`${limitado.texto} Avaliamos ${o.fps} FPS: comprar peça não passa desse limite.`);
+ if(game.perfil.aviso&&o.fps>=game.perfil.aviso[0])notas.push(game.perfil.aviso[1]);
+ if((e.modo||"nativo")!==o.modo)notas.push(e.modo==="fg"&&o.comp?"No modo competitivo não contamos geração de quadros: ela aumenta o tempo de resposta. Usamos só a reescala, se houver.":`${e.modo==="fg"?"Geração de quadros":"Reescala"} não confirmada para este jogo com esta placa. Avaliamos em ${o.modo==="up"?"reescala":"FPS nativo"}.`);
+ if(o.modo==="fg")notas.push(`${o.fps} FPS na tela com geração de quadros equivalem a cerca de ${Math.round(Math.max(o.fps/2,30))} FPS reais. O comando responde no ritmo dos reais.${o.fps<=60?" Partindo de 30 reais, a resposta fica pesada: prefira 60 reais antes de ligar.":""}`);
+ const base={version,game:game.name,requested:{fps:e.fps,resolution:e.resolution,preset:e.preset,rt:!!e.rt,modo:e.modo||"nativo",comp:!!e.comp},avaliado:o,limitado,notas,requirement:{cpu:+t.cpu.toFixed(2),gpu:+t.gpu.toFixed(2),ram:t.ram,vram:t.vram,storage:t.storage},official:t.oficial?{name:t.oficial.name,published:t.oficial.ass===0,parcial:t.oficial.ass===.5}:null,doubt:t.duvida,parts:P,unknown:semDado,atual};
+ const alcance=()=>{const f=pr=>{let m=null;for(const fps of fpsOptions){if(game.perfil.lim&&fps>game.perfil.lim[0])break;if(estado(analisa(e,game,{...o,preset:pr,fps})).status!=="likely")break;m=fps}return m};return {mesma:f(o.preset),baixo:Q[o.preset]?f("baixo"):null}};
+ const segue=()=>{const f=fisico.filter(k=>A.fo[k]);return f.length===2&&Math.abs(Math.log(A.fo.cpu/A.fo.gpu))>.18?(A.fo.cpu<A.fo.gpu?"cpu":"gpu"):null};
+ // FPS que a pessoa mediu vale mais que a nossa estimativa
+ if(atual&&atual>=o.fps*.97)return {...base,status:"likely",primary:null,issues:[],confidence:"informada",medido:true,message:`Você informou ${atual} FPS: o seu PC já entrega o objetivo. Nenhuma compra é necessária.`,advice:[],proximo:segue(),answers:{attend:"sim",limiter:null,change:[],keep:uniq([...fisico,"ram",...keep]),unsure:[]}};
+ if(atual&&status==="likely")return {...base,status:"near",primary:null,issues:[],confidence:"informada",conflito:true,message:`Pelas peças, seu PC deveria chegar ao objetivo, mas você mediu ${atual} FPS. Antes de comprar, procure a causa.`,
+  advice:["Confira se o jogo usa a placa de vídeo dedicada e se o cabo do monitor está ligado nela.","Veja se há limite de FPS ou V-Sync ligado no jogo ou no driver.","Olhe a temperatura e o clock durante o jogo: poeira e fonte fraca derrubam desempenho.","Ative o XMP ou EXPO da memória e use dois pentes.","Atualize o driver da placa de vídeo e feche programas em segundo plano."],answers:{attend:"quase",limiter:null,change:[],keep,unsure}};
+ if(!lista.length&&!atual||!lista.length&&semDado.length){
+  if(status==="inconclusive")return {...base,status,primary:null,confidence:null,issues:[],alcance:semDado.length?null:alcance(),message:semDado.length?"Falta identificar uma peça para concluir com segurança.":fisico.some(k=>P[k]?.topo)?"O objetivo passa da peça mais forte da nossa base. Não extrapolamos.":"Seu PC fica bem na divisa deste objetivo. Não dá para afirmar sem testar no jogo.",advice:uniq([...gratis(A.fo.cpu<A.fo.gpu?"cpu":"gpu",o,game).filter(Boolean),...A.av]),closest:S.duv.sort((a,b)=>P[a].margem-P[b].margem)[0]||null,answers:{...nada,keep,unsure}};
+  const conf=pior([...fisico.map(k=>P[k].conf),P.storage?.ok===null?"baixa":null]);
+  return {...base,status,primary:null,issues:[],confidence:conf,advice:A.av,proximo:segue(),message:conf==="alta"?"Parabéns, jogador! O estúdio cita as suas peças para esta condição. Nenhum upgrade necessário.":"Parabéns, jogador! Suas peças parecem suficientes para este objetivo. Nenhum upgrade necessário.",answers:{attend:conf==="alta"?"sim":"provavelmente",limiter:null,change:[],keep,unsure}};
+ }
+ let primary=lista[0]||null,subir=null;
+ if(atual){status=atual>=o.fps*.85?"near":"below";const k=primary?.part||segue();
+  if(!primary)return {...base,status,primary:null,issues:[],confidence:"informada",message:`Você mediu ${atual} FPS, abaixo do objetivo. A nossa estimativa fica na divisa e não separa com segurança qual peça limita.`,closest:k,alcance:null,advice:["Teste rápido: baixe a resolução. Se o FPS quase não subir, quem limita é o processador; se subir bastante, é a placa de vídeo.",...gratis(k||"gpu",o,game).filter(Boolean)],answers:{attend:status==="near"?"quase":"provavelmente_nao",limiter:null,change:[],keep,unsure:uniq([...unsure,...fisico.filter(q=>!keep.includes(q))])}};
+  if(k==="gpu"&&primary.part==="gpu"&&!A.g?.igpu)subir={part:"gpu",classes:Math.min(3,game.perfil.k*Math.log(o.fps/atual)/L15*.85)};
+ }
+ const upgrade=e.nb||semDado.length&&!lista.every(i=>["ram","storage"].includes(i.part))?null:planeja(e,game,o,{...A,issues:lista},ofertas,subir),opcional=status==="near";
+ return {...base,status,primary:primary.part,primaryReason:primary.reasons,issues:lista,confidence:status==="inconclusive"?null:primary.conf||"baixa",upgrade,optional:opcional,alcance:alcance(),
+  message:(atual?`Você mediu ${atual} FPS. `:"")+(status==="inconclusive"?"Há um item abaixo do que o jogo pede, mas falta certeza sobre outra peça para concluir.":opcional?"Seu PC está perto do objetivo. Faça os ajustes grátis antes; a compra é opcional.":"Há uma limitação clara para este objetivo. Comece pela peça indicada."),
+  advice:uniq([...gratis(primary.part,o,game).filter(Boolean),...A.av]),answers:{attend:status==="inconclusive"?"nao_da_para_afirmar":opcional?"quase":"provavelmente_nao",limiter:primary.part,change:lista.map(i=>i.part),keep,unsure}};
 }
