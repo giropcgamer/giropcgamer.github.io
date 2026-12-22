@@ -1,6 +1,18 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "gYIHLRV2SsY",
+  "titulo": "Qual peça trocar primeiro? Seu PC já mostra",
+  "data": "2026-12-21",
+  "tipo": "short"
+ },
+ {
+  "yt": "xrR-pscrnVo",
+  "titulo": "Qual peça trocar primeiro no PC gamer? O upgrade certo para cada PC",
+  "data": "2026-12-21",
+  "tipo": "longo"
+ },
+ {
   "yt": "Ve2bE-Vgk6c",
   "titulo": "O presente de Natal que mais dá FPS",
   "data": "2026-12-21",

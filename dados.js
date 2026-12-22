@@ -2,7 +2,7 @@
 // Para atualizar: edite só este arquivo. Cada seção é uma peça; cada produto tem os links de afiliado.
 // Link vazio ("") = botão aparece como "link em breve".
 window.GIRO = {
-  atualizado: "20/12/2026",
+  atualizado: "22/12/2026",
   autor: {
     nome: "Júlio César",
     titulo: "Engenheiro da Computação · Santos - SP",
@@ -28,7 +28,10 @@ window.GIRO = {
         { titulo: "Seu jogo engasga mesmo com placa forte? A culpa pode ser a VRAM", yt: "1-FcZ48iq1w" },
         { titulo: "Trocou de placa e o FPS não subiu? É gargalo", yt: "0sC2Rr-3PLA" },
         { titulo: "Placa de vídeo usada: como não cair em golpe", yt: "EDsiDYUlQdM" },
-        { titulo: "Peças caras: 5 erros que jogam dinheiro fora", yt: "s3mPc43LMs8" }
+        { titulo: "Peças caras: 5 erros que jogam dinheiro fora", yt: "s3mPc43LMs8" },
+        { titulo: "O presente de Natal que mais dá FPS", yt: "Ve2bE-Vgk6c" },
+        { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" },
+        { titulo: "Qual peça trocar primeiro? Seu PC já mostra", yt: "gYIHLRV2SsY" }
       ],
       dicas: [
         "1080p: 8 GB ainda roda, mas já aperta nos jogos novos",
@@ -68,7 +71,10 @@ window.GIRO = {
         { titulo: "Sua memória RAM está roubando FPS? DDR4 x DDR5", yt: "L8vYziBLpNU" },
         { titulo: "Por que as peças ficaram tão caras, e como não pagar caro", yt: "3rCgPO9H0zE" },
         { titulo: "16 GB de RAM ainda dão conta?", yt: "DfXvQLDRm2c" },
-        { titulo: "DDR4 x DDR5 no GTA e no Marvel Rivals (vídeo completo)", yt: "h2TIzue91zA" }
+        { titulo: "DDR4 x DDR5 no GTA e no Marvel Rivals (vídeo completo)", yt: "h2TIzue91zA" },
+        { titulo: "O presente de Natal que mais dá FPS", yt: "Ve2bE-Vgk6c" },
+        { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" },
+        { titulo: "Qual peça trocar primeiro? Seu PC já mostra", yt: "gYIHLRV2SsY" }
       ],
       dicas: [
         "Sempre dois pentes, nos slots que o manual da placa-mãe indica",
@@ -92,7 +98,8 @@ window.GIRO = {
         { titulo: "Ryzen G, X ou X3D: qual comprar?", yt: "3qB4VDuRP6I" },
         { titulo: "Intel ou Ryzen: qual é melhor pra jogar?", yt: "bI-1GghTGBQ" },
         { titulo: "i3, i5, i7 ou i9: qual a diferença?", yt: "fGfP22iGT68" },
-        { titulo: "Montagem completa de um PC gamer, passo a passo (vídeo completo)", yt: "qq-zvdAehKQ" }
+        { titulo: "Montagem completa de um PC gamer, passo a passo (vídeo completo)", yt: "qq-zvdAehKQ" },
+        { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" }
       ],
       dicas: [
         "Em 1080p o processador pesa mais; em 1440p e 4K quem manda é a placa",
@@ -116,7 +123,9 @@ window.GIRO = {
       videos: [
         { titulo: "GTA 6 no PC: o seu vai rodar?", yt: "BLLvTuSi-4M" },
         { titulo: "Trocar o SSD SATA por NVMe dá FPS?", yt: "41sqgjNvKAI" },
-        { titulo: "Seu SSD M.2 pode estar preso no SATA", yt: "uedNJ0ZkaI0" }
+        { titulo: "Seu SSD M.2 pode estar preso no SATA", yt: "uedNJ0ZkaI0" },
+        { titulo: "O presente de Natal que mais dá FPS", yt: "Ve2bE-Vgk6c" },
+        { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" }
       ],
       dicas: [
         "Sempre SSD NVMe para jogos",
