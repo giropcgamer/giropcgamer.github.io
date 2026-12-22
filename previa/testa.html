@@ -137,7 +137,7 @@
   ul.confira{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--sub)} ul.confira li{margin:3px 0}
   ul.confira a,.junto a{color:#4b3fb0}
   p.cond{margin:10px 0 4px;padding:8px 12px;border-left:3px solid #EF9F27;background:#fff7ea;font-size:14px;color:#4a3a1c}
-  p.nota-selos{margin:8px 0 10px} .varbtn{margin:8px 6px 0 0}
+  p.nota-selos{margin:8px 0 10px} .varbtn{margin:8px 6px 0 0;padding:9px 14px;border-radius:999px;border:1px solid var(--roxo);background:var(--card2);color:var(--txt);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;min-height:40px}
   .junto{border-top:1px dashed var(--linha);margin-top:12px;padding-top:10px}
   .junto b{font-size:15px} .junto p{font-size:13px}
   @media(max-width:520px){h1{font-size:27px}.duas{grid-template-columns:1fr}}
@@ -273,7 +273,7 @@
       <input id="busca" type="search" placeholder="Buscar jogo pelo nome" aria-label="Buscar jogo pelo nome">
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar por classificação"></div>
       <div class="grade" id="grade"></div>
-      <p class="sub legenda">✔ Atende o recomendado · ◐ Só o mínimo · ✖ Abaixo do mínimo · ? Sem dados suficientes. Comparação com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível: não garante desempenho nem FPS.</p>
+      <p class="sub legenda">✔ Atende o recomendado · ◐ Só o mínimo · ✖ Abaixo do mínimo · ? Inconclusivo (falta dado autorizado de alguma peça) ou sem dados suficientes do jogo. Comparação com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível: não garante desempenho nem FPS.</p>
       <div id="todos-compart"></div>
     </div>
   </section>
@@ -372,6 +372,30 @@ function acha(txt, nomes){
   // desempate: menos palavras a mais (Ti, Super, XT...); tamanho de memória ("12 GB") não conta
   const extra = n => norm(n).split(' ').filter(w => !toks.includes(w) && !/^\d+$|^gb$/.test(w)).length;
   return pool.length ? pool.sort((a,b)=>extra(a)-extra(b) || a.length-b.length)[0] : null;
+}
+
+// texto digitado que bate com mais de um modelo: não escolhe sozinho, pede confirmação
+// (nome exato, como o que vem da lista, de link ou de PC salvo, nunca é ambíguo)
+function ambiguos(txt, nomes){
+  const t = norm(txt).replace(/(\d)gb\b/g, '$1 gb'); if (!t || nomes.some(n => norm(n) === t)) return null;
+  const toks = t.split(' ');
+  const c = nomes.filter(n => { const nn=' '+norm(n)+' '; return toks.every(k => nn.includes(' '+k+' ') || nn.includes(k)); });
+  if (c.length < 2) return null;
+  // só versões de memória do mesmo modelo (3050 Laptop 4 GB / 6 GB): a pergunta de variante já cuida
+  const base = n => n.replace(/ \d+ GB$/, '');
+  if (c.every(n => base(n) === base(c[0]))) return null;
+  const inteiro = n => toks.every(k => (' '+norm(n)+' ').includes(' '+k+' ')) ? 0 : 1;
+  const extra = n => norm(n).split(' ').filter(w => !toks.includes(w) && !/^\d+$|^gb$/.test(w)).length;
+  return c.sort((a, b) => inteiro(a) - inteiro(b) || extra(a) - extra(b) || a.length - b.length || a.localeCompare(b));
+}
+function pedeOpcoes(campo, lista, modo){
+  limpaSaida();
+  const msg = $('msg'), el = $(campo), MAX = 12; msg.style.display = 'block'; $('pedido').style.display = 'none'; el.classList.add('erro');
+  const oQue = campo === 'cpu' ? 'processador' : 'placa de vídeo';
+  msg.innerHTML = `Encontrei mais de ${campo === 'cpu' ? 'um processador' : 'uma placa de vídeo'} para "<b>${esc(el.value.trim())}</b>"${EQ() === 'n' ? ' na lista de notebook' : ''}. Qual é ${campo === 'cpu' ? 'o seu' : 'a sua'}?<br>` +
+    lista.slice(0, MAX).map((n, i) => `<button type="button" class="varbtn" data-i="${i}">${esc(n.replace(/^GeForce |^Radeon /, ''))}</button>`).join(' ') +
+    (lista.length > MAX ? `<br><span class="sub">E mais ${lista.length - MAX}: digite o modelo completo do ${oQue}.</span>` : '');
+  msg.querySelectorAll('.varbtn').forEach(b => b.onclick = () => { el.value = lista[+b.dataset.i]; el.classList.remove('erro'); executar(modo); });
 }
 
 function variantes(txt, nomes){
@@ -601,7 +625,8 @@ function passoPlaca(pc, nv, jogo){
     }
     return cartao3({ ...p, modelo: `Modelo da consulta: ${p.modelo} (${p.sku})`,
       extra: (x != null ? `Estimativa: cerca de ${x}% mais rápida que a sua (TechPowerUp)` : 'Placa de vídeo dedicada (TechPowerUp)') + ` · ${g.v} GB de VRAM · faixa ${FX[p.faixa]}`,
-      porque: p.folga ? `Nenhuma placa à venda na consulta fica perto do que o "${esc(nv.n)}" pede (teto de folga: 60% acima). Esta é a adequada ${PRECO_OK ? 'de <b>menor custo</b>' : 'mais próxima do requisito (preços vencidos)'} e fica cerca de ${acima}% acima do requisito: é folga, não exigência. Por isso aparece sozinha.` : p.selos.includes('perf') && acima > 15 ? `Fica cerca de ${acima}% acima do que o "${esc(nv.n)}" pede: é folga para jogos mais pesados, não uma exigência.` : '',
+      porque: p.folga && !(req > 0) ? `O estúdio cita para o "${esc(nv.n)}" placas de entrada, mais fracas que todas as desta lista. Esta é a ${PRECO_OK ? 'de <b>menor custo</b>' : 'primeira da lista (preços vencidos)'} entre as placas dedicadas da consulta.`
+        : p.folga ? `Nenhuma placa à venda na consulta fica perto do que o "${esc(nv.n)}" pede (teto de folga: 60% acima). Esta é a adequada ${PRECO_OK ? 'de <b>menor custo</b>' : 'mais próxima do requisito (preços vencidos)'} e fica cerca de ${acima}% acima do requisito: é folga, não exigência. Por isso aparece sozinha.` : p.selos.includes('perf') && acima > 15 ? `Fica cerca de ${acima}% acima do que o "${esc(nv.n)}" pede: é folga para jogos mais pesados, não uma exigência.` : '',
       confira, junto });
   }).join('');
 }
@@ -752,9 +777,13 @@ function testa(pc, jogo){
     const rc = reguaCpu(nv.cpu), rg = reguaGpu(nv.gpu);
     const r = {
       cpu: rc==null ? 1 : (pc.cpuS == null ? null : pc.cpuS / rc),
-      gpu: rg==null ? 1 : (rg===0 ? 1 : (pc.gpuS == null ? null : pc.gpuS / rg)),
+      // gpu 0: o estúdio cita placas mais fracas que todas as que têm índice na base. Isso só aprova placa COM índice;
+      // vídeo integrado ou placa sem índice ficam sem conclusão (nunca aprovados por falta de dado).
+      gpu: rg==null ? 1 : (pc.gpuS == null ? null : rg===0 ? 1 : pc.gpuS / rg),
       ram: pc.ram / nv.ram,
-      vram: (!nv.vram || pc.integ) ? 1 : (pc.vram == null ? null : pc.vram / nv.vram),
+      // VRAM: comparada sempre que o estúdio publica o número, independente do índice de desempenho.
+      // Vídeo integrado não tem VRAM dedicada (usa memória compartilhada da RAM): sem conclusão, nunca "atende".
+      vram: !nv.vram ? 1 : pc.integ ? null : (pc.vram == null ? null : pc.vram / nv.vram),
       ssd: (nv.ssd && pc.disco==='hd') ? 0 : 1
     };
     // placa de notebook: o índice vale para uma potência de referência; sem TGP conferido, o resultado da placa não é conclusivo
@@ -771,19 +800,34 @@ function testa(pc, jogo){
 }
 
 // por que uma peça ficou sem conclusão (texto para o bloco "Sem conclusão")
-function porqueInc(k, pc){
+function porqueInc(k, pc, nv){
   if (k === 'cpu') return `<b>Processador:</b> não temos um índice de desempenho autorizado para o ${esc(pc.cpu)}, então não dá pra comparar com o processador que o estúdio cita.${pc.eq === 'n' ? ' Em notebook, o desempenho dele também depende dos limites de energia e da refrigeração que o fabricante definiu.' : ''}`;
+  if (k === 'vram' && pc.integ) return `<b>VRAM:</b> o estúdio pede ${nv && nv.vram} GB de VRAM (memória dedicada da placa de vídeo). O vídeo integrado não tem VRAM dedicada: ele usa parte da memória RAM (memória compartilhada), e isso não é a mesma coisa. Sem conclusão.`;
   if (k === 'vram') return `<b>VRAM:</b> a memória da ${esc(pc.gpu)} não foi confirmada em página oficial${pc.gpuNota ? ` (${esc(pc.gpuNota)})` : ''}. Confira no dxdiag, aba Exibir, em "Memória dedicada".`;
   if (pc.integ){
     const ig = pc.igpu;
-    const nome = ig === '?' ? `o vídeo integrado do ${esc(pc.cpu)} (modelo não confirmado)` : ig && ig.nome !== 'Vídeo integrado do processador' ? esc(nomeIgpu(pc)) : `o vídeo integrado do ${esc(pc.cpu)}`;
-    return `<b>Vídeo integrado:</b> não há dados de desempenho confiáveis e autorizados para ${nome}. A avaliação fica <b>inconclusiva</b>: não é nota zero. Ele usa parte da memória RAM como memória de vídeo (memória compartilhada), que não é VRAM dedicada.`;
+    const nome = ig === '?' ? `o vídeo integrado do ${esc(pc.cpu)} (modelo não identificado)` : ig && ig.nome !== 'Vídeo integrado do processador' ? esc(nomeIgpu(pc)) : `o vídeo integrado do ${esc(pc.cpu)}`;
+    return `<b>Vídeo integrado:</b> não há dados de desempenho confiáveis e autorizados para ${nome}. A avaliação fica <b>inconclusiva</b>: não é nota zero. Ele usa parte da memória RAM como memória de vídeo (memória compartilhada), que não é VRAM dedicada.${nv && nv.vram ? ` O estúdio pede ${nv.vram} GB de VRAM dedicada nesse nível, e isso também fica sem conclusão.` : ''}`;
   }
   if (pc.eq === 'n'){
     const g = SPG.get(pc.gpu), f = g && g.tgp;
     return `<b>Placa de vídeo:</b> não temos um índice de desempenho autorizado para a ${esc(pc.gpu)}. Em notebook, a mesma placa rende bem diferente conforme a potência (TGP) que o fabricante escolheu${f ? `: a faixa oficial dela vai de ${f[0]} a ${f[1]} W` : ''}${pc.tgp ? `, e você informou ${pc.tgp} W` : ''}.`;
   }
-  return `<b>Placa de vídeo:</b> não temos um índice de desempenho autorizado para a ${esc(pc.gpu)}, então não dá pra comparar com a placa que o estúdio cita.`;
+  return `<b>Placa de vídeo:</b> não temos um índice de desempenho autorizado para a ${esc(pc.gpu)}, então não dá pra comparar com a placa que o estúdio cita${nv && nv.gpu === 0 ? ' (o estúdio cita placas de entrada, mas sem índice não dá pra confirmar que a sua fica acima delas)' : ''}.`;
+}
+// limitador quando há peça comprovadamente abaixo E peça sem conclusão: nunca apresenta uma peça como o único gargalo
+function limitadorParcial(g, resto, incs, pc){
+  const N = { gpu: 'a placa de vídeo', vram: 'a VRAM da placa de vídeo', cpu: 'o processador', ram: 'a memória RAM', ssd: 'o armazenamento (HD no lugar de SSD)' };
+  const ab = [g, ...resto].map(f => N[f.k]).filter((v, i, a) => a.indexOf(v) === i);
+  const juntar = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0];
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const des = [], vr = [];
+  if (incs.includes('cpu')) des.push('do processador');
+  if (incs.includes('gpu')) des.push(pc.integ ? 'da GPU (vídeo integrado)' : 'da GPU');
+  if (incs.includes('vram') && !(pc.integ && incs.includes('gpu'))) vr.push('a VRAM');
+  const falta = [des.length ? 'o desempenho ' + juntar(des) : '', vr.length ? vr[0] : ''].filter(Boolean).join(' nem ');
+  const acao = ab.length > 1 ? 'Resolver esses itens' : { ram: 'Aumentar a memória', ssd: 'Trocar o HD por um SSD', gpu: 'Trocar a placa de vídeo', vram: 'Trocar a placa de vídeo', cpu: 'Trocar o processador' }[g.k];
+  return `<p>${cap(juntar(ab))} ${ab.length > 1 ? 'são os únicos requisitos' : 'é o único requisito'} <b>comprovadamente abaixo</b> nesta análise. Ainda não foi possível confirmar ${falta}. ${acao} não garante atingir o objetivo.</p>`;
 }
 // vídeo integrado efetivo: Iris Xe só vale com memória em dois canais (Intel); com um canal funciona como UHD
 function nomeIgpu(pc){
@@ -794,6 +838,7 @@ function nomeIgpu(pc){
     : 'Intel Iris Xe Graphics, se a memória estiver em dois canais (com um canal, funciona como UHD)';
 }
 
+let SEM_CONCL = false;   // há peça sem conclusão no objetivo: nenhum passo é apresentado como suficiente
 function render(pc, jogo){
   const {res, nivel, alvo, topo} = testa(pc, jogo);
   // objetivo escolhido (padrão: Recomendado). O veredito continua o homologado; o objetivo guia o que comprar.
@@ -805,15 +850,15 @@ function render(pc, jogo){
   const prox = res[nivel + 1], proxInc = prox && prox.r.inc;
   const NOMEK = { cpu: 'processador', gpu: pc.integ ? 'vídeo integrado' : 'placa de vídeo', vram: 'VRAM', ram: 'memória RAM', ssd: 'armazenamento' };
   const nomesK = ks => ks.map(k => NOMEK[k]).filter((v, i, a) => a.indexOf(v) === i);
-  const lista = ks => nomesK(ks).join(' e ');
+  const lista = ks => { const a = nomesK(ks); return a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a.join(''); };
   const ficou = ks => nomesK(ks).length > 1 ? 'ficaram' : 'ficou';
 
   // veredito
   let cls, tit, sub;
-  if (nivel < 0 && res[0].r.inc){ cls='inc'; tit='Avaliação inconclusiva'; sub=`Não dá pra confirmar se o seu PC atende o mínimo oficial de ${jogo.nome}: faltam dados autorizados de desempenho para ${lista(res[0].r.inc)}. As outras peças foram conferidas abaixo.`; }
+  if (nivel < 0 && res[0].r.inc){ cls='inc'; tit='Avaliação inconclusiva'; sub=`Não dá pra confirmar se o seu PC atende o mínimo oficial de ${jogo.nome}: faltam dados confiáveis e autorizados para ${lista(res[0].r.inc)}. As outras peças foram conferidas abaixo.`; }
   else if (nivel < 0){ cls='ruim'; tit='Abaixo do mínimo'; sub=`Seu PC não chega no requisito mínimo oficial de ${jogo.nome}. Pode até abrir, mas o estúdio não garante que rode bem.`; }
   else if (topo){ cls='ok'; tit=`Atende o nível "${res[nivel].nv.n}"`; sub=`Seu PC atende o nível mais alto que o estúdio publica para ${jogo.nome}.`; }
-  else { cls = nivel===0 ? 'meio' : 'ok'; tit=`Atende o nível "${res[nivel].nv.n}"`; sub = meta ? `Seu PC já atende o objetivo escolhido ("${nv.n}"). Para ir além, escolha um nível acima em "Quero chegar em".` : proxInc ? `O nível "${prox.nv.n}" ficou sem conclusão: faltam dados autorizados de desempenho para ${lista(proxInc)}.` : `Para chegar no "${nv.n}", veja a peça mais abaixo do requisito.`; }
+  else { cls = nivel===0 ? 'meio' : 'ok'; tit=`Atende o nível "${res[nivel].nv.n}"`; sub = meta ? `Seu PC já atende o objetivo escolhido ("${nv.n}"). Para ir além, escolha um nível acima em "Quero chegar em".` : proxInc ? `O nível "${prox.nv.n}" ficou sem conclusão: faltam dados confiáveis e autorizados para ${lista(proxInc)}.` : `Para chegar no "${nv.n}", veja a peça mais abaixo do requisito.`; }
 
   // status por peça, comparando com o mínimo e com o nível-alvo
   const estado = (rr, ks) => ks.some(k => rr[k] != null && rr[k] < LIM[k]) ? 'f' : ks.some(k => rr[k] == null) ? 'i' : 'a';
@@ -823,7 +868,7 @@ function render(pc, jogo){
     if (a === 'i') return m0 === 'f' ? ['sr','er','Abaixo'] : ['sc','ec','Sem conclusão'];
     return m0 === 'a' ? ['sa','ea','Só o mínimo'] : ['sr','er','Abaixo'];
   };
-  const gpuTxt = pc.integ ? (pc.igpu && pc.igpu !== '?' && pc.igpu.nome !== 'Vídeo integrado do processador' ? `Vídeo integrado: ${nomeIgpu(pc)} · usa parte da RAM` : pc.gpu)
+  const gpuTxt = pc.integ ? `Vídeo integrado: ${pc.igpu && pc.igpu !== '?' && pc.igpu.nome !== 'Vídeo integrado do processador' ? nomeIgpu(pc) : 'modelo não identificado'} · usa parte da RAM`
     : pc.gpu + (pc.vram ? ` · ${pc.vram} GB de VRAM` : pc.vram === null ? ' · VRAM não confirmada' : '') + (nb && pc.tgp ? ` · ${pc.tgp} W` : '');
   const linhas = [
     ['Processador', pc.cpu, st(['cpu'])],
@@ -853,8 +898,10 @@ function render(pc, jogo){
     .map(k => ({ k: k === 'vram' ? 'gpu' : k, inc: true }));
   const passos = [...(g ? [g] : []), ...resto, ...incPassos];
   const varias = passos.length > 1;
+  SEM_CONCL = incs.length > 0;
   const NOME = {gpu:'placa de vídeo',vram:'placa de vídeo (VRAM)',cpu:'processador',ram:'memória RAM',ssd:'SSD'};
-  const depois = varias ? `<p class="sub">Só uma troca não basta: para chegar no "${esc(nv.n)}" faça os passos nessa ordem.</p>` : '';
+  const depois = !varias ? '' : SEM_CONCL ? `<p class="sub">Os passos estão na ordem do que está mais abaixo do requisito. Eles corrigem o que foi comprovado, mas não garantem chegar no "${esc(nv.n)}": parte das peças ficou sem conclusão.</p>`
+    : `<p class="sub">Só uma troca não basta: para chegar no "${esc(nv.n)}" faça os passos nessa ordem.</p>`;
 
   // dicas grátis (no máximo 3)
   const dicas = [];
@@ -890,15 +937,15 @@ function render(pc, jogo){
   } else {
     const TIT = {gpu:'Placa de vídeo',vram:'Placa de vídeo (VRAM)',cpu:'Processador',ram:'Memória RAM',ssd:'SSD'};
     troca = passos.map((f, i) => {
-      const prim = i === 0, cab = varias ? `<h3 class="passo">${i+1}. ${TIT[f.k]}${f.inc ? ' (para garantir)' : ''}</h3>` : '';
+      const prim = i === 0, cab = varias ? `<h3 class="passo">${i+1}. ${TIT[f.k]}${f.inc ? ' (opcional)' : ''}</h3>` : '';
       if (f.inc && f.k === 'gpu')
-        return cab + `<p><b>Sem conclusão sobre ${pc.integ ? 'o vídeo integrado' : 'a sua placa de vídeo'}.</b> Se quiser <b>garantir</b> o "${esc(nv.n)}", estas placas atendem o que o estúdio pede${pc.integ ? '' : '; compare antes com a sua'}.</p>` + passoPlaca(pc, nv, jogo);
+        return cab + `<p><b>Sem conclusão sobre ${pc.integ ? 'o vídeo integrado' : 'a sua placa de vídeo'}.</b> Se você decidir trocar, estas placas ficam no nível ou acima da placa que o estúdio cita para o "${esc(nv.n)}"${pc.integ ? '' : '; compare antes com a sua'}. É uma comparação com o requisito oficial, não uma promessa de desempenho.</p>` + passoPlaca(pc, nv, jogo);
       if (f.inc && f.k === 'cpu')
-        return cab + `<p><b>Sem conclusão sobre o seu processador.</b> Se quiser <b>garantir</b> o "${esc(nv.n)}", estes atendem a referência do estúdio; compare antes com o seu.</p>` + passoCpu(pc, nv, jogo);
+        return cab + `<p><b>Sem conclusão sobre o seu processador.</b> Se você decidir trocar, estes ficam no nível ou acima da referência do estúdio para o "${esc(nv.n)}"; compare antes com o seu. É uma comparação com o requisito oficial, não uma promessa de desempenho.</p>` + passoCpu(pc, nv, jogo);
       if (nb && (f.k==='gpu' || f.k==='vram' || f.k==='cpu'))
-        return cab + `<p><b>${f.k==='cpu' ? 'O processador' : 'A placa de vídeo'} está abaixo do que o estúdio pede no "${esc(nv.n)}".</b> Em notebook, processador e placa de vídeo vêm soldados na placa-mãe: não existe troca convencional. Para esse nível, só um notebook ou PC mais forte; antes, use os ajustes grátis acima.</p>`;
+        return cab + `<p><b>${f.k==='cpu' ? 'O processador' : f.k==='vram' ? `A VRAM da placa de vídeo está abaixo do que o estúdio pede no "${esc(nv.n)}" (${nv.vram} GB; a sua tem ${pc.vram} GB)` : 'A placa de vídeo'}${f.k==='vram' ? '' : ` está abaixo do que o estúdio pede no "${esc(nv.n)}"`}.</b> Em notebook, processador e placa de vídeo vêm soldados na placa-mãe: não existe troca convencional. Para esse nível, só um notebook ou PC mais forte; antes, use os ajustes grátis acima.</p>`;
       if (f.k==='gpu' || f.k==='vram')
-        return cab + `<p><b>${varias ? (prim ? 'Comece pela placa de vídeo.' : 'Depois, a placa de vídeo.') : 'Só a placa de vídeo.'}</b> ${f.k==='vram' || r.gpu >= TOL ? `O jogo pede ${nv.vram} GB de VRAM no "${esc(nv.n)}" e a sua tem ${pc.vram} GB.` : `A sua placa está abaixo do que o estúdio pede no "${esc(nv.n)}".`}${varias ? '' : ' O resto do PC acompanha.'}</p>` + passoPlaca(pc, nv, jogo);
+        return cab + `<p><b>${varias ? (prim ? 'Comece pela placa de vídeo.' : 'Depois, a placa de vídeo.') : 'Só a placa de vídeo.'}</b> ${f.k==='vram' || (r.gpu != null && r.gpu >= TOL) ? `O jogo pede ${nv.vram} GB de VRAM no "${esc(nv.n)}" e a sua tem ${pc.vram} GB.` : `A sua placa está abaixo do que o estúdio pede no "${esc(nv.n)}".`}${varias || SEM_CONCL ? '' : ' O resto do PC acompanha.'}</p>` + passoPlaca(pc, nv, jogo);
       if (f.k==='cpu')
         return cab + `<p><b>O processador está abaixo do requisito.</b> ${prim && !varias ? 'Trocar só a placa de vídeo não faria o PC chegar no que o estúdio pede.' : ''}</p>` + passoCpu(pc, nv, jogo);
       if (f.k==='ram' && nb) return cab + ramNotebook(pc, nv, varias, prim);
@@ -906,14 +953,14 @@ function render(pc, jogo){
         const tipo = plataformaRam(pc.cpu);
         const kits = T.sugestoes.ram.filter(k => (tipo==='ambas' || k.tipo===tipo) && k.gb >= nv.ram);
         const ps = tipo==='ddr3' ? [] : ['ddr4','ddr5'].map(t => kits.filter(k => k.tipo===t).sort((a,b)=>a.gb-b.gb)[0]).filter(Boolean);
-        return cab + `<p><b>${varias ? (prim ? 'Comece pela memória RAM.' : 'Memória RAM.') : 'Só a memória RAM.'}</b> O jogo pede ${nv.ram} GB no "${esc(nv.n)}" e você tem ${pc.ram} GB.</p>`
+        return cab + `<p><b>${varias ? (prim ? 'Comece pela memória RAM.' : 'Memória RAM.') : SEM_CONCL ? 'Memória RAM.' : 'Só a memória RAM.'}</b> O jogo pede ${nv.ram} GB no "${esc(nv.n)}" e você tem ${pc.ram} GB.</p>`
           + (tipo==='ddr3' ? `<p>Seu processador usa memória <b>DDR3</b>, que não é mais fabricada para PC novo. Dá pra achar kit usado de DDR3 (2 pentes iguais, mesma frequência). Se a ideia for gastar mais, aí já vale pensar em plataforma nova.</p>` : '')
           + (tipo==='ambas' ? `<p class="sub">Seu processador aceita DDR4 ou DDR5: confira qual a sua placa-mãe usa antes de comprar.</p>` : '')
           + ps.map(cartao).join('')
           + `<p class="sub">Prefira kit de 2 pentes iguais: rende mais que um pente só.${passos.some(x=>x.k==='cpu') ? ' Se você escolher uma troca de plataforma no passo do processador que já inclui memória nova, pule este passo.' : ''}</p>`;
       }
       if (nb) return cab + ssdNotebook(pc, varias);
-      return cab + `<p><b>${varias ? 'SSD.' : 'Só um SSD.'}</b> O jogo pede SSD e o seu está no HD. É barato e resolve carregamento e engasgo.</p>` + produtos('ssd').map(cartao).join('');
+      return cab + `<p><b>${varias || SEM_CONCL ? 'SSD.' : 'Só um SSD.'}</b> O jogo pede SSD e o seu está no HD. É barato e resolve carregamento e engasgo.</p>` + produtos('ssd').map(cartao).join('');
     }).join('');
   }
   if (!nb && R && passos.some(f => f.k !== 'ram' && f.k !== 'ssd')) troca += avisoPreco();
@@ -925,15 +972,15 @@ function render(pc, jogo){
   const gNome = g ? {gpu:'Placa de vídeo',vram:'Memória da placa de vídeo (VRAM)',cpu:'Processador',ram:'Memória RAM',ssd:'Armazenamento (HD)'}[g.k] : '';
   // peças sem conclusão no objetivo (ou no mínimo, quando nada foi atendido)
   const incMostra = meta ? [] : incs.filter(k => k !== 'vram' || !incs.includes('gpu') || !pc.integ);
-  const blocoInc = incMostra.length ? `<div class="bloco"><h2>❔ Sem conclusão</h2>${incMostra.map(k => `<p>${porqueInc(k, pc)}</p>`).join('')}<p class="sub">Só usamos índices de desempenho com autorização de uso confirmada. Quando não há, mostramos "sem conclusão" em vez de inventar uma nota.</p></div>` : '';
+  const blocoInc = incMostra.length ? `<div class="bloco"><h2>❔ Sem conclusão</h2>${incMostra.map(k => `<p>${porqueInc(k, pc, nv)}</p>`).join('')}<p class="sub">Só usamos índices de desempenho com autorização de uso confirmada. Quando não há, mostramos "sem conclusão" em vez de inventar uma nota.</p></div>` : '';
   const extraNb = nb ? notaNotebook(pc) : '';
 
   $('res').innerHTML = `
     <div class="veredito ${cls}"><small>${esc(jogo.nome)} · requisitos oficiais</small><b>${esc(tit)}</b><p>${esc(sub)}</p></div>
     <div class="pecas">${linhas.map(([n,v,[s,e,t]]) => `<div class="peca"><i class="st ${s}"></i><div><b>${n}</b><span>${esc(v)}</span></div><em class="${e}">${t}</em></div>`).join('')}</div>
     <div class="bloco b1"><h2>✅ Faça já (grátis)</h2><ul>${dicas.slice(0,3).map(d=>`<li>${d}</li>`).join('')}</ul></div>
-    <div class="bloco b2"><h2>⚠️ Provável limitador</h2>${g
-      ? `<p><b>${gNome}</b>${outras.length ? `. Depois dela, também fica abaixo: ${outras.join(', ')}.` : '.'}</p><p class="sub">É a peça mais distante do requisito oficial, não um gargalo medido em jogo: o limite real muda com a resolução e os gráficos.</p>`
+    <div class="bloco b2"><h2>⚠️ Provável limitador</h2>${g && incMostra.length ? limitadorParcial(g, resto, incMostra, pc)
+      : g ? `<p><b>${gNome}</b>${outras.length ? `. Depois dela, também fica abaixo: ${outras.join(', ')}.` : '.'}</p><p class="sub">É a peça mais distante do requisito oficial, não um gargalo medido em jogo: o limite real muda com a resolução e os gráficos.</p>`
       : incMostra.length ? `<p>Nenhuma peça está comprovadamente abaixo do "${esc(nv.n)}", mas ${lista(incMostra)} ${ficou(incMostra)} sem conclusão.</p>`
       : topo ? `<p>Nenhum frente aos requisitos: todas as peças atendem o nível mais alto que o estúdio publica.</p>` : `<p>Nenhum para o objetivo escolhido ("${esc(nv.n)}"): todas as peças atendem.</p>`}
       ${nv.nota ? `<p class="sub">${esc(nv.nota)}</p>` : ''}${jogo.obs ? `<p class="sub">${esc(jogo.obs)}</p>` : ''}</div>
@@ -946,7 +993,7 @@ function render(pc, jogo){
 
 // ---------- notebook: memória, armazenamento e especificações ----------
 function ramNotebook(pc, nv, varias, prim){
-  const c = SPC.get(pc.cpu) || {}, cab = `<p><b>${varias ? (prim ? 'Comece pela memória RAM.' : 'Memória RAM.') : 'Só a memória RAM.'}</b> O jogo pede ${nv.ram} GB no "${esc(nv.n)}" e você tem ${pc.ram} GB.</p>`;
+  const c = SPC.get(pc.cpu) || {}, cab = `<p><b>${varias ? (prim ? 'Comece pela memória RAM.' : 'Memória RAM.') : SEM_CONCL ? 'Memória RAM.' : 'Só a memória RAM.'}</b> O jogo pede ${nv.ram} GB no "${esc(nv.n)}" e você tem ${pc.ram} GB.</p>`;
   if (c.max && nv.ram > c.max) return cab + `<p>O ${esc(pc.cpu)} aceita no máximo <b>${c.max} GB</b> de memória (especificação oficial): não dá pra chegar em ${nv.ram} GB neste notebook.</p>`;
   const tipos = c.mem ? ` O processador aceita: ${esc(c.mem)}. O tipo do seu depende do notebook.` : '';
   const maxTxt = c.max ? ` O processador aceita até ${c.max} GB; o notebook pode aceitar menos.` : '';
@@ -961,7 +1008,7 @@ function ramNotebook(pc, nv, varias, prim){
   return cab + (como[pc.memCfg] || como['0']) + `<p class="sub">Memória de notebook não é a mesma de desktop: por isso não indicamos um kit aqui.</p>`;
 }
 function ssdNotebook(pc, varias){
-  const cab = `<p><b>${varias ? 'SSD.' : 'Só um SSD.'}</b> O jogo pede SSD e o seu está no HD.</p>`;
+  const cab = `<p><b>${varias || SEM_CONCL ? 'SSD.' : 'Só um SSD.'}</b> O jogo pede SSD e o seu está no HD.</p>`;
   const modelo = pc.nbModelo ? ` do ${esc(pc.nbModelo)}` : '';
   const forma = `Confira no manual${modelo} o formato aceito (M.2 2280, 2242 ou 2230) e se o slot é NVMe ou SATA.`;
   const prods = produtos('ssd').map(cartao).join('');
@@ -1056,6 +1103,8 @@ function erro(texto, faltou){
 // lê e valida o formulário; nada é calculado se a configuração não for válida
 function lerForm(){
   const eq = EQ(), LC = listaCpu(eq), LG = listaGpu(eq);
+  const ac = ambiguos($('cpu').value, LC); if (ac) return { opcoes: { campo: 'cpu', lista: ac } };
+  const ag = ambiguos($('gpu').value, LG); if (ag) return { opcoes: { campo: 'gpu', lista: ag } };
   const cpu = acha($('cpu').value, LC);
   const vg = variantes($('gpu').value, LG);
   if (vg && cpu){ $('cpu').value = cpu; return { variantes: vg }; }
@@ -1095,6 +1144,7 @@ function lerForm(){
 function executar(modo){
   limpaSaida();
   const r = lerForm();
+  if (r.opcoes) return pedeOpcoes(r.opcoes.campo, r.opcoes.lista, modo);
   if (r.variantes) return pedeVariante(r.variantes, modo);
   if (r.erro) return erro(r.erro, r.faltou);
   $('msg').style.display = 'none'; $('pedido').style.display = 'none';
@@ -1127,14 +1177,17 @@ const CAT = {
   verde: { ic: '✔', txt: 'Atende o recomendado', cls: 'ev', b: 'gv' },
   amar:  { ic: '◐', txt: 'Só o mínimo',          cls: 'ea', b: 'ga' },
   verm:  { ic: '✖', txt: 'Abaixo do mínimo',     cls: 'er', b: 'gr' },
+  inc:   { ic: '?', txt: 'Inconclusivo',          cls: 'ec', b: 'gc' },
   cinza: { ic: '?', txt: 'Sem dados suficientes', cls: 'ec', b: 'gc' }
 };
 function classifica(pc, jogo){
   if (semDados(jogo)) return { cat: 'cinza', nivel: '' };
+  // mesma regra do diagnóstico (testa + veredito): atendido só com tudo conferido; abaixo só com peça comprovadamente abaixo;
+  // sem nada comprovadamente abaixo e com peça sem conclusão no mínimo, inconclusivo
   const { res, nivel } = testa(pc, jogo);
-  // sem conclusão: o nível seguinte não pôde ser conferido (nunca vira "abaixo" por falta de dado)
-  const inc = nivel < 0 ? !!res[0].r.inc : nivel === 0 && res[1] && !!res[1].r.inc;
-  return { cat: inc ? 'cinza' : nivel < 0 ? 'verm' : nivel === 0 ? 'amar' : 'verde', nivel: nivel >= 0 ? res[nivel].nv.n : '' };
+  const cat = nivel < 0 ? (res[0].r.inc ? 'inc' : 'verm') : nivel === 0 ? 'amar' : 'verde';
+  const prox = res[nivel + 1];
+  return { cat, nivel: nivel >= 0 ? res[nivel].nv.n : '', proxInc: nivel >= 0 && prox && prox.r.inc ? prox.nv.n : '' };
 }
 function mostraTodos(pc){
   const itens = [...T.jogos].sort((a,b) => a.nome.localeCompare(b.nome, 'pt')).map(j => ({ jogo: j, ...classifica(pc, j) }));
@@ -1159,7 +1212,7 @@ function desenhaGrade(){
     <button type="button" class="jg ${c.b}" id="jg-${i.jogo.id}" data-j="${i.jogo.id}">
       <b>${esc(i.jogo.nome)}</b>
       <span class="tag ${c.cls}"><i aria-hidden="true">${c.ic}</i> ${c.txt}</span>
-      ${i.nivel ? `<small>Nível atendido: ${esc(i.nivel)}</small>` : ''}
+      ${i.nivel ? `<small>Nível atendido: ${esc(i.nivel)}${i.proxInc ? ` · "${esc(i.proxInc)}" sem conclusão` : ''}</small>` : ''}
       <u>Ver detalhes ›</u>
     </button>`; }).join('') : `<p class="vazio">Nenhum jogo com esse filtro${q ? ' e essa busca' : ''}.</p>`;
 }
