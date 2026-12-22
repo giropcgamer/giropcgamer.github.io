@@ -133,6 +133,7 @@
   h3.passo{font-size:17px;margin:18px 0 4px;color:var(--txt)}
   .selos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px} .selos .selo{margin:0}
   .selo.s3{background:#fdf0dc;color:#7a4300}
+  .prod p.limite{background:#FFF4DC;color:#7a4a00;border-radius:10px;padding:8px 10px;font-size:14px}
   .prod p.modelo{font-size:13px;margin:2px 0 0}
   ul.confira{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--sub)} ul.confira li{margin:3px 0}
   ul.confira a,.junto a{color:#4b3fb0}
@@ -152,7 +153,7 @@
 </header>
 
 <main class="wrap">
-  <p class="aviso"><b>Prévia do motor Giro Hardware Intelligence, em homologação.</b> As estimativas ainda não foram validadas com medições.</p>
+  <p class="aviso"><b>Prévia do motor Giro Hardware Intelligence v0.2, em homologação.</b> As estimativas ainda não foram validadas com medições.</p>
   <p class="avisolink" id="aviso-link" role="alert"></p>
   <form id="f" autocomplete="off">
     <div class="salvo" id="salvo">
@@ -197,17 +198,14 @@
         <select id="jogo"></select>
       </div>
     </div>
-    <div>
-      <label for="obj">Quero chegar em <small>(níveis publicados pelo estúdio)</small></label>
-      <select id="obj"></select>
-      <p class="sub" id="obj-cond" aria-live="polite" style="margin:6px 2px 0;font-size:13.5px;color:var(--sub)"></p>
-    </div>
-    <div class="so-desk">
-      <label>Minha meta <small>(para a estimativa do Giro)</small></label>
+    <div id="objetivo" role="group" aria-label="Seu objetivo">
+      <label>Seu objetivo</label>
       <div class="duas"><div><label for="m-res"><small>Resolução</small></label><select id="m-res"><option value="720">720p</option><option value="1080" selected>1080p (Full HD)</option><option value="1440">1440p (Quad HD)</option><option value="2160">2160p (4K)</option></select></div>
-      <div><label for="m-q"><small>Qualidade gráfica</small></label><select id="m-q"><option value="baixo" selected>Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option><option value="ultra">Ultra</option><option value="performance">Modo Performance</option></select></div></div>
-      <div class="duas" style="margin-top:10px"><div><label for="m-fps"><small>FPS desejado</small></label><select id="m-fps"><option value="30">30 FPS</option><option value="60" selected>60 FPS</option><option value="120">120 FPS</option><option value="144">144 FPS</option></select></div>
-      <div><label for="m-rt"><small>Ray Tracing (só Cyberpunk)</small></label><select id="m-rt"><option value="0" selected>Desligado</option><option value="1">Ligado</option></select></div></div>
+      <div><label for="m-q"><small>Qualidade gráfica</small></label><select id="m-q"><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto" selected>Alto</option><option value="ultra">Ultra</option><option value="performance">Modo Performance</option></select></div></div>
+      <div class="duas" style="margin-top:10px"><div><label for="m-fps"><small>FPS desejado</small></label><select id="m-fps"><option value="30">30 FPS</option><option value="60" selected>60 FPS</option><option value="120">120 FPS</option><option value="144">144 FPS</option><option value="240">Acima de 144 (até 240 FPS)</option></select></div>
+      <div><label for="m-rt"><small>Ray Tracing (por ora, só no Cyberpunk)</small></label><select id="m-rt"><option value="0" selected>Desligado</option><option value="1">Ligado</option></select></div></div>
+      <details class="opc" style="margin-top:10px"><summary>Usar um nível do estúdio como objetivo</summary><div id="atalhos"></div><p class="sub" id="atalhos-nota" style="font-size:13px;margin-top:8px"></p></details>
+      <select id="obj" hidden aria-hidden="true" tabindex="-1"></select><p id="obj-cond" hidden></p>
     </div>
     <details class="opc" id="opc">
       <summary>Detalhes opcionais (melhoram a recomendação de compra)</summary>
@@ -282,14 +280,14 @@
       <input id="busca" type="search" placeholder="Buscar jogo pelo nome" aria-label="Buscar jogo pelo nome">
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar por classificação"></div>
       <div class="grade" id="grade"></div>
-      <p class="sub legenda">✔ Atende o recomendado · ◐ Só o mínimo · ✖ Abaixo do mínimo · ? Inconclusivo (falta dado de alguma peça) ou sem dados suficientes do jogo. Comparação com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível: não garante desempenho nem FPS.</p>
+      <p class="sub legenda">Todos os jogos usam o objetivo escolhido acima. Estimativa por classes de peças: não é medição nem garantia de FPS. "Inconclusivo" quer dizer que falta sustentação técnica para afirmar.</p>
       <div id="todos-compart"></div>
     </div>
   </section>
 
   <section id="res" aria-live="polite"></section>
 
-  <p class="aviso">Isto compara o seu PC com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível (quando ele informa). Não é medição de FPS.</p>
+  <p class="aviso">Isto estima se o seu PC chega ao objetivo escolhido e confere os requisitos oficiais do jogo. Não é medição de FPS.</p>
   <p class="fontes"><b>Estimativa do Giro:</b> classes próprias de processador e placa de vídeo, definidas pelo canal e ainda sem medição. <b>Requisitos oficiais:</b> memória, VRAM e armazenamento são comparados com o que o estúdio publica (Steam, Epic Games, Riot Games e páginas dos jogos). Processador e placa de vídeo só são confirmados quando o estúdio cita o seu modelo exato. Comparar modelos diferentes depende de medições próprias, que virão no futuro com o Giro Benchmark. Especificações de notebook (vídeo integrado, potência, memória, TGP e VRAM): páginas oficiais da Intel, AMD e NVIDIA, consultadas em 21/12/2026. O que não dá pra provar aparece como "sem conclusão". Dados de <span id="atual"></span>.</p>
 </main>
 <footer><div class="wrap"><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games<small class="afil" style="display:block;margin:10px auto 0;max-width:640px;font-size:11px;line-height:1.5;opacity:.75;font-weight:400">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Como Associado da Amazon, recebo por compras qualificadas.</small></div></footer>
@@ -1047,19 +1045,19 @@ function render(pc, jogo){
   const blocoInc = incMostra.length ? `<div class="bloco"><h2>❔ Sem conclusão</h2>${incMostra.map(k => `<p>${porqueInc(k, pc, nv)}</p>`).join('')}<p class="sub">${SEM_IDX.cpu || SEM_IDX.gpu ? 'Só confirmamos o que dá pra provar: sem isso, mostramos "sem conclusão" em vez de chutar.' : 'Quando não temos um índice de desempenho para a peça, mostramos "sem conclusão" em vez de inventar uma nota.'}</p></div>` : '';
   const extraNb = nb ? notaNotebook(pc) : '';
 
-  $('res').innerHTML = blocoMotor(pc, jogo) + `
+  const oficial = `
     <div class="veredito ${cls}"><small>${esc(jogo.nome)} · compatibilidade com os requisitos oficiais</small><b>${esc(tit)}</b><p>${esc(sub)}</p></div>
     <div class="pecas">${linhas.map(([n,v,[s,e,t]]) => `<div class="peca"><i class="st ${s}"></i><div><b>${n}</b><span>${esc(v)}</span></div><em class="${e}">${t}</em></div>`).join('')}</div>
-    ${!nb ? '' : `<div class="bloco b1"><h2>✅ Faça já (grátis)</h2><ul>${dicas.slice(0,3).map(d=>`<li>${d}</li>`).join('')}</ul></div>`}
-    <div class="bloco b2"><h2>⚠️ Frente aos requisitos oficiais</h2>${g && incMostra.length ? limitadorParcial(g, resto, incMostra, pc)
+    <div class="bloco b2"><h2>Frente aos requisitos oficiais</h2>${g && incMostra.length ? limitadorParcial(g, resto, incMostra, pc)
       : g ? `<p><b>${gNome}</b>${outras.length ? `. Depois dela, também fica abaixo: ${outras.join(', ')}.` : '.'}</p><p class="sub">É a peça mais distante do requisito oficial, não um gargalo medido em jogo: o limite real muda com a resolução e os gráficos.</p>`
       : incMostra.length ? `<p>Nenhuma peça está comprovadamente abaixo do "${esc(nv.n)}", mas ${lista(incMostra)} ${ficou(incMostra)} sem conclusão.</p>`
       : topo ? `<p>Nenhum frente aos requisitos: todas as peças atendem o nível mais alto que o estúdio publica.</p>` : `<p>Nenhum para o objetivo escolhido ("${esc(nv.n)}"): todas as peças atendem.</p>`}
       ${textoCita(pc, meta ? res[nivel].r : r, jogo)}${nv.nota ? `<p class="sub">${esc(nv.nota)}</p>` : ''}${jogo.obs ? `<p class="sub">${esc(jogo.obs)}</p>` : ''}</div>
-    ${blocoInc}${extraNb}
-    <div class="bloco" id="desemp"><h2>📊 Desempenho esperado</h2><p>${nv.cond && nv.cond.fps ? `A meta que o estúdio publica para o "${esc(nv.n)}" é: <b>${esc(condTxt(nv))}</b>. É a meta dele, não uma medição do seu PC.` : `O estúdio não publica meta de FPS para o "${esc(nv.n)}".`}</p><p class="sub">Atender aos requisitos não garante um FPS. Não estimamos valores de FPS, porcentagem de gargalo nem ganho com troca de peça. Medições próprias virão no futuro, com o Giro Benchmark.</p></div>
-    ${!nb ? '' : `<div class="bloco b3"><h2>🛒 ${soInc ? 'Alternativas, se quiser trocar' : passos.length && SEM_CONCL ? 'O que dá pra melhorar' : varias ? 'Upgrades necessários — Ordem de prioridade' : passos.length ? 'Se for trocar, troque só isto' : 'O que comprar'}</h2><p class="sub">Objetivo: ${esc(nv.n)}</p>${troca}</div>`}
+    ${blocoInc}
+    <div class="bloco" id="desemp"><h2>📊 Desempenho esperado</h2><p>${nv.cond && nv.cond.fps ? `A meta que o estúdio publica para o "${esc(nv.n)}" é: <b>${esc(condTxt(nv))}</b>. É a meta dele, não uma medição do seu PC.` : `O estúdio não publica meta de FPS para o "${esc(nv.n)}".`}</p><p class="sub">Atender aos requisitos não garante um FPS. Não estimamos FPS, porcentagem de gargalo nem ganho com troca de peça. Medições próprias virão no futuro, com o Giro Benchmark.</p></div>
     <p class="fontes">Requisitos de ${esc(jogo.nome)}: ${esc(jogo.fonte)}. Níveis: ${jogo.niveis.map(n=>esc(n.n)).join(' · ')}.</p>`;
+  if (!pc.integ && upscale && !dicas.includes(upscale)) dicas.splice(1, 0, upscale);
+  $('res').innerHTML = blocoMotor(pc, jogo, dicas, extraNb, oficial);
   $('res').style.display = 'block';
   $('res').scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -1103,48 +1101,102 @@ function notaNotebook(pc){
   return `<div class="bloco"><h2>💻 Seu notebook</h2>${it.map(x => `<p class="sub">${x}</p>`).join('')}</div>`;
 }
 
-// ================= Giro Hardware Intelligence: só apresentação; as decisões vêm de engine.mjs =================
-const STM = { likely: ['ok', 'Estimativa favorável'], near: ['meio', 'Perto da sua meta'], below: ['ruim', 'Abaixo da sua meta'], inconclusive: ['inc', 'Estimativa inconclusiva'] };
+// ================= Giro Hardware Intelligence v0.2: apresentação. As decisões vêm de engine.mjs =================
 const PARTE = { cpu: 'Processador', gpu: 'Placa de vídeo', ram: 'Memória RAM', storage: 'Armazenamento' };
 const QTXT = { baixo: 'Baixo', medio: 'Médio', alto: 'Alto', ultra: 'Ultra', performance: 'Performance' }, RTXT = { 720: '720p', 1080: '1080p', 1440: '1440p', 2160: '4K' };
-const META_OPC = { res: ['720', '1080', '1440', '2160'], q: Object.keys(QTXT), fps: ['30', '60', '120', '144'], rt: ['0', '1'] };
-const META_PAD = { res: '1080', q: 'baixo', fps: '60', rt: '0' };
+const META_OPC = { res: ['720', '1080', '1440', '2160'], q: Object.keys(QTXT), fps: ['30', '60', '120', '144', '240'], rt: ['0', '1'] };
+const META_PAD = { res: '1080', q: 'alto', fps: '60', rt: '0' }, QORD = { performance: 0, baixo: 0, medio: 1, alto: 2, ultra: 3 };
+const RESP = { sim: ['ok', 'Sim'], provavelmente: ['ok', 'Sim, provavelmente'], quase: ['meio', 'Quase'], provavelmente_nao: ['ruim', 'Provavelmente não'], nao_da_para_afirmar: ['inc', 'Não dá para afirmar'] };
+const CONF = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 const lerMeta = () => ({ res: $('m-res').value, q: $('m-q').value, fps: $('m-fps').value, rt: $('m-rt').value === '1' });
 const metaTxt = m => `${RTXT[m.res]}, ${QTXT[m.q]}, ${m.fps} FPS${m.rt ? ', com Ray Tracing' : ''}`;
+const niveisSemRT = id => GHI.niveisDe(id).filter(l => !l.rt);
+function poeMeta(l){ $('m-res').value = String(l.resolution); $('m-q').value = l.preset; $('m-fps').value = String(l.fps); $('m-rt').value = l.rt ? '1' : '0'; ajustaMeta(); }
+// uma meta só: o nível oficial de referência é derivado dela, nunca escolhido à parte
 function ajustaMeta(){
-  const j = $('jogo').value, perf = ['fortnite', 'valorant'].includes(j), rt = j === 'cyberpunk', op = [...$('m-q').options].find(o => o.value === 'performance');
+  const id = $('jogo').value, perf = ['fortnite', 'valorant'].includes(id), rt = id === 'cyberpunk', op = [...$('m-q').options].find(o => o.value === 'performance');
   op.hidden = op.disabled = !perf; if (!perf && $('m-q').value === 'performance') $('m-q').value = 'baixo';
   $('m-rt').disabled = !rt; if (!rt) $('m-rt').value = '0';
+  const m = lerMeta(), ls = niveisSemRT(id), k = ls.findIndex(l => +m.res <= l.resolution && QORD[m.q] <= QORD[l.preset] && +m.fps <= l.fps);
+  $('obj').value = String(k < 0 ? ls.length - 1 : k);
+  $('atalhos').innerHTML = GHI.niveisDe(id).map((l, i) => `<button type="button" class="varbtn" data-n="${i}" aria-pressed="${+m.res === l.resolution && m.q === l.preset && +m.fps === l.fps && m.rt === !!l.rt}">${esc(l.name)}: ${metaTxt({ res: l.resolution, q: l.preset, fps: l.fps })}${l.published ? '' : ' *'}</button>`).join('');
+  $('atalhos-nota').textContent = GHI.niveisDe(id).some(l => !l.published) ? '* O estúdio não publica toda a condição desse nível. Preenchemos com uma suposição, e a confiança da avaliação diminui.' : 'Condições publicadas pelo estúdio.';
 }
-$('jogo').addEventListener('change', ajustaMeta); ajustaMeta();
-const motor = (pc, jogo) => pc.eq === 'n' || !GHI.temPerfil(jogo.id) ? null : GHI.avalia(pc, jogo.id, lerMeta(), PLACAS_USU);
-const coolerTxt = c => c === true ? 'Vem com cooler na caixa.' : c === false ? 'Vem <b>sem cooler</b>: se o seu não servir, some um cooler ao custo.' : c === null ? 'Confira no anúncio se vem com cooler.' : '';
-const lojas = p => `<div class="btns">${p.amz ? btn(p.amz, 'amz') : ''}${p.ml ? btn(p.ml, 'ml') : ''}${p.kb ? btn(p.kb, 'kb') : ''}</div>`;
-function cartaoMotor(o, selo, resta){
-  const p = o.produto; if (!p) return '';
-  const info = [p.fonteW && `Fonte: o fabricante recomenda ${p.fonteW} W para este modelo.`, p.conectores && `Energia: ${esc(p.conectores)}.`, p.comprimento && `Comprimento: ${p.comprimento} mm.`, coolerTxt(p.coolerCaixa), esc(o.condition)].filter(Boolean);
-  return `<div class="prod" data-ghi="${esc(o.id)}"><div class="selos"><span class="selo${selo[1]}">${selo[0]}</span></div><b>${esc(p.nome)}</b>${p.modelo ? `<p class="modelo">Modelo da consulta: ${esc(p.modelo)}</p>` : ''}<ul class="confira">${info.map(i => `<li>${i}</li>`).join('')}</ul>${resta.length ? `<p>Mesmo depois desta troca, ainda pode limitar: ${resta.map(x => PARTE[x].toLowerCase()).join(', ')}.</p>` : ''}`
-    + (p.partes ? p.partes.map(x => `<div class="junto"><b>${x.rot}:</b> ${esc(x.nome)}<p>${[x.bios ? `Na lista oficial da placa${biosTxt(x.bios)}.` : '', x.entrada ? 'Placa de chipset de entrada: confira se ela sustenta este processador em carga longa.' : '', coolerTxt(x.coolerCaixa)].filter(Boolean).join(' ')}</p>${lojas(x)}</div>`).join('') : lojas(p)) + `<p class="lojas-seg">Você compra direto no site da loja. Confira se o anúncio é o mesmo modelo.</p></div>`;
+$('atalhos').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b){ limpaSaida(); poeMeta(GHI.niveisDe($('jogo').value)[+b.dataset.n]); } });
+['m-res', 'm-q', 'm-fps', 'm-rt'].forEach(i => $(i).addEventListener('change', ajustaMeta));
+$('jogo').addEventListener('change', ajustaMeta);
+const motor = (pc, jogo) => { const m = lerMeta(); if (jogo.id !== 'cyberpunk') m.rt = false; if (m.q === 'performance' && !['fortnite', 'valorant'].includes(jogo.id)) m.q = 'baixo'; return GHI.avalia(pc, jogo.id, m, PLACAS_USU); };
+const soAf = p => ({ ...p, ml: /meli\.la/.test(p.ml || '') ? p.ml : null });
+const lojasGhi = p => { p = soAf(p); return `<div class="btns">${p.amz ? btn(p.amz, 'amz') : ''}${p.ml ? btn(p.ml, 'ml') : ''}${p.kb ? btn(p.kb, 'kb') : ''}</div>`; };
+const cardGhi = (o, selo, nome, modelo, confira, p, junto, resta) => `<div class="prod" data-ghi="${esc(o.id)}"><div class="selos"><span class="selo${selo[1]}">${selo[0]}</span></div><b>${esc(nome)}</b>${modelo ? `<p class="modelo">${modelo}</p>` : ''}${o.edge ? '<p class="limite"><b>No limite:</b> chega à classe estimada para o objetivo, sem folga. Não dá para garantir. Se puder, espere um teste desse jogo com essa peça.</p>' : ''}<ul class="confira">${confira.filter(Boolean).map(c => `<li>${c}</li>`).join('')}</ul>${resta.length ? `<p>Mesmo depois desta troca, ainda pode limitar: ${resta.map(x => PARTE[x].toLowerCase()).join(', ')}.</p>` : ''}${p ? lojasGhi(p) : ''}${junto.map(j => `<div class="junto"><b>${j.rot}</b> ${esc(j.nome)}${j.obs ? `<p>${j.obs}</p>` : ''}${lojasGhi(j)}</div>`).join('')}<p class="lojas-seg">Você compra direto no site da loja. Confira se o anúncio é o mesmo modelo.</p></div>`;
+function cardPlaca(o, selo, pc, jogo){
+  const p = R.pecas.gpu.find(x => x.chave === o.nome); if (!p) return '';
+  const W = +(pc.opc && pc.opc.fonte) || 0, fm = pc.opc && pc.opc.fonteMod, t = techs(p.chave, jogo), f = W && W < p.fonteW ? R.pecas.psu.find(f => f.w >= p.fonteW) : null;
+  return cardGhi(o, selo, p.nome, `Modelo da consulta: ${esc(p.modelo)} (${esc(p.sku)}) · ${GPU.get(p.chave).v} GB de VRAM`, [
+    `Fonte: o fabricante recomenda ${p.fonteW} W; ${W ? (W >= p.fonteW ? `a sua (${W} W) tem a potência indicada` : `<b>a sua (${W} W) não basta</b>, e a comparação de preço já conta uma fonte nova`) : 'confira a potência da sua'}. Ela também precisa ser de boa qualidade e ter os cabos certos${fm ? ` (confira os da ${esc(fm)})` : ''}.`,
+    p.conectores && `Energia: ${esc(p.conectores)}.`, p.comprimento && `Comprimento: ${p.comprimento} mm. Meça o espaço livre do gabinete.`, t.length && `Em ${esc(jogo.nome)}: ${t.join('; ')}.`], p, f ? [{ ...f, rot: 'Fonte que entra na conta:', obs: `${f.w} W, para a placa nova.` }] : [], o.remaining);
 }
-function blocoMotor(pc, jogo){
-  if (pc.eq === 'n') return `<div class="bloco" id="ghi"><h2>🧠 Estimativa do Giro</h2><p>Ainda não estimamos notebooks: a mesma peça rende diferente conforme a potência que o fabricante escolheu. Abaixo, só a comparação com os requisitos oficiais.</p></div>`;
-  const r = motor(pc, jogo), m = lerMeta(), [cls, tit] = STM[r.status], u = r.upgrade;
-  const outras = (r.issues || []).filter(i => i.part !== r.primary);
-  let compra = '';
-  if (u){
-    const pag = [u.economic && cartaoMotor(u.economic, ['Menor preço na consulta', ''], u.economic.remaining), u.benefit && cartaoMotor(u.benefit, ['Mais margem, por até 25% a mais', ' s2'], u.benefit.remaining)].filter(Boolean).join('');
-    if (pag) compra = pag + `<p class="sub">Comparação só entre os produtos da nossa consulta na ${esc(GHI.OFERTAS.fonte)}, em ${dataBR(GHI.OFERTAS.consultado)}. Não é o menor preço do mercado, e preço e estoque mudam. A comissão das lojas não entra na ordem.</p>`;
-    else if (r.primary === 'storage') compra = `<p class="sub">SSDs que o canal já indica, sem comparação de preço:</p>` + produtos('ssd').map(cartao).join('');
-    else if (u.alternativesUnpriced.length) compra = `<p>Peças que atenderiam pela nossa estimativa, mas sem oferta conferida: ${u.alternativesUnpriced.slice(0, 4).map(x => esc(x.name)).join('; ')}.</p><p class="sub">${esc(u.alternativesUnpriced[0].condition)}</p>`;
-    else compra = r.primary === 'ram' && !r.entrada.ddr ? `<p>Seu processador aceita DDR4 e DDR5. Informe a placa-mãe em "Detalhes opcionais" para indicarmos a memória certa.</p>` : `<p>Nenhuma peça do nosso catálogo resolve esta limitação com segurança.</p>`;
+function cardCpu(o, selo, pc){
+  const c = R.pecas.cpu.find(x => x.chave === o.nome); if (!c) return '';
+  const p0 = platU(pc.cpu);
+  if (!o.kit) return cardGhi(o, selo, c.nome, `Troca só o processador: sua plataforma ${PLAT_NOME[p0]} continua.`, [notaPlaca(c, pc), notaCooler(c, pc, p0), tdpTxt(c.chave)], c, [], o.remaining);
+  const [bi, rk, cool] = o.kit, b = R.pecas.mobo[bi], ram = rk && R.pecas.ram[rk], s = b.suporte[c.chave] || {}, junto = [{ ...c, rot: 'Processador:', obs: '' }, { ...b, rot: 'Placa-mãe:', obs: `Na lista oficial dela${biosTxt(s.bios)}. Placa nova pode sair da loja com BIOS antiga: confira antes de montar.${b.lista ? ` <a href="${esc(b.lista)}" target="_blank" rel="noopener">Lista oficial</a>` : ''}${ALTO(c.chave) && ENTRADA(b.nome) ? ' <b>Condicional:</b> ' + vrm(c.chave) : ''}` }];
+  if (ram) junto.push({ ...ram, nome: ram.desc, rot: 'Memória:', obs: ram.qtd === 2 ? 'Compre 2 pentes iguais.' : '' });
+  if (cool && R.pecas.cooler) junto.push({ ...R.pecas.cooler, rot: 'Cooler:', obs: 'O cooler original do seu processador não serve no soquete novo.' });
+  return cardGhi(o, selo, `${c.nome} + placa-mãe ${PLAT_NOME[c.plat]}`, 'Troca de plataforma. O custo comparado inclui tudo o que aparece abaixo.', [ram ? '' : `Memória: dá para reaproveitar a sua ${b.ram.toUpperCase()}.`, notaCooler(c, pc, p0), tdpTxt(c.chave)], null, junto, o.remaining);
+}
+function compraGhi(pc, jogo, r){
+  const nb = pc.eq === 'n', u = r.upgrade, q = r.requirement, nv = { ram: q.ram, vram: q.vram, n: r.official ? r.official.name : metaTxt(lerMeta()) };
+  if (r.primary === 'storage') return nb ? ssdNotebook(pc, false) : `<p>Instale o jogo num SSD. SSDs que o canal já indica, sem comparação de preço:</p>` + produtos('ssd').map(cartao).join('');
+  if (nb && r.primary === 'ram') return ramNotebook(pc, nv, false, true);
+  if (nb) return `<p><b>Em notebook, processador e placa de vídeo vêm soldados na placa-mãe: não existe troca convencional.</b> Use os ajustes grátis. Para esta meta, só um notebook ou PC mais forte.</p>`;
+  if (r.primary === 'ram'){
+    const t = plataformaRam(pc.cpu), d = r.entrada.ddr ? 'ddr' + r.entrada.ddr : t, alvo = Math.max(q.ram, pc.ram), ks = T.sugestoes.ram.filter(k => (d === 'ambas' || k.tipo === d) && k.gb >= alvo);
+    if (d === 'ddr3') return `<p>Seu processador usa memória <b>DDR3</b>, que não é mais fabricada para PC novo. Dá pra achar kit usado: 2 pentes iguais, com ${alvo} GB no total, se a sua placa-mãe aceitar.</p>`;
+    const ps = ['ddr4', 'ddr5'].map(x => ks.filter(k => k.tipo === x).sort((a, b) => a.gb - b.gb)[0]).filter(Boolean);
+    return (d === 'ambas' ? `<p class="sub">Seu processador aceita DDR4 ou DDR5: confira qual a sua placa-mãe usa antes de comprar, ou informe a placa em "Detalhes opcionais".</p>` : '') + (ps.length ? ps.map(p => cartao(soAf(p))).join('') : `<p>Procure um kit de 2 pentes iguais com ${alvo} GB ou mais.</p>`) + `<p class="sub">Prefira kit de 2 pentes iguais e confira o máximo que a sua placa-mãe aceita.</p>`;
   }
-  return `<div class="veredito ${cls}" id="ghi" data-st="${r.status}" data-pr="${r.primary || ''}"><small>${esc(jogo.nome)} · ${metaTxt(m)}</small><b>${tit}</b><p>${esc(r.message)}</p><p class="sub">Estimativa editorial do Giro, por classes de peças. Não é medição nem promessa de FPS.</p></div>
-    ${r.status === 'inconclusive' && r.unknown ? `<div class="bloco"><h2>❔ O que falta</h2><p>Não conseguimos confirmar: ${r.unknown.map(esc).join('; ')}.</p></div>` : ''}
-    ${r.primary ? `<div class="bloco b2"><h2>⚠️ Por onde começar</h2><p><b>${PARTE[r.primary]}</b></p>${r.primaryReason.map(x => `<p>${esc(x)}</p>`).join('')}${outras.length ? `<p class="sub">Também pode limitar: ${outras.map(i => PARTE[i.part].toLowerCase()).join(', ')}.</p>` : ''}</div>` : ''}
-    ${(r.advice || []).length ? `<div class="bloco b1"><h2>✅ Antes de comprar (grátis)</h2><ul>${r.advice.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
-    ${u ? `<div class="bloco b3" id="ghi-compra"><h2>🛒 ${r.optional ? 'Se ainda quiser mais margem' : 'Troca prioritária'}</h2>${compra}</div>` : ''}
-    <h3 class="passo">Comparação com os requisitos oficiais</h3>`;
+  const c = r.primary === 'gpu' ? (o, s) => cardPlaca(o, s, pc, jogo) : (o, s) => cardCpu(o, s, pc);
+  const itens = [u.economic && c(u.economic, ['Menor custo na consulta', '']), u.benefit && c(u.benefit, ['Mais margem, por até 25% a mais', ' s2'])].filter(Boolean).join('');
+  const fora = u.unavailable ? `<p class="sub">Na sua plataforma atual, ${u.unavailable.slice(0, 3).map(esc).join(', ')} ${u.unavailable.length > 1 ? 'serviriam' : 'serviria'}, mas nada disso está à venda, novo, na nossa consulta. Se achar em loja confiável, é uma opção sem trocar a placa-mãe.</p>` : '';
+  if (itens) return fora + itens + `<p class="sub">Comparação só entre produtos da nossa consulta na ${esc(GHI.OFERTAS.fonte)}, em ${dataBR(GHI.OFERTAS.consultado)}. Não é o menor preço do mercado; preço e estoque mudam. A comissão das lojas não entra na ordem.</p>`;
+  const al = u.alternativesUnpriced;
+  return fora + (al.length ? `<p>Peças que atenderiam pela nossa estimativa, sem oferta conferida: ${al.slice(0, 4).map(x => esc(x.name)).join('; ')}.</p>` : `<p><b>Não indicamos um modelo aqui.</b> Nenhuma peça do nosso catálogo tem sustentação suficiente para esta meta. Reduza a meta ou veja os <a href="/produtos.html">produtos validados</a> do canal.</p>`);
 }
+function porqueConf(pc, r){
+  const m = [], d = r.doubt || {}, gs = GHI.grausDe(r.entrada);
+  if (r.primary && r.issues[0] && r.issues[0].fact) m.push('O limitador vem de um dado de ficha comparado com o que o estúdio pede, não só da nossa estimativa.');
+  if (r.official) m.push(r.official.published ? `O estúdio publica requisitos para uma condição igual ou mais exigente ("${esc(r.official.name)}").` : `Usamos o nível "${esc(r.official.name)}" do estúdio, mas ele não publica toda a condição (resolução, qualidade e FPS): essa parte é suposição nossa.`);
+  else if (d.steps) m.push('A sua meta passa do que o estúdio publica: quanto mais longe, mais margem exigimos para afirmar.');
+  for (const k of ['cpu', 'gpu']) if (r.parts && r.parts[k] && r.parts[k].cited) m.push(`${PARTE[k]}: o estúdio cita exatamente o seu modelo.`);
+  if (gs.length) m.push(`Classe ainda em revisão: ${gs.map(esc).join(' e ')}.`);
+  if (pc.disco === '0') m.push('Você não informou se o jogo fica no SSD.');
+  if ((r.unknown || []).length) m.push(`Sem classe na nossa base: ${r.unknown.map(esc).join(', ')}${pc.eq === 'n' ? '. Em notebook, a mesma peça rende diferente conforme a potência que o fabricante escolheu' : ''}.`);
+  m.push('As classes de peças são do Giro e ainda não foram calibradas com medições.');
+  return m;
+}
+function blocoMotor(pc, jogo, dicas, extraNb, oficial){
+  const r = motor(pc, jogo), m = lerMeta(), a = r.answers || { attend: 'nao_da_para_afirmar', change: [], keep: [], unsure: ['cpu', 'gpu'] }, [cls, tit] = RESP[a.attend], vazio = pc.integ && !a.keep.includes('gpu') ? 'Vídeo integrado' : PARTE.gpu;
+  const nome = k => k === 'gpu' ? (pc.integ ? 'Vídeo integrado' : PARTE.gpu) : PARTE[k];
+  const val = { cpu: pc.cpu, gpu: pc.integ ? (nomeIgpu(pc) || 'Vídeo do processador') : pc.gpu + (pc.vram ? ` · ${pc.vram} GB` : ''), ram: `${pc.ram} GB`, storage: pc.disco === 'hd' ? 'HD' : pc.disco === 'ssd' ? 'SSD' : 'Não informado' };
+  const estado = k => a.change.includes(k) ? (k === r.primary ? (r.optional ? ['sa', 'ea', 'Opcional'] : ['sr', 'er', 'Trocar primeiro']) : ['sa', 'ea', 'Também limita']) : a.keep.includes(k) || (k === 'storage' && !a.unsure.includes(k)) ? ['sv', 'ev', 'Manter'] : ['sc', 'ec', k === 'storage' ? 'Confira' : 'Sem conclusão'];
+  const lim = r.primary ? `<p><b>${nome(r.primary)}</b></p>${r.primaryReason.map(x => `<p>${esc(x)}</p>`).join('')}${a.change.length > 1 ? `<p class="sub">Depois, também pode limitar: ${a.change.slice(1).map(k => nome(k).toLowerCase()).join(', ')}.</p>` : ''}${a.unsure.some(k => k !== 'storage') ? `<p class="sub">Sem conclusão sobre: ${a.unsure.filter(k => k !== 'storage').map(k => nome(k).toLowerCase()).join(' e ')}. Pode haver outro limitador.</p>` : ''}`
+    : a.attend === 'nao_da_para_afirmar' ? `<p>Não dá para apontar um com segurança.${r.closest ? ` A peça mais perto do limite, pela nossa estimativa, é: <b>${nome(r.closest).toLowerCase()}</b>.` : ''}</p>` : `<p>Nenhum para esta meta.</p>`;
+  const troca = r.primary ? `${r.optional && r.status !== 'inconclusive' ? '<p>A troca é <b>opcional</b>: teste os ajustes grátis antes.</p>' : ''}${compraGhi(pc, jogo, r)}` : a.attend === 'nao_da_para_afirmar' ? `<p><b>Não indicamos compra sem sustentação técnica.</b> Teste os ajustes grátis e veja como o jogo roda no seu PC.</p>` : `<p><b>Nada.</b> Guarde o dinheiro.</p>`;
+  const manter = ['cpu', 'gpu', 'ram', 'storage'].filter(k => estado(k)[2] === 'Manter');
+  const gratis = [...new Set([...(r.advice || []).filter(x => r.primary || !/^Confirme/.test(x)).slice(0, 3).map(esc), ...dicas.slice(0, 3)])];
+  const conf = r.confidence ? CONF[r.confidence] : 'Insuficiente para concluir';
+  return `<div class="veredito ${cls}" id="ghi" data-st="${r.status}" data-pr="${r.primary || ''}" data-conf="${r.confidence || ''}"><small>Meu PC atende ao meu objetivo?</small><b>${tit}</b><p>${esc(jogo.nome)} em ${metaTxt(m)}</p><p>${esc(r.message)}</p><p class="sub">Confiança: <b style="display:inline;font-size:inherit">${conf}</b></p></div>
+    <div class="pecas">${['cpu', 'gpu', 'ram', 'storage'].map(k => { const [s, e, t] = estado(k); return `<div class="peca" data-peca="${k}"><i class="st ${s}"></i><div><b>${nome(k)}</b><span>${esc(val[k])}</span></div><em class="${e}">${t}</em></div>`; }).join('')}</div>
+    <div class="bloco b2" id="q-limitador"><h2>⚠️ Provável limitador</h2>${lim}</div>
+    <div class="bloco b1" id="q-gratis"><h2>✅ Faça antes (grátis)</h2><ul>${gratis.map(d => `<li>${d}</li>`).join('')}</ul></div>
+    <div class="bloco b3" id="q-trocar"><h2>🛒 O que preciso trocar?</h2>${troca}</div>
+    <div class="bloco b1" id="q-manter"><h2>👍 O que posso manter?</h2>${manter.length ? `<p>${manter.map(k => `<b>${nome(k)}</b> (${esc(val[k])})`).join(', ')}.</p>` : '<p>Ainda não dá para garantir nenhuma peça para esta meta.</p>'}</div>
+    <div class="bloco" id="q-confianca"><h2>🎯 Confiança: ${conf}</h2><ul class="confira">${porqueConf(pc, r).map(x => `<li>${x}</li>`).join('')}</ul><p class="sub">É uma estimativa editorial por classes, não uma medição nem promessa de FPS.</p></div>
+    ${extraNb}
+    <details class="bloco ajuda" id="oficial"><summary>Ver os requisitos oficiais do estúdio (referência)</summary>${oficial}</details>`;
+}
+ajustaMeta();
 
 // ================= Etapa 2: experiência (salvar, todos os jogos, compartilhar, ajuda) =================
 // Nada aqui muda a avaliação: tudo usa testa() e render(), as mesmas do teste individual.
@@ -1271,12 +1323,9 @@ function executar(modo){
 }
 
 // ---------- um jogo (diagnóstico detalhado de sempre) ----------
-function veredito(pc, jogo){
-  const { res, nivel } = testa(pc, jogo);
-  return nivel < 0 ? (res[0].r.inc ? 'Avaliação inconclusiva' : 'Abaixo do mínimo') : `Atende o nível "${res[nivel].nv.n}"`;
-}
+function veredito(pc, jogo){ const r = motor(pc, jogo); return `atende ao objetivo (${metaTxt(lerMeta())})? ${RESP[r.answers.attend][1]}`; }
 function mostraUm(pc, jogo, daGrade){
-  if ($('jogo').value !== jogo.id || daGrade){ $('jogo').value = jogo.id; preencheObj(jogo); }
+  if ($('jogo').value !== jogo.id || daGrade){ $('jogo').value = jogo.id; preencheObj(jogo); ajustaMeta(); }
   render(pc, jogo);
   if (daGrade) $('res').insertAdjacentHTML('afterbegin', `<button type="button" class="volta" id="volta">← Voltar aos meus jogos</button>`);
   $('res').insertAdjacentHTML('beforeend', blocoCompartilhar());
@@ -1291,26 +1340,20 @@ function semDados(jogo){
       || (Array.isArray(nv.gpu) && nv.gpu.length && reguaGpu(nv.gpu) == null);
 }
 const CAT = {
-  verde: { ic: '✔', txt: 'Atende o recomendado', cls: 'ev', b: 'gv' },
-  amar:  { ic: '◐', txt: 'Só o mínimo',          cls: 'ea', b: 'ga' },
-  verm:  { ic: '✖', txt: 'Abaixo do mínimo',     cls: 'er', b: 'gr' },
-  inc:   { ic: '?', txt: 'Inconclusivo',          cls: 'ec', b: 'gc' },
-  cinza: { ic: '?', txt: 'Sem dados suficientes', cls: 'ec', b: 'gc' }
+  verde: { ic: '✔', txt: 'Atende ao objetivo', cls: 'ev', b: 'gv' },
+  amar:  { ic: '◐', txt: 'Quase lá',           cls: 'ea', b: 'ga' },
+  verm:  { ic: '✖', txt: 'Abaixo do objetivo', cls: 'er', b: 'gr' },
+  inc:   { ic: '?', txt: 'Inconclusivo',       cls: 'ec', b: 'gc' }
 };
 function classifica(pc, jogo){
-  if (semDados(jogo)) return { cat: 'cinza', nivel: '' };
-  // mesma regra do diagnóstico (testa + veredito): atendido só com tudo conferido; abaixo só com peça comprovadamente abaixo;
-  // sem nada comprovadamente abaixo e com peça sem conclusão no mínimo, inconclusivo
-  const { res, nivel } = testa(pc, jogo);
-  const cat = nivel < 0 ? (res[0].r.inc ? 'inc' : 'verm') : nivel === 0 ? 'amar' : 'verde';
-  const prox = res[nivel + 1];
-  return { cat, nivel: nivel >= 0 ? res[nivel].nv.n : '', proxInc: nivel >= 0 && prox && prox.r.inc ? prox.nv.n : '' };
+  const r = motor(pc, jogo), { res, nivel } = testa(pc, jogo);
+  return { cat: { likely: 'verde', near: 'amar', below: 'verm', inconclusive: 'inc' }[r.status], est: r.status, conf: r.confidence, nivel: nivel >= 0 ? res[nivel].nv.n : '', proxInc: '' };
 }
 function mostraTodos(pc){
-  const itens = [...T.jogos].sort((a,b) => a.nome.localeCompare(b.nome, 'pt')).map(j => ({ jogo: j, ...classifica(pc, j), est: (motor(pc, j) || {}).status }));
+  const itens = [...T.jogos].sort((a,b) => a.nome.localeCompare(b.nome, 'pt')).map(j => ({ jogo: j, ...classifica(pc, j) }));
   GRADE = { pc, itens };
   FILTRO = 'todos'; $('busca').value = '';
-  $('todos-pc').textContent = resumo({ ...pc, ram: pc.ram }) + (pc.eq === 'n' ? '' : ` · estimativa para ${metaTxt(lerMeta())}`);
+  $('todos-pc').textContent = resumo({ ...pc, ram: pc.ram }) + ` · objetivo: ${metaTxt({ ...lerMeta(), rt: false })}`;
   $('todos-compart').innerHTML = blocoCompartilhar();
   $('todos').style.display = 'block';
   desenhaGrade();
@@ -1326,11 +1369,10 @@ function desenhaGrade(){
   const q = tira($('busca').value.trim());
   const lista = GRADE.itens.filter(i => (FILTRO === 'todos' || i.cat === FILTRO) && (!q || tira(i.jogo.nome).includes(q)));
   $('grade').innerHTML = lista.length ? lista.map(i => { const c = CAT[i.cat]; return `
-    <button type="button" class="jg ${c.b}" id="jg-${i.jogo.id}" data-j="${i.jogo.id}">
+    <button type="button" data-est="${i.est}" class="jg ${c.b}" id="jg-${i.jogo.id}" data-j="${i.jogo.id}">
       <b>${esc(i.jogo.nome)}</b>
       <span class="tag ${c.cls}"><i aria-hidden="true">${c.ic}</i> ${c.txt}</span>
-      ${i.nivel ? `<small>Nível atendido: ${esc(i.nivel)}${i.proxInc ? ` · "${esc(i.proxInc)}" sem conclusão` : ''}</small>` : ''}
-      ${GRADE.pc.eq === 'n' ? '' : `<small data-est="${i.est}">Estimativa: <b style="font-size:12px">${STM[i.est][1].replace('Estimativa ', '')}</b></small>`}
+      ${i.conf ? `<small>Confiança: ${CONF[i.conf].toLowerCase()}</small>` : ''}${i.nivel ? `<small>Nível oficial confirmado: ${esc(i.nivel)}</small>` : ''}
       <u>Ver detalhes ›</u>
     </button>`; }).join('') : `<p class="vazio">Nenhum jogo com esse filtro${q ? ' e essa busca' : ''}.</p>`;
 }
@@ -1355,8 +1397,8 @@ $('res').addEventListener('click', e => {
 function linkDe(pc, jogoId){
   const p = new URLSearchParams(pc.eq === 'n' ? { eq: 'nb' } : {});
   for (const [k, v] of Object.entries({ cpu: pc.cpu, gpu: pc.gpu, ram: String(pc.ram), pentes: pc.pentes, disco: pc.disco })) p.set(k, v);
-  if (jogoId){ p.set('jogo', jogoId); p.set('obj', $('obj').value); } else p.set('ver', 'todos');
-  if (pc.eq !== 'n') for (const k of Object.keys(META_OPC)) if ($('m-' + k).value !== META_PAD[k]) p.set('m' + k, $('m-' + k).value);
+  if (jogoId){ p.set('jogo', jogoId); } else p.set('ver', 'todos');
+  for (const k of Object.keys(META_OPC)) if ($('m-' + k).value !== META_PAD[k]) p.set('m' + k, $('m-' + k).value);
   const o = pc.opc || {};
   if (o.fonte && o.fonte !== '0') p.set('fonte', o.fonte);
   if (o.cooler && o.cooler !== '0') p.set('cooler', o.cooler);
@@ -1368,10 +1410,10 @@ function textoCompartilhar(){
   const pc = ATUAL, pcTxt = `${pc.eq === 'n' ? 'notebook ' : ''}${pc.cpu} + ${pc.gpu} + ${pc.ram} GB`;
   if ($('todos').style.display === 'block' && GRADE){
     const v = GRADE.itens.filter(i => i.cat === 'verde').length, m = GRADE.itens.filter(i => i.cat === 'amar').length;
-    return { link: linkDe(pc), texto: `Testei meu PC (${pcTxt}) no "Meu PC roda?" do Giro PC Gamer: atende o recomendado em ${v} de ${GRADE.itens.length} jogos e só o mínimo em ${m}. Comparação com os requisitos oficiais, sem medir FPS.` };
+    return { link: linkDe(pc), texto: `Testei meu PC (${pcTxt}) no "Meu PC roda?" do Giro PC Gamer: para ${metaTxt({ ...lerMeta(), rt: false })}, a estimativa é favorável em ${v} de ${GRADE.itens.length} jogos e fica perto em ${m}. Não é medição de FPS.` };
   }
   const jogo = T.jogos.find(j => j.id === $('jogo').value);
-  return { link: linkDe(pc, jogo.id), texto: `Testei meu PC (${pcTxt}) no "Meu PC roda?" do Giro PC Gamer. ${jogo.nome}: ${veredito(pc, jogo)}. Comparação com os requisitos oficiais, sem medir FPS.` };
+  return { link: linkDe(pc, jogo.id), texto: `Testei meu PC (${pcTxt}) no "Meu PC roda?" do Giro PC Gamer. ${jogo.nome}: ${veredito(pc, jogo)}. É uma estimativa, não medição de FPS.` };
 }
 const blocoCompartilhar = () => `<div class="compart">
   <button type="button" class="sec" data-zap>Compartilhar no WhatsApp</button>
@@ -1449,7 +1491,7 @@ $('ir-todos').addEventListener('click', () => executar('todos'));
   if (fonte !== null && !OPC.fonte.includes(fonte)) ruins.push('fonte');
   if (cooler !== null && !OPC.cooler.includes(cooler)) ruins.push('cooler');
   if (placa !== null && !PLACAS_USU[placa]) ruins.push('placa-mãe');
-  for (const k of Object.keys(META_OPC)){ const v = q.get('m' + k); if (v !== null && !META_OPC[k].includes(v)) ruins.push('meta'); }
+  for (const k of Object.keys(META_OPC)){ const v = q.get('m' + k); if (v !== null && !META_OPC[k].includes(v)) ruins.push('objetivo'); }
   $('lembrar').checked = false;
   if (ruins.length){
     const a = $('aviso-link');
@@ -1468,7 +1510,9 @@ $('ir-todos').addEventListener('click', () => executar('todos'));
   if (pentes !== null) $('pentes').value = pentes;
   if (disco !== null) $('disco').value = disco;
   if (jogo !== null){ $('jogo').value = jogo; preencheObj(jg, obj !== null ? +obj : null); }
-  for (const k of Object.keys(META_OPC)) $('m-' + k).value = q.get('m' + k) || META_PAD[k]; ajustaMeta();
+  const temMeta = Object.keys(META_OPC).some(k => q.has('m' + k));
+  if (!temMeta && jogo !== null) poeMeta(niveisSemRT(jogo)[obj !== null ? +obj : objPadrao(jg)]);
+  else { for (const k of Object.keys(META_OPC)) $('m-' + k).value = q.get('m' + k) || META_PAD[k]; ajustaMeta(); }
   $('placa').value = placa || ''; $('rev').value = ''; $('bios').value = ''; $('fonteMod').value = '';
   $('fonte').value = fonte || '0'; $('cooler').value = cooler || '0';
   $('nbModelo').value = ''; NB_SEL.forEach(k => $(k).value = q.get(k) || '0');
