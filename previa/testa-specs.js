@@ -425,7 +425,7 @@ window.TESTA_SPECS = {
     {"n":"Intel Arc A770","t":"d","vram":16},
     {"n":"Intel Arc B580","t":"d","vram":12},
     {"n":"GeForce GT 710","t":"d","vram":null,"nota":"Incluída na Etapa 4, sem índice de desempenho."},
-    {"n":"GeForce GT 730","t":"d","vram":null,"nota":"Incluída na Etapa 4, sem índice de desempenho."},
+    {"n":"GeForce GT 730","t":"d","vram":null,"nota":"Incluída na Etapa 4, sem índice de desempenho.","vramMin":1,"vramTxt":"1 ou 2 GB de VRAM, conforme a versão","url":"https://uk.pforce.nvidia.com/EN/GeForce_Desktop/Linecard/GeForce_700_Series_Linecard.pdf"},
     {"n":"GeForce GT 740","t":"d","vram":null,"nota":"Incluída na Etapa 4, sem índice de desempenho."},
     {"n":"GeForce GTX 750","t":"d","vram":null,"nota":"Incluída na Etapa 4, sem índice de desempenho."},
     {"n":"GeForce GTX 1050 3 GB","t":"d","vram":3,"nota":"Incluída na Etapa 4, sem índice de desempenho."},
