@@ -131,7 +131,7 @@ function planeja(e,game,o,A,ofertas,subir,medidoAbaixo){
   pools.cpu=filtra(M.map(y=>item(y,false)),"cpu");
   const falta=A.issues.find(i=>i.part==="cpu");
   if(!pools.cpu.length&&falta.severity==="near"&&falta.gap<.5&&!medidoAbaixo){naoCompensa.push("cpu");fora=M.filter(y=>y.ok).map(y=>y.x.name)} // placa-mãe e memória novas por tão pouco: não vale
-  else if(!pools.cpu.length){fora=M.filter(y=>y.ok).map(y=>y.x.name);kitRam=true;pools.cpu=temVideo?filtra(cpus.filter(x=>!x.nb&&PLAT.includes(x.socket)&&!M.some(y=>y.x===x)&&(x.socket!==c.socket||Array.isArray(e.supportedCpuIds))).map(x=>({x,...serve(x)})).filter(y=>y.passa&&(falta.severity==="required"||medidoAbaixo||y.x.lo>=c.lo+GANHO_PLATAFORMA-.01)).map(y=>item(y,true)),"cpu"):[];}
+  else if(!pools.cpu.length){fora=M.filter(y=>y.ok).map(y=>y.x.name);kitRam=true;pools.cpu=temVideo?filtra(cpus.filter(x=>!x.nb&&PLAT.includes(x.socket)&&!M.some(y=>y.x===x)&&(x.socket!==c.socket||Array.isArray(e.supportedCpuIds))).map(x=>({x,...serve(x)})).filter(y=>y.passa&&(falta.severity==="required"&&!medidoAbaixo||y.x.lo>=c.lo+GANHO_PLATAFORMA-.01)).map(y=>item(y,true)),"cpu"):[];}
  }
  if(partes.includes("ram")&&!(kitRam&&pools.cpu?.length)){
   const D=+e.ddr,v=[3,4,5].includes(D)?cabe(D,Math.max(t.ram,e.ram||0)):null;
