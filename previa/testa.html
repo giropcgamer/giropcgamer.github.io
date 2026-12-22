@@ -199,6 +199,7 @@
     <div>
       <label for="obj">Quero chegar em <small>(níveis publicados pelo estúdio)</small></label>
       <select id="obj"></select>
+      <p class="sub" id="obj-cond" aria-live="polite" style="margin:6px 2px 0;font-size:13.5px;color:var(--sub)"></p>
     </div>
     <details class="opc" id="opc">
       <summary>Detalhes opcionais (melhoram a recomendação de compra)</summary>
@@ -281,7 +282,7 @@
   <section id="res" aria-live="polite"></section>
 
   <p class="aviso">Isto compara o seu PC com os requisitos oficiais de cada jogo, na resolução e na qualidade que o estúdio informa em cada nível (quando ele informa). Não é medição de FPS.</p>
-  <p class="fontes">Como a conta é feita: memória, VRAM e armazenamento são comparados com o que o estúdio publica (Steam, Epic Games, Riot Games e páginas dos jogos). Processador e placa de vídeo só são confirmados quando o estúdio cita o seu modelo exato. Comparar modelos diferentes volta quando a nossa própria base de testes estiver pronta. Especificações de notebook (vídeo integrado, potência, memória, TGP e VRAM): páginas oficiais da Intel, AMD e NVIDIA, consultadas em 21/12/2026. O que não dá pra provar aparece como "sem conclusão". Dados de <span id="atual"></span>.</p>
+  <p class="fontes">Como a conta é feita: memória, VRAM e armazenamento são comparados com o que o estúdio publica (Steam, Epic Games, Riot Games e páginas dos jogos). Processador e placa de vídeo só são confirmados quando o estúdio cita o seu modelo exato. Comparar modelos diferentes depende de medições próprias, que virão no futuro com o Giro Benchmark. Especificações de notebook (vídeo integrado, potência, memória, TGP e VRAM): páginas oficiais da Intel, AMD e NVIDIA, consultadas em 21/12/2026. O que não dá pra provar aparece como "sem conclusão". Dados de <span id="atual"></span>.</p>
 </main>
 <footer><div class="wrap"><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games<small class="afil" style="display:block;margin:10px auto 0;max-width:640px;font-size:11px;line-height:1.5;opacity:.75;font-weight:400">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Como Associado da Amazon, recebo por compras qualificadas.</small></div></footer>
 
@@ -345,14 +346,25 @@ $('jogo').innerHTML = [...T.jogos].sort((a,b)=>a.nome.localeCompare(b.nome,'pt')
 $('atual').textContent = T.atualizado;
 // objetivo: níveis publicados do jogo; padrão = Recomendado quando existe
 const objPadrao = j => { const i = j.niveis.findIndex(n => /^Recomendado/i.test(n.n)); return i >= 0 ? i : Math.min(1, j.niveis.length - 1); };
+// resolução, qualidade, Ray Tracing e FPS que o próprio estúdio publica no nível (nunca preenchidos por nós)
+function condTxt(nv){
+  const c = nv.cond; if (!c) return '';
+  return [c.res, c.q && 'qualidade ' + c.q, c.fps && c.fps + ' FPS', c.rt && 'Ray Tracing ' + c.rt, c.up].filter(Boolean).join(' · ');
+}
+function mostraCond(){
+  const j = jogoSel(), nv = j.niveis[objIdx(j)], c = nv.cond || {}, falta = [!c.res && 'resolução', !c.q && 'qualidade gráfica', !c.fps && 'meta de FPS', !c.rt && 'Ray Tracing'].filter(Boolean);
+  $('obj-cond').textContent = (nv.cond ? `Neste nível, o estúdio publica: ${condTxt(nv)}. ` : '') + (falta.length ? `O estúdio não informa ${falta.length > 1 ? falta.slice(0, -1).join(', ') + ' nem ' + falta[falta.length - 1] : falta[0]} neste nível.` : '');
+}
 function preencheObj(j, idx){
-  $('obj').innerHTML = j.niveis.map((n, i) => `<option value="${i}">${esc(n.n)}</option>`).join('');
+  $('obj').innerHTML = j.niveis.map((n, i) => `<option value="${i}">${esc(n.n)}${n.cond && n.cond.res && !n.n.includes('(') ? ' (' + esc([n.cond.res, 'qualidade ' + n.cond.q, n.cond.fps + ' FPS'].join(', ')) + ')' : ''}</option>`).join('');
   $('obj').value = String(idx != null && idx >= 0 && idx < j.niveis.length ? idx : objPadrao(j));
+  if ($('jogo').value === j.id) mostraCond();
 }
 function objIdx(j){ const v = +$('obj').value; return Number.isInteger(v) && v >= 0 && v < j.niveis.length && $('obj').options.length === j.niveis.length ? v : objPadrao(j); }
 const jogoSel = () => T.jogos.find(x => x.id === $('jogo').value);
 preencheObj(jogoSel());
 $('jogo').addEventListener('change', () => preencheObj(jogoSel()));
+$('obj').addEventListener('change', mostraCond);
 if (window.TESTA_REC && TESTA_REC.placasUsuario) $('l-placa').innerHTML = Object.keys(TESTA_REC.placasUsuario).map(n => `<option value="${esc(n)}">`).join('');
 
 // sem índice em uso, processador e placa só são confirmados por citação exata do estúdio (nunca "atende" nem "abaixo" por falta de dado)
@@ -600,7 +612,7 @@ function passoPlacaCitada(pc, nv, jogo){
   const i = jogo.niveis.indexOf(nv);
   const nomes = new Set(jogo.niveis.slice(i).flatMap(n => [...(Array.isArray(n.gpu) ? n.gpu : []), ...((n.cita && n.cita.gpu) || [])]));
   const ps = R ? R.pecas.gpu.filter(p => nomes.has(p.chave) && GPU.get(p.chave) && GPU.get(p.chave).v >= nv.vram && GPU.get(p.chave).v > (pc.vram || 0)) : [];
-  const fim = `<p class="sub">Só mostramos placa que o próprio estúdio cita, porque ainda não comparamos modelos diferentes. Outras com ${nv.vram} GB ou mais podem servir: veja os <a href="/produtos.html">produtos validados</a> do canal.</p>`;
+  const fim = !ps.length ? `<p class="sub">Não indicamos um modelo aqui: nenhuma placa do nosso catálogo é citada pelo estúdio neste nível, e ainda não comparamos modelos diferentes. Se for trocar, procure ${nv.vram} GB de VRAM ou mais e confira os requisitos. Veja também os <a href="/produtos.html">produtos validados</a> do canal.</p>` : `<p class="sub">Só mostramos placa que o próprio estúdio cita, porque ainda não comparamos modelos diferentes. Outras com ${nv.vram} GB ou mais podem servir: veja os <a href="/produtos.html">produtos validados</a> do canal.</p>`;
   const W = +(pc.opc && pc.opc.fonte) || 0;
   return ps.map(p => cartao3({ ...p, modelo: `Modelo da consulta: ${p.modelo} (${p.sku})`, extra: `${GPU.get(p.chave).v} GB de VRAM`,
     porque: `O estúdio cita a ${esc(p.nome)} nos requisitos de ${esc(jogo.nome)}, e ela tem a VRAM pedida. Não comparamos o desempenho dela com o da sua ${esc(pc.gpu)}.`,
@@ -844,7 +856,7 @@ function textoCita(pc, r, jogo){
 }
 // por que uma peça ficou sem conclusão (texto para o bloco "Sem conclusão")
 const listaOu = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' ou ' + a[a.length - 1] : a[0];
-const BASE_TXT = 'Ainda não comparamos modelos diferentes: estamos montando a nossa própria base de testes.';
+const BASE_TXT = 'Ainda não comparamos modelos diferentes, então não dá pra dizer se essa peça fica acima ou abaixo.';
 function porqueInc(k, pc, nv){
   if (k === 'gpu' && ambigua(pc, nv)) return `<b>Placa de vídeo:</b> ${esc(ambigua(pc, nv))}. Por isso não dá pra confirmar se a ${esc(pc.gpu)} atende o "${esc(nv.n)}".`;
   if (k === 'cpu' && SEM_IDX.cpu) return `<b>Processador:</b> o estúdio cita ${esc(listaOu(nv.cpu))}, e o seu é o ${esc(pc.cpu)}. ${BASE_TXT}`;
@@ -1027,7 +1039,7 @@ function render(pc, jogo){
   const extraNb = nb ? notaNotebook(pc) : '';
 
   $('res').innerHTML = `
-    <div class="veredito ${cls}"><small>${esc(jogo.nome)} · requisitos oficiais</small><b>${esc(tit)}</b><p>${esc(sub)}</p></div>
+    <div class="veredito ${cls}"><small>${esc(jogo.nome)} · compatibilidade com os requisitos oficiais</small><b>${esc(tit)}</b><p>${esc(sub)}</p></div>
     <div class="pecas">${linhas.map(([n,v,[s,e,t]]) => `<div class="peca"><i class="st ${s}"></i><div><b>${n}</b><span>${esc(v)}</span></div><em class="${e}">${t}</em></div>`).join('')}</div>
     <div class="bloco b1"><h2>✅ Faça já (grátis)</h2><ul>${dicas.slice(0,3).map(d=>`<li>${d}</li>`).join('')}</ul></div>
     <div class="bloco b2"><h2>⚠️ Provável limitador</h2>${g && incMostra.length ? limitadorParcial(g, resto, incMostra, pc)
@@ -1036,6 +1048,7 @@ function render(pc, jogo){
       : topo ? `<p>Nenhum frente aos requisitos: todas as peças atendem o nível mais alto que o estúdio publica.</p>` : `<p>Nenhum para o objetivo escolhido ("${esc(nv.n)}"): todas as peças atendem.</p>`}
       ${textoCita(pc, meta ? res[nivel].r : r, jogo)}${nv.nota ? `<p class="sub">${esc(nv.nota)}</p>` : ''}${jogo.obs ? `<p class="sub">${esc(jogo.obs)}</p>` : ''}</div>
     ${blocoInc}${extraNb}
+    <div class="bloco" id="desemp"><h2>📊 Desempenho esperado</h2><p>${nv.cond && nv.cond.fps ? `A meta que o estúdio publica para o "${esc(nv.n)}" é: <b>${esc(condTxt(nv))}</b>. É a meta dele, não uma medição do seu PC.` : `O estúdio não publica meta de FPS para o "${esc(nv.n)}".`}</p><p class="sub">Atender aos requisitos não garante um FPS. Não estimamos FPS, porcentagem de gargalo nem ganho com troca de peça. Medições próprias virão no futuro, com o Giro Benchmark.</p></div>
     <div class="bloco b3"><h2>🛒 ${soInc ? 'Alternativas, se quiser trocar' : passos.length && SEM_CONCL ? 'O que dá pra melhorar' : varias ? 'Upgrades necessários — Ordem de prioridade' : passos.length ? 'Se for trocar, troque só isto' : 'O que comprar'}</h2><p class="sub">Objetivo: ${esc(nv.n)}</p>${troca}</div>
     <p class="fontes">Requisitos de ${esc(jogo.nome)}: ${esc(jogo.fonte)}. Níveis: ${jogo.niveis.map(n=>esc(n.n)).join(' · ')}.</p>`;
   $('res').style.display = 'block';
