@@ -1230,6 +1230,7 @@
  "fontes": {
   "youtube": {
    "nome": "YouTube",
+   "via": "api",
    "situacao": "atualizado",
    "motivo": "",
    "ultima_boa": "2026-12-23T13:02:29-03:00",
@@ -1239,6 +1240,7 @@
   },
   "youtube_comentarios": {
    "nome": "Comentários do YouTube",
+   "via": "api",
    "situacao": "atualizado",
    "motivo": "",
    "ultima_boa": "2026-12-23T13:02:29-03:00",
@@ -1248,6 +1250,7 @@
   },
   "instagram": {
    "nome": "Instagram",
+   "via": "api",
    "situacao": "atualizado",
    "motivo": "",
    "ultima_boa": "2026-12-23T13:02:34-03:00",
@@ -1257,6 +1260,7 @@
   },
   "instagram_comentarios": {
    "nome": "Comentários do Instagram",
+   "via": "api",
    "situacao": "atualizado",
    "motivo": "",
    "ultima_boa": "2026-12-23T13:02:31-03:00",
@@ -1266,6 +1270,7 @@
   },
   "direct": {
    "nome": "Mensagens do Instagram",
+   "via": "api",
    "situacao": "parcial",
    "motivo": "a API não informa 'não lida' nem a pasta Pedidos; mostro as conversas em que a outra pessoa falou por último",
    "ultima_boa": "2026-12-23T13:02:55-03:00",
@@ -1275,6 +1280,7 @@
   },
   "anuncios": {
    "nome": "Anúncios",
+   "via": "api",
    "situacao": "atualizado",
    "motivo": "",
    "ultima_boa": "2026-12-23T13:02:33-03:00",
@@ -1284,6 +1290,7 @@
   },
   "tiktok": {
    "nome": "TikTok",
+   "via": "api",
    "situacao": "atualizado",
    "motivo": "",
    "ultima_boa": "2026-12-23T13:02:33-03:00",
@@ -1293,6 +1300,7 @@
   },
   "tiktok_comentarios": {
    "nome": "Comentários do TikTok",
+   "via": "api",
    "situacao": "atualizado",
    "motivo": "",
    "ultima_boa": "2026-12-23T13:02:35-03:00",
@@ -1302,15 +1310,17 @@
   },
   "mercadolivre": {
    "nome": "Mercado Livre",
-   "situacao": "indisponivel",
+   "via": "chrome",
+   "situacao": "desatualizado",
    "motivo": "a extensão do Chrome não respondeu",
-   "ultima_boa": null,
+   "ultima_boa": "2026-12-22T11:14:00-03:00",
    "registros": null,
    "segundos": 25.3,
    "tentativas": 1
   },
   "kabum": {
    "nome": "KaBuM!",
+   "via": "api",
    "situacao": "atualizado",
    "motivo": "",
    "ultima_boa": "2026-12-23T13:02:29-03:00",
@@ -1320,6 +1330,7 @@
   },
   "amazon": {
    "nome": "Amazon",
+   "via": "chrome",
    "situacao": "atualizado",
    "motivo": "lido na tela da Amazon em 23/12 às 13:02",
    "ultima_boa": "2026-12-23T13:02:28-03:00",
@@ -1419,7 +1430,7 @@
   "TikTok": "2026-12-23T13:02"
  },
  "cc": {
-  "versao": "prévia 23/12 13:11",
+  "versao": "prévia 23/12 14:17",
   "automatica": "",
   "series": {
    "YouTube": [
