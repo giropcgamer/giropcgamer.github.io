@@ -1,6 +1,12 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "UpMoeP7TfUY",
+  "titulo": "Seu monitor de 144 Hz pode estar rodando a 60",
+  "data": "2026-12-22",
+  "tipo": "short"
+ },
+ {
   "yt": "gYIHLRV2SsY",
   "titulo": "Qual peça trocar primeiro? Seu PC já mostra",
   "data": "2026-12-21",
