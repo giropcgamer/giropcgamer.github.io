@@ -23,7 +23,12 @@ export function entrada(pc, jogo, meta, placas = {}){
   if (pm && pm.cpus && Object.keys(pm.cpus).length) e.supportedCpuIds = Object.keys(pm.cpus).filter(n => pm.cpus[n].suporta === true && CPU_ID[n]).map(n => CPU_ID[n]);
   return e;
 }
-export const valido = (hoje = new Date().toISOString().slice(0, 10)) => hoje <= OFERTAS.validade;
+// catálogo (testa-recomenda.js) e ofertas saem sempre em par; se o navegador tiver um novo e outro velho, não há compra até os dois baterem
+export const assinatura = R => [R.consultado,...['gpu','cpu'].map(k=>R.pecas[k].map(p=>p.chave).join()),R.pecas.mobo.map(p=>p.nome).join(),Object.keys(R.pecas.ram).filter(k=>R.pecas.ram[k]).join(),R.pecas.cooler?.nome,R.pecas.psu.map(p=>p.w).join()].join('|');
+let PAR = true;
+export const pareia = R => PAR = !!R && assinatura(R) === OFERTAS.par;
+export const emPar = () => PAR;
+export const valido = (hoje = new Date().toISOString().slice(0, 10)) => PAR && hoje <= OFERTAS.validade;
 const SOQ = e => (cpus.find(c => c.id === e.cpu) || {}).socket || '';
 export function chaveKit(e, precisa, opc = {}){
   const s = SOQ(e), am = /^AM/.test(s), lga = /LGA1(70|85)/.test(s), cx = opc.cooler === 'caixa';
