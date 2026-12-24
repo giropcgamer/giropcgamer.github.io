@@ -212,10 +212,9 @@
       <label>Seu objetivo</label>
       <div class="duas"><div><label for="m-res"><small>Resolução</small></label><select id="m-res"><option value="720">720p</option><option value="1080" selected>1080p (Full HD)</option><option value="1440">1440p (Quad HD)</option><option value="2160">2160p (4K)</option></select></div>
       <div><label for="m-q"><small>Qualidade gráfica</small></label><select id="m-q"><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto" selected>Alto</option><option value="ultra">Ultra</option><option value="performance">Modo Performance</option></select></div></div>
-      <div class="duas" style="margin-top:10px"><div><label for="m-fps"><small>FPS desejado</small></label><select id="m-fps"><option value="30">30 FPS</option><option value="60" selected>60 FPS</option><option value="120">120 FPS</option><option value="144">144 FPS</option><option value="165">165 FPS</option><option value="240">240 FPS</option><option value="360">360 FPS</option></select></div>
+      <div class="duas" style="margin-top:10px"><div><label for="m-fps"><small>FPS desejado</small></label><select id="m-fps"><option value="30">30 FPS</option><option value="60" selected>60 FPS</option><option value="120">120 FPS</option><option value="144">144 FPS</option><option value="240">240 FPS (Competitivo)</option><option value="360">360 FPS (Competitivo)</option></select></div>
       <div><label for="m-rt"><small>Ray Tracing (Cyberpunk, Witcher 3 e Spider-Man)</small></label><select id="m-rt"><option value="0" selected>Desligado</option><option value="1">Ligado</option></select></div></div>
-      <div class="duas" style="margin-top:10px"><div><label for="m-modo"><small>Tipo de FPS</small></label><select id="m-modo"><option value="nativo" selected>Nativo (sem truque)</option><option value="up">Com reescala (DLSS, FSR, XeSS)</option><option value="fg">Com geração de quadros</option></select></div>
-      <div><label for="m-comp"><small>Modo competitivo</small></label><select id="m-comp"><option value="0" selected>Não</option><option value="1">Sim: quero FPS estável</option></select></div></div>
+      <div style="margin-top:10px"><label for="m-modo"><small>Tipo de FPS</small></label><select id="m-modo"><option value="nativo" selected>Nativo (sem truque)</option><option value="up">Com reescala (DLSS, FSR, XeSS)</option><option value="fg">Com geração de quadros</option></select><p class="sub" id="fps-competitivo-nota" hidden style="font-size:13px;margin-top:4px">Nesta meta competitiva, a geração de quadros não conta: priorizamos FPS reais e menor latência.</p></div>
       <div style="margin-top:10px"><label for="m-atual"><small>FPS que você tem hoje neste jogo (opcional)</small></label><input id="m-atual" type="number" inputmode="numeric" min="5" max="1000" step="1" placeholder="Ex.: 75"><p class="sub" style="font-size:13px;margin-top:4px">Vale só se foi medido neste PC, com a resolução, a qualidade e o tipo de FPS escolhidos acima.</p></div>
       <p class="sub" id="peso" style="font-size:13px;margin-top:8px"></p>
       <details class="opc" style="margin-top:10px"><summary>Usar um nível do estúdio como objetivo</summary><div id="atalhos"></div><p class="sub" id="atalhos-nota" style="font-size:13px;margin-top:8px"></p></details>
@@ -1119,8 +1118,8 @@ function notaNotebook(pc){
 GHI.pareia(window.TESTA_REC);
 const PARTE = { cpu: 'Processador', gpu: 'Placa de vídeo', ram: 'Memória RAM', storage: 'Armazenamento' };
 const QTXT = { baixo: 'Baixo', medio: 'Médio', alto: 'Alto', ultra: 'Ultra', performance: 'Performance' }, RTXT = { 720: '720p', 1080: '1080p', 1440: '1440p', 2160: '4K' };
-const META_OPC = { res: ['720', '1080', '1440', '2160'], q: Object.keys(QTXT), fps: ['30', '60', '120', '144', '165', '240', '360'], rt: ['0', '1'], modo: ['nativo', 'up', 'fg'], comp: ['0', '1'] };
-const META_PAD = { res: '1080', q: 'alto', fps: '60', rt: '0', modo: 'nativo', comp: '0' }, QORD = { performance: 0, baixo: 0, medio: 1, alto: 2, ultra: 3 };
+const META_OPC = { res: ['720', '1080', '1440', '2160'], q: Object.keys(QTXT), fps: ['30', '60', '120', '144', '240', '360'], rt: ['0', '1'], modo: ['nativo', 'up', 'fg'] };
+const META_PAD = { res: '1080', q: 'alto', fps: '60', rt: '0', modo: 'nativo' }, QORD = { performance: 0, baixo: 0, medio: 1, alto: 2, ultra: 3 };
 const MODOTXT = { nativo: '', up: ', com reescala', fg: ', com geração de quadros' }, PESOTXT = { leve: 'Leve', moderado: 'Moderado', pesado: 'Pesado' };
 const minu = s => s.toLowerCase().replace(' ram', ' RAM');
 const RESP = { sim: ['ok', 'Sim'], provavelmente: ['ok', 'Sim, provavelmente'], quase: ['meio', 'Quase'], provavelmente_nao: ['ruim', 'Provavelmente não'], nao_da_para_afirmar: ['inc', 'Não dá para afirmar'],
@@ -1130,17 +1129,21 @@ const CATG = { desempenho: ['Desempenho', 'aumentar FPS'], fluidez: ['Fluidez', 
 const etq = c => `<span class="catg catg-${c}">${CATG[c][0]}</span>`;
 const CONF = { alta: 'Alta', media: 'Média', baixa: 'Baixa', informada: 'Baseada no FPS que você informou' };
 const fpsAtual = () => { const v = Math.round(+String($('m-atual').value).replace(',', '.')); return v >= 5 && v <= 1000 ? v : null; };
-const lerMeta = () => ({ res: $('m-res').value, q: $('m-q').value, fps: $('m-fps').value, rt: $('m-rt').value === '1', modo: $('m-modo').value, comp: $('m-comp').value === '1' });
+// 165 fica apenas como ponto interno de interpolação; links antigos migram para 144.
+const fpsMeta = f => String(f) === '165' ? '144' : String(f);
+const fpsCompetitivo = f => ['240', '360'].includes(String(f));
+const lerMeta = () => ({ res: $('m-res').value, q: $('m-q').value, fps: $('m-fps').value, rt: $('m-rt').value === '1', modo: $('m-modo').value, comp: fpsCompetitivo($('m-fps').value) });
 const metaTxt = m => `${RTXT[m.res]}, ${QTXT[m.q]}, ${m.fps} FPS${m.rt ? ', com Ray Tracing' : ''}${MODOTXT[m.modo] || ''}${m.comp ? ', competitivo' : ''}`;
 const niveisSemRT = id => GHI.niveisDe(id).filter(l => !l.rt && META_OPC.fps.includes(String(l.fps)));
 const noSite = id => T.jogos.find(j => j.id === id).niveis.length;
-function poeMeta(l){ $('m-res').value = String(l.resolution); $('m-q').value = l.preset; $('m-fps').value = String(l.fps); $('m-rt').value = l.rt ? '1' : '0'; $('m-modo').value = l.modo || 'nativo'; $('m-comp').value = '0'; $('m-atual').value = ''; ajustaMeta(); }
+function poeMeta(l){ $('m-res').value = String(l.resolution); $('m-q').value = l.preset; $('m-fps').value = fpsMeta(l.fps); $('m-rt').value = l.rt ? '1' : '0'; $('m-modo').value = l.modo || 'nativo'; $('m-atual').value = ''; ajustaMeta(); }
 // uma meta só: o nível oficial de referência é derivado dela, nunca escolhido à parte
 function ajustaMeta(){
   const id = $('jogo').value, perf = GHI.temPerf(id), rt = GHI.temRT(id), jg = GHI.jogoDe(id), cp = !!jg.perfil.comp, op = [...$('m-q').options].find(o => o.value === 'performance');
   op.hidden = op.disabled = !perf; if (!perf && $('m-q').value === 'performance') $('m-q').value = 'baixo';
   $('m-rt').disabled = !rt; if (!rt) $('m-rt').value = '0';
-  $('m-comp').disabled = !cp; if (!cp) $('m-comp').value = '0';
+  const competitivo = cp && fpsCompetitivo($('m-fps').value), fg = [...$('m-modo').options].find(o => o.value === 'fg');
+  fg.disabled = competitivo; $('fps-competitivo-nota').hidden = !competitivo; if (competitivo && $('m-modo').value === 'fg') { $('m-modo').value = 'up'; $('m-atual').value = ''; }
   $('peso').innerHTML = `Exigência de ${esc(jogoSel().nome)}: <b>${PESOTXT[jg.peso]}</b>${cp ? ' · tem perfil <b>competitivo</b>' : ''}. É uma referência geral: o peso real muda com a resolução, a qualidade e o FPS que você escolher. ${esc(jg.perfil.nota)}${jg.perfil.lim ? ` <b>${esc(jg.perfil.lim[1])}</b>` : ''}`;
   const m = lerMeta(), ls = niveisSemRT(id).slice(0, noSite(id)), k = ls.findIndex(l => +m.res <= l.resolution && QORD[m.q] <= QORD[l.preset] && +m.fps <= l.fps);
   $('obj').value = String(k < 0 ? ls.length - 1 : k);
@@ -1148,7 +1151,7 @@ function ajustaMeta(){
   $('atalhos-nota').textContent = GHI.niveisDe(id).some(l => l.ass) ? '* O estúdio não publica toda a condição desse nível. Preenchemos com uma suposição, e a confiança da avaliação diminui.' : 'Condições publicadas pelo estúdio.';
 }
 $('atalhos').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b){ limpaSaida(); poeMeta(GHI.niveisDe($('jogo').value)[+b.dataset.n]); } });
-['m-res', 'm-q', 'm-fps', 'm-rt', 'm-modo', 'm-comp'].forEach(i => $(i).addEventListener('change', ajustaMeta));
+['m-res', 'm-q', 'm-fps', 'm-rt', 'm-modo'].forEach(i => $(i).addEventListener('change', ajustaMeta));
 $('jogo').addEventListener('change', ajustaMeta);
 // o FPS medido só vale para o jogo e a imagem em que foi medido
 ['jogo', 'm-res', 'm-q', 'm-rt', 'm-modo'].forEach(i => $(i).addEventListener('change', () => { $('m-atual').value = ''; }));
@@ -1156,7 +1159,7 @@ $('jogo').addEventListener('change', ajustaMeta);
 ['cpu', 'gpu', 'ram', 'pentes', 'disco', 'tgp'].filter(i => $(i)).forEach(i => $(i).addEventListener('change', () => { $('m-atual').value = ''; }));
 $('s-usar').addEventListener('click', () => { $('m-atual').value = ''; });
 // a mesma meta vale para um jogo ou para todos; o que não existe no jogo é desligado só para ele. O FPS medido vale só para o jogo escolhido.
-const motor = (pc, jogo, todos) => { const m = lerMeta(); if (!GHI.temRT(jogo.id)) m.rt = false; if (m.q === 'performance' && !GHI.temPerf(jogo.id)) m.q = 'baixo'; if (!todos && jogo.id === $('jogo').value) m.atual = fpsAtual(); return GHI.avalia(pc, jogo.id, m, PLACAS_USU); };
+const motor = (pc, jogo, todos) => { const m = lerMeta(); m.comp = m.comp && !!GHI.jogoDe(jogo.id).perfil.comp; if (!GHI.temRT(jogo.id)) m.rt = false; if (m.q === 'performance' && !GHI.temPerf(jogo.id)) m.q = 'baixo'; if (!todos && jogo.id === $('jogo').value) m.atual = fpsAtual(); return GHI.avalia(pc, jogo.id, m, PLACAS_USU); };
 const soAf = p => ({ ...p, ml: /meli\.la/.test(p.ml || '') ? p.ml : null });
 const lojasGhi = p => { p = soAf(p); return `<div class="btns">${p.amz ? btn(p.amz, 'amz') : ''}${p.ml ? btn(p.ml, 'ml') : ''}${p.kb ? btn(p.kb, 'kb') : ''}</div>`; };
 const cardGhi = (o, selo, nome, modelo, confira, p, junto, resta) => `<div class="prod" data-ghi="${esc(o.id)}"><div class="selos"><span class="selo${selo[1]}">${selo[0]}</span></div><b>${esc(nome)}</b>${modelo ? `<p class="modelo">${modelo}</p>` : ''}${o.excecao ? `<p class="limite"><b>Ganho pequeno, indicado por exceção:</b> pela estimativa, chega ao objetivo sem perder VRAM. ${o.excecao === 'economia' ? 'A peça de ganho maior custa mais de 25% a mais.' : 'Nenhuma peça de ganho maior da nossa consulta se encaixa neste objetivo.'} Teste antes os ajustes grátis.</p>` : ''}${o.edge ? '<p class="limite"><b>No limite:</b> fica na divisa do que estimamos para o objetivo, sem folga. Não dá para garantir. Se puder, espere um teste desse jogo com essa peça.</p>' : ''}<ul class="confira">${confira.filter(Boolean).map(c => `<li>${c}</li>`).join('')}</ul>${resta.length ? `<p>Mesmo depois desta troca, ainda pode limitar: ${resta.map(x => minu(PARTE[x])).join(', ')}.</p>` : ''}${p ? lojasGhi(p) : ''}${junto.map(j => `<div class="junto"><b>${j.rot}</b> ${esc(j.nome)}${j.obs ? `<p>${j.obs}</p>` : ''}${lojasGhi(j)}</div>`).join('')}<p class="lojas-seg">Você compra direto no site da loja. Confira se o anúncio é o mesmo modelo.</p></div>`;
@@ -1240,7 +1243,7 @@ function blocoMotor(pc, jogo, dicas, extraNb, oficial){
   const manter = ['cpu', 'gpu', 'ram', 'storage'].filter(k => estado(k)[2] === 'Manter');
   const gratis = [...new Set([...(r.advice || []).filter(x => r.primary || !/^Confirme/.test(x)).slice(0, r.pertinho ? 7 : 5).map(esc), ...(r.conflito || r.pertinho ? [] : dicas.slice(0, 2))])];
   const conf = r.confidence ? CONF[r.confidence] : 'Insuficiente para concluir', titulo = tituloDe(R0);
-  return `<div class="veredito ${cls}" id="ghi" data-st="${R0.status}" data-pr="${R0.primary || ''}" data-at="${(R0.answers || a).attend}" data-conf="${r.confidence || ''}"><small>Meu PC atende ao meu objetivo?</small><b>${titulo}</b><p>${esc(jogo.nome)} em ${metaTxt({ ...m, rt: m.rt && GHI.temRT(jogo.id) })} · jogo ${PESOTXT[jg.peso].toLowerCase()}${jg.perfil.comp ? ', competitivo' : ''}</p>${L ? `<p><b style="display:inline;font-size:inherit">Avaliamos a meta de ${metaL}:</b> ${RESP[R0.answers.naMeta][1].toLowerCase()}.</p>` : ''}<p>${esc(r.message)}</p>${(r.notas || []).map(n => `<p class="nota">${esc(n)}</p>`).join('')}<p class="sub">Confiança: <b style="display:inline;font-size:inherit">${conf}</b></p>${L ? `<button type="button" class="sec" data-meta-fps="${L.avaliado}">Usar ${metaL} como objetivo</button>` : ''}</div>
+  return `<div class="veredito ${cls}" id="ghi" data-st="${R0.status}" data-pr="${R0.primary || ''}" data-at="${(R0.answers || a).attend}" data-conf="${r.confidence || ''}"><small>Meu PC atende ao meu objetivo?</small><b>${titulo}</b><p>${esc(jogo.nome)} em ${metaTxt({ ...m, comp: !!r.avaliado?.comp, rt: m.rt && GHI.temRT(jogo.id) })} · jogo ${PESOTXT[jg.peso].toLowerCase()}${jg.perfil.comp ? ', competitivo' : ''}</p>${L ? `<p><b style="display:inline;font-size:inherit">Avaliamos a meta de ${metaL}:</b> ${RESP[R0.answers.naMeta][1].toLowerCase()}.</p>` : ''}<p>${esc(r.message)}</p>${(r.notas || []).map(n => `<p class="nota">${esc(n)}</p>`).join('')}<p class="sub">Confiança: <b style="display:inline;font-size:inherit">${conf}</b></p>${L ? `<button type="button" class="sec" data-meta-fps="${L.avaliado}">Usar ${metaL} como objetivo</button>` : ''}</div>
     <div class="pecas">${['cpu', 'gpu', 'ram', 'storage'].map(k => { const [s, e, t] = estado(k); return `<div class="peca" data-peca="${k}"><i class="st ${s}"></i><div><b>${nome(k)}</b><span>${esc(val[k])}</span></div><em class="${e}">${t}</em></div>`; }).join('')}</div>
     <div class="bloco b2" id="q-limitador"><h2>⚠️ Provável limitador</h2>${etq(cat)}<div data-cat="fps">${fpsOk ? '<p><b>Para desempenho em FPS, não identificamos necessidade de trocar processador, placa de vídeo ou memória.</b></p>' : ''}${lim}${ate}</div>${tDisco ? `<div data-cat="disco">${etq('fluidez')}${tDisco}</div>` : ''}</div>
     <div class="bloco b1" id="q-gratis"><h2>✅ Faça antes (grátis)</h2><ul>${gratis.map(d => `<li>${d}</li>`).join('')}</ul></div>
@@ -1250,7 +1253,7 @@ function blocoMotor(pc, jogo, dicas, extraNb, oficial){
     ${extraNb}
     <details class="bloco ajuda" id="oficial"><summary>Ver os requisitos oficiais do estúdio (referência)</summary>${oficial}</details>`;
 }
-$('res').addEventListener('click', e => { const b = e.target.closest('[data-meta-fps]'); if (!b) return; $('m-fps').value = b.dataset.metaFps; ajustaMeta(); mostraUm(ATUAL, T.jogos.find(j => j.id === $('jogo').value), !!document.getElementById('volta')); });
+$('res').addEventListener('click', e => { const b = e.target.closest('[data-meta-fps]'); if (!b) return; $('m-fps').value = fpsMeta(b.dataset.metaFps); ajustaMeta(); mostraUm(ATUAL, T.jogos.find(j => j.id === $('jogo').value), !!document.getElementById('volta')); });
 ajustaMeta();
 
 // ================= Etapa 2: experiência (salvar, todos os jogos, compartilhar, ajuda) =================
@@ -1517,7 +1520,7 @@ $('pedido-ir').onclick = async () => {
 };
 
 // resultado antigo some quando qualquer campo muda: nada de diagnóstico de outro PC na tela
-['cpu','gpu','ram','pentes','disco','jogo','obj','placa','rev','bios','fonte','fonteMod','cooler','nbModelo','tgp','memCfg','ssdSlot','ssdTipo','m-res','m-q','m-fps','m-rt','m-modo','m-comp','m-atual'].forEach(id => $(id).addEventListener('input', () => {
+['cpu','gpu','ram','pentes','disco','jogo','obj','placa','rev','bios','fonte','fonteMod','cooler','nbModelo','tgp','memCfg','ssdSlot','ssdTipo','m-res','m-q','m-fps','m-rt','m-modo','m-atual'].forEach(id => $(id).addEventListener('input', () => {
   if ($('res').style.display === 'block' || $('todos').style.display === 'block') limpaSaida();
 }));
 
@@ -1551,7 +1554,7 @@ $('ir-todos').addEventListener('click', () => executar('todos'));
   if (fonte !== null && !OPC.fonte.includes(fonte)) ruins.push('fonte');
   if (cooler !== null && !OPC.cooler.includes(cooler)) ruins.push('cooler');
   if (placa !== null && !PLACAS_USU[placa]) ruins.push('placa-mãe');
-  for (const k of Object.keys(META_OPC)){ const v = q.get('m' + k); if (v !== null && !META_OPC[k].includes(v)) ruins.push('objetivo'); }
+  for (const k of Object.keys(META_OPC)){ const v = q.get('m' + k); if (v !== null && !META_OPC[k].includes(v) && !(k === 'fps' && v === '165')) ruins.push('objetivo'); }
   { const v = q.get('matual'); if (v !== null && !(/^\d{1,4}$/.test(v) && +v >= 5 && +v <= 1000)) ruins.push('FPS atual'); }
   $('lembrar').checked = false;
   if (ruins.length){
@@ -1573,8 +1576,8 @@ $('ir-todos').addEventListener('click', () => executar('todos'));
   if (jogo !== null){ $('jogo').value = jogo; preencheObj(jg, obj !== null ? +obj : null); }
   const temMeta = Object.keys(META_OPC).some(k => q.has('m' + k));
   if (!temMeta && jogo !== null) poeMeta(niveisSemRT(jogo)[obj !== null ? +obj : objPadrao(jg)]);
-  else { for (const k of Object.keys(META_OPC)) $('m-' + k).value = q.get('m' + k) || META_PAD[k]; ajustaMeta(); }
-  $('m-atual').value = q.get('matual') || '';
+  else { for (const k of Object.keys(META_OPC)) $('m-' + k).value = k === 'fps' ? fpsMeta(q.get('mfps') || META_PAD.fps) : q.get('m' + k) || META_PAD[k]; ajustaMeta(); }
+  $('m-atual').value = q.get('mmodo') === 'fg' && $('m-modo').value !== 'fg' ? '' : q.get('matual') || ''; if (q.get('mfps') === '165') { $('aviso-link').textContent = 'A meta anterior de 165 FPS foi atualizada para 144 FPS. Você pode escolher outra meta.'; $('aviso-link').style.display = 'block'; }
   $('placa').value = placa || ''; $('rev').value = ''; $('bios').value = ''; $('fonteMod').value = '';
   $('fonte').value = fonte || '0'; $('cooler').value = cooler || '0';
   $('nbModelo').value = ''; NB_SEL.forEach(k => $(k).value = q.get(k) || '0');
