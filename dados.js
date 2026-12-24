@@ -2,7 +2,7 @@
 // Para atualizar: edite só este arquivo. Cada seção é uma peça; cada produto tem os links de afiliado.
 // Link vazio ("") = botão aparece como "link em breve".
 window.GIRO = {
-  atualizado: "23/12/2026",
+  atualizado: "24/12/2026",
   autor: {
     nome: "Júlio César",
     titulo: "Engenheiro da Computação · Santos - SP",
@@ -180,17 +180,20 @@ window.GIRO = {
       cor: "#e86a9a",
       icone: "perif",
       videos: [
-        { titulo: "Seu monitor de 144 Hz pode estar rodando a 60", yt: "UpMoeP7TfUY" }
+        { titulo: "Seu monitor de 144 Hz pode estar rodando a 60", yt: "UpMoeP7TfUY" },
+        { titulo: "OLED, IPS ou VA: qual monitor vale a pena?", yt: "VNMzEXclHqQ" }
       ],
       dicas: [
         "Monitor: compre pelo FPS que o seu PC faz. Roda uns 100 FPS? 144 Hz já sobra; 240 Hz para cima é para jogo competitivo",
         "Monitor novo: no Windows, escolha a maior taxa em Tela avançada e use o cabo DisplayPort",
+        "Tipo de tela: trabalha e joga no mesmo monitor? IPS. Quarto escuro, gastando menos? VA. Mais joga do que trabalha? OLED, com garantia contra burn-in por escrito",
         "Mouse: sensor bom e peso leve valem mais que botão a mais e luz RGB",
         "Teclado: mecânico dura mais e responde igual em todas as teclas; tamanho menor sobra espaço pro mouse",
         "Headset: conforto em sessão longa e microfone claro pesam mais que o \"7.1 virtual\" da caixa"
       ],
       produtos: [
         { nome: "Monitor AOC Q27G3XMN", porque: "27\", 1440p, 180 Hz e mini LED; a RTINGS o aponta como o melhor monitor gamer barato. Costuma vir importado: confira prazo e garantia", ml: "https://meli.la/2qJys6n", amz: "https://www.amazon.com.br/s?k=AOC+Q27G3XMN&tag=giropcgamer-20", kb: "" },
+        { nome: "Monitor AOC AGON Q27G4ZDR (OLED)", porque: "27\", 1440p, 240 Hz e preto de verdade; o Q27G4ZD, da mesma linha, levou o selo Editor's Choice do Tom's Hardware. Antes de comprar, peça por escrito se a garantia cobre burn-in", ml: "https://meli.la/2KKmsjt", amz: "https://www.amazon.com.br/s?k=AOC+Q27G4ZDR&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Faoc-q27g4zdr" },
         { nome: "Mouse Logitech G305 Lightspeed", porque: "Sem fio, leve e com sensor de jogo; a RTINGS o aponta como o melhor mouse gamer barato", ml: "https://meli.la/2ABAQnt", amz: "https://www.amazon.com.br/s?k=Logitech+G305+Lightspeed&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Flogitech-g305-lightspeed" },
         { nome: "Mouse Redragon M916 Pro", porque: "Opção de entrada escolhida como o melhor mouse gamer barato pelo Tom's Guide", ml: "https://meli.la/2N8fFgz", amz: "https://www.amazon.com.br/s?k=Redragon+M916+Pro&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fredragon-m916-pro" },
         { nome: "Teclado Corsair K70 Core", porque: "Mecânico, tamanho completo; a RTINGS o aponta como o melhor teclado gamer barato", ml: "https://meli.la/18SN1Hy", amz: "https://www.amazon.com.br/s?k=Corsair+K70+Core&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fcorsair-k70-core" },

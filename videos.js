@@ -1,6 +1,12 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "VNMzEXclHqQ",
+  "titulo": "A noite do seu jogo tá cinza? OLED, IPS ou VA",
+  "data": "2026-12-23",
+  "tipo": "short"
+ },
+ {
   "yt": "UpMoeP7TfUY",
   "titulo": "Seu monitor de 144 Hz pode estar rodando a 60",
   "data": "2026-12-22",
