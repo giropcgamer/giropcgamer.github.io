@@ -1,6 +1,12 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "bqa6g9vVers",
+  "titulo": "Peça de PC sem abrir 40 abas de loja",
+  "data": "2026-12-24",
+  "tipo": "short"
+ },
+ {
   "yt": "VNMzEXclHqQ",
   "titulo": "A noite do seu jogo tá cinza? OLED, IPS ou VA",
   "data": "2026-12-23",
