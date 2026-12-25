@@ -379,7 +379,9 @@ function aplicaEquip(limpa){
 }
 document.querySelectorAll('input[name=equip]').forEach(r => r.addEventListener('change', () => { limpaSaida(); aplicaEquip(true); detecta(); }));
 aplicaEquip(false);
-const jogosOrdenados = [...T.jogos].sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+const ORDEM_PESO = { leve: 0, moderado: 1, pesado: 2 };
+const ordemJogo = (a,b) => (ORDEM_PESO[GHI.jogoDe(a.id)?.peso] ?? 3) - (ORDEM_PESO[GHI.jogoDe(b.id)?.peso] ?? 3) || a.nome.localeCompare(b.nome,'pt-BR',{numeric:true,sensitivity:'base'});
+const jogosOrdenados = [...T.jogos].sort(ordemJogo);
 const PESOTXT = { leve: 'Leve', moderado: 'Médio', pesado: 'Pesado' };
 const tagPeso = p => PESOTXT[p] ? `<span class="peso-tag peso-${p}">${PESOTXT[p]}</span>` : '';
 $('jogo').innerHTML = jogosOrdenados.map(j => `<option value="${j.id}">${esc(j.nome)}</option>`).join('');
@@ -1451,7 +1453,7 @@ function classifica(pc, jogo){
   return { cat: r.answers ? CATDE[r.answers.attend] : 'inc', at: r.answers ? r.answers.attend : '', na: r.limitado ? RESP[r.answers.naMeta][1].toLowerCase() : '', fps: r.limitado ? r.limitado.avaliado : 0, certo: r.limitado && r.limitado.tipo === 'confirmado', ssd: r.disco && r.disco.tipo === 'obrigatorio', est: r.status, lim: r.limitado ? r.limitado.cap : 0, peso: GHI.jogoDe(jogo.id).peso, conf: r.confidence, nivel: nivel >= 0 ? res[nivel].nv.n : '', proxInc: '' };
 }
 function mostraTodos(pc){
-  const itens = [...T.jogos].sort((a,b) => a.nome.localeCompare(b.nome, 'pt')).map(j => ({ jogo: j, ...classifica(pc, j) }));
+  const itens = jogosOrdenados.map(j => ({ jogo: j, ...classifica(pc, j) }));
   GRADE = { pc, itens };
   FILTRO = 'todos'; $('busca').value = '';
   $('todos-pc').textContent = resumo({ ...pc, ram: pc.ram }) + ` · objetivo: ${metaTxt({ ...lerMeta(), rt: false })}`;
