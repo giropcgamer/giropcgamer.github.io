@@ -1,5 +1,5 @@
 // Liga a página ao motor. Só traduz nomes, metas e ofertas; nenhuma regra de diagnóstico mora aqui.
-import { evaluate, games, cpus, gpus, version, modoReal } from './engine.mjs';
+import { evaluate, games, cpus, gpus, version, modoReal } from './engine.mjs?v=20261225a';
 import { CPU_ID, GPU_ID, IGPU_ID, JOGO_ID } from './mapa.mjs';
 import { OFERTAS } from './ofertas.mjs';
 export { version, OFERTAS };
