@@ -2,7 +2,7 @@
 // Para atualizar: edite só este arquivo. Cada seção é uma peça; cada produto tem os links de afiliado.
 // Link vazio ("") = botão aparece como "link em breve".
 window.GIRO = {
-  atualizado: "24/12/2026",
+  atualizado: "26/12/2026",
   autor: {
     nome: "Júlio César",
     titulo: "Engenheiro da Computação · Santos - SP",
@@ -193,6 +193,7 @@ window.GIRO = {
       ],
       produtos: [
         { nome: "Monitor AOC Q27G3XMN", porque: "27\", 1440p, 180 Hz e mini LED; a RTINGS o aponta como o melhor monitor gamer barato. Costuma vir importado: confira prazo e garantia", ml: "https://meli.la/2qJys6n", amz: "https://www.amazon.com.br/s?k=AOC+Q27G3XMN&tag=giropcgamer-20", kb: "" },
+        { nome: "Monitor ASUS ROG Strix XG27ACS (IPS)", porque: "27\", 1440p e 180 Hz, para trabalhar e jogar na mesma tela; levou o selo Editor's Choice do Tom's Hardware pela cor precisa já de fábrica. Use o cabo DisplayPort ou USB-C: no HDMI ele para em 144 Hz", ml: "https://meli.la/2aZ8y2s", amz: "https://www.amazon.com.br/s?k=ASUS+ROG+Strix+XG27ACS&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fasus-rog-strix-xg27acs" },
         { nome: "Monitor AOC AGON Q27G4ZDR (OLED)", porque: "27\", 1440p, 240 Hz e preto de verdade; o Q27G4ZD, da mesma linha, levou o selo Editor's Choice do Tom's Hardware. Antes de comprar, peça por escrito se a garantia cobre burn-in", ml: "https://meli.la/2KKmsjt", amz: "https://www.amazon.com.br/s?k=AOC+Q27G4ZDR&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Faoc-q27g4zdr" },
         { nome: "Mouse Logitech G305 Lightspeed", porque: "Sem fio, leve e com sensor de jogo; a RTINGS o aponta como o melhor mouse gamer barato", ml: "https://meli.la/2ABAQnt", amz: "https://www.amazon.com.br/s?k=Logitech+G305+Lightspeed&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Flogitech-g305-lightspeed" },
         { nome: "Mouse Redragon M916 Pro", porque: "Opção de entrada escolhida como o melhor mouse gamer barato pelo Tom's Guide", ml: "https://meli.la/2N8fFgz", amz: "https://www.amazon.com.br/s?k=Redragon+M916+Pro&tag=giropcgamer-20", kb: "https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=https%3A%2F%2Fwww.kabum.com.br%2Fbusca%2Fredragon-m916-pro" },
