@@ -1,6 +1,12 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "BIvY9QtUBHc",
+  "titulo": "Meu PC roda esse jogo? Testa grátis",
+  "data": "2026-12-25",
+  "tipo": "short"
+ },
+ {
   "yt": "bqa6g9vVers",
   "titulo": "Peça de PC sem abrir 40 abas de loja",
   "data": "2026-12-24",
