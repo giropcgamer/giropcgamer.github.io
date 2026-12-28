@@ -178,6 +178,11 @@
 <main class="wrap">
   <p class="aviso"><b>Prévia do motor Giro Hardware Intelligence v0.3, em homologação.</b> As estimativas ainda não foram validadas com medições.</p>
   <p class="avisolink" id="aviso-link" role="alert"></p>
+  <section id="giro-metrics-choice" style="padding:12px;margin:0 0 12px;border:1px solid #8886;border-radius:10px;font-size:13px">
+    <p style="margin:0 0 8px"><b>Métricas de uso (homologação)</b> · Simulação local para melhorar a ferramenta. Nenhum dado é enviado ao Google nesta prévia. Você pode recusar sem perder funções.</p>
+    <button type="button" id="giro-metrics-yes">Aceitar métricas</button>
+    <button type="button" id="giro-metrics-no">Recusar</button>
+  </section>
   <form id="f" autocomplete="off">
     <div class="salvo" id="salvo">
       <div><small>💾 Meu PC salvo neste navegador</small><b id="salvo-txt"></b></div>
@@ -320,7 +325,7 @@
   <p class="aviso">Isto estima se o seu PC chega ao objetivo escolhido e confere os requisitos oficiais do jogo. Não é medição de FPS.</p>
   <p class="fontes"><b>Estimativa do Giro:</b> classes próprias de processador e placa de vídeo, definidas pelo canal e ainda sem medição. <b>Requisitos oficiais:</b> memória, VRAM e armazenamento são comparados com o que o estúdio publica (Steam, Epic Games, Riot Games e páginas dos jogos). Processador e placa de vídeo só são confirmados quando o estúdio cita o seu modelo exato. Comparar modelos diferentes depende de medições próprias, que virão no futuro com o Giro Benchmark. Especificações de notebook (vídeo integrado, potência, memória, TGP e VRAM): páginas oficiais da Intel, AMD e NVIDIA, consultadas em 21/12/2026. O que não dá pra provar aparece como "sem conclusão". Dados de <span id="atual">22/12/2026</span>.</p>
 </main>
-<footer><div class="wrap"><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games<small class="afil" style="display:block;margin:10px auto 0;max-width:640px;font-size:11px;line-height:1.5;opacity:.75;font-weight:400">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Como Associado da Amazon, recebo por compras qualificadas.</small></div></footer>
+<footer><div class="wrap"><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games<small class="afil" style="display:block;margin:10px auto 0;max-width:640px;font-size:11px;line-height:1.5;opacity:.75;font-weight:400">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Como Associado da Amazon, recebo por compras qualificadas.</small><button type="button" id="giro-metrics-settings" hidden style="font-size:12px;margin-top:10px">Preferências de métricas</button></div></footer>
 
 <script src="dados.js"></script>
 <script src="layout.js"></script>
@@ -328,6 +333,7 @@
 <script src="/previa/testa-indices.js"></script>
 <script src="/previa/motor/dados-v03.js"></script>
 <script src="/previa/testa-recomenda.js"></script>
+<script src="/previa/motor/analytics-hml.js?v=1"></script>
 <script type="module">
 import * as GHI from '/previa/motor/adaptador.mjs?v=20261225a';
 const T = window.TESTA, G = window.GIRO;
@@ -1409,17 +1415,25 @@ function lerForm(){
   return { pc };
 }
 
-function executar(modo){
+function metrica(nome, modo, origem = 'user'){
+  try {
+    window.GiroMetrics?.track(nome, { mode: modo, origin: origem, game: $('jogo').value, fps: $('m-fps').value, res: $('m-res').value, fpsType: $('m-modo').value });
+  } catch {}
+}
+function executar(modo, origem = 'user'){
   limpaSaida();
   const r = lerForm();
   if (r.opcoes) return pedeOpcoes(r.opcoes.campo, r.opcoes.lista, modo);
   if (r.variantes) return pedeVariante(r.variantes, modo);
-  if (r.erro) return erro(r.erro, r.faltou);
+  if (r.erro) { metrica("test_invalid", modo, origem); return erro(r.erro, r.faltou); }
   $('msg').style.display = 'none'; $('pedido').style.display = 'none';
   ATUAL = r.pc;
   if ($('lembrar').checked){ salvar(r.pc); $('lembrar').checked = false; }
-  if (modo === 'todos') mostraTodos(r.pc);
-  else mostraUm(r.pc, T.jogos.find(j => j.id === $('jogo').value), false);
+  try {
+    if (modo === 'todos') mostraTodos(r.pc);
+    else mostraUm(r.pc, T.jogos.find(j => j.id === $('jogo').value), false);
+    metrica('test_complete', modo, origem);
+  } catch (e) { metrica('test_error', modo, origem); throw e; }
 }
 
 // ---------- um jogo (diagnóstico detalhado de sempre) ----------
@@ -1566,8 +1580,13 @@ $('pedido-ir').onclick = async () => {
   if ($('res').style.display === 'block' || $('todos').style.display === 'block') limpaSaida();
 }));
 
-$('f').addEventListener('submit', e => { e.preventDefault(); executar('um'); });
-$('ir-todos').addEventListener('click', () => executar('todos'));
+function enviarTeste(modo){
+  try { window.GiroMetrics?.start(); } catch {}
+  metrica('test_submit', modo);
+  executar(modo);
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); enviarTeste('um'); });
+$('ir-todos').addEventListener('click', () => enviarTeste('todos'));
 
 // ---------- abertura: link compartilhado tem prioridade, mas nunca sobrescreve o PC salvo ----------
 (function inicio(){
@@ -1623,7 +1642,7 @@ $('ir-todos').addEventListener('click', () => executar('todos'));
   $('placa').value = placa || ''; $('rev').value = ''; $('bios').value = ''; $('fonteMod').value = '';
   $('fonte').value = fonte || '0'; $('cooler').value = cooler || '0';
   $('nbModelo').value = ''; NB_SEL.forEach(k => $(k).value = q.get(k) || '0');
-  executar(jogo !== null ? 'um' : 'todos');
+  executar(jogo !== null ? 'um' : 'todos', 'shared');
 })();
 </script>
 </body>
