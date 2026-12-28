@@ -1,7 +1,8 @@
-/* Meu PC Roda? — métricas agregadas (somente simulação de homologação).
-   Não usa cookies, localStorage, identificadores ou rede. */
+/* Meu PC Roda? — métricas agregadas de homologação.
+   Envia somente campos enumerados; sem cookies, armazenamento ou identificadores. */
 (() => {
   'use strict';
+  const endpoint = "https://script.google.com/macros/s/AKfycbxhL7Q9gaCbDPh3zW5gqD9uGysdr6ujfjil0Js-47lM4DpUZY4V3vxEQcGqaJaL54yD/exec";
   const events = [], counts = Object.create(null);
   const el = id => document.getElementById(id);
   const optedOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
@@ -25,7 +26,11 @@
         if (['720','1080','1440','2160'].includes(p.res)) entry.resolution = p.res;
       }
       if (name === 'affiliate_click' && ['amazon','mercado_livre','kabum'].includes(p.merchant)) entry.merchant = p.merchant;
+      if (name === 'affiliate_click' && !entry.merchant) return;
       events.push(entry);
+      try {
+        fetch(endpoint, {method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({env:'HML',...entry})}).catch(()=>{});
+      } catch {}
       if (events.length > 100) events.shift();
       counts[name]=(counts[name]||0)+1;
       if (name === 'test_complete') {
