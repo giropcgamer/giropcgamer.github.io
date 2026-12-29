@@ -233,7 +233,7 @@
   .detalhes-resultado>summary{cursor:pointer;font-weight:700;color:#4b3fb0;padding:5px 0}
   .detalhes-resultado[open]>summary{margin-bottom:12px}
   .detalhes-resultado>.bloco{margin-bottom:10px}
-  .atalho-gratis{background:none;border:0;text-align:left;cursor:pointer;padding:0;display:inline-block;color:#086947;font-weight:700;font-size:13px;margin:4px 0 7px}
+  .atalho-gratis{background:none;border:0;text-align:left;cursor:pointer;padding:0;display:block;color:#086947;font-weight:700;font-size:13px;margin:4px 0 7px}
   .aviso-afiliado-resultado{font-size:12px!important;color:#5f6278!important}
   .opcoes-destaque{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
   .opcoes-destaque>.opcao{min-width:0;margin:8px 0}
@@ -1558,6 +1558,13 @@ function organizaResultado(){
     troca.querySelector('h2').textContent = 'Opções de upgrade para o seu objetivo';
     const links = troca.querySelectorAll('a.loja[rel~="sponsored"]');
     if (links.length) {
+      for (const btns of troca.querySelectorAll('.btns')) {
+        const compat = Array.from(btns.parentElement.children).find(el=>el.classList.contains('confira'));
+        if (compat && btns.querySelector('a.loja[rel~="sponsored"]')) {
+          compat.before(btns);
+          btns.insertAdjacentHTML('beforebegin','<p class="aviso-afiliado-resultado">Confira a compatibilidade abaixo antes de comprar.</p>');
+        }
+      }
       troca.querySelector('h2').insertAdjacentHTML('afterend','<button class="atalho-gratis" type="button" data-ir-gratis>Confira também os ajustes gratuitos antes de comprar ↓</button>');
       troca.insertAdjacentHTML('beforeend','<p class="aviso-afiliado-resultado">Links de afiliados: o Giro pode receber comissão sem custo extra para você.</p>');
     }
