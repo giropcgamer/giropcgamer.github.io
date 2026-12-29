@@ -251,7 +251,7 @@
     .refazer-acoes,.opcoes-destaque{grid-template-columns:1fr}
     .refazer .ir{width:100%}
   }
-  /* Layout aprovado, sem alterar a decisão de compra nem os links. */
+  /* Layout compacto aprovado, sem alterar a decisão de compra nem os links. */
   .opcoes-destaque{align-items:stretch}
   .opcoes-destaque>.opcao{box-sizing:border-box;min-width:0}
   .opcoes-destaque>.opcao:only-child{grid-column:1/-1}
@@ -1572,7 +1572,7 @@ function organizaResultado(){
     const acoes = document.createElement('div');
     acoes.className = 'resultado-acoes-ok';
     acoes.append(gratis,refazer);
-    pai.append(acoes,pecas);
+    pai.append(pecas,acoes);
     if (melhoria) { troca.querySelector('h2').textContent = 'Melhorias opcionais'; pai.append(troca); }
     detalhes.append(limitador,manter,conf);
     if (!melhoria) detalhes.append(troca);
@@ -1591,7 +1591,6 @@ function organizaResultado(){
           btns.insertAdjacentHTML('beforebegin','<p class="aviso-afiliado-resultado">Confira a compatibilidade abaixo antes de comprar.</p>');
         }
       }
-      troca.querySelector('h2').insertAdjacentHTML('afterend','<button class="atalho-gratis" type="button" data-ir-gratis>Confira também os ajustes gratuitos antes de comprar ↓</button>');
       troca.insertAdjacentHTML('beforeend','<p class="aviso-afiliado-resultado">Links de afiliados: o Giro pode receber comissão sem custo extra para você.</p>');
     }
     const opcoes = Array.from(troca.children).filter(el => el.matches('section.opcao[data-papel]'));
@@ -1599,8 +1598,14 @@ function organizaResultado(){
       const grupo = document.createElement('div'); grupo.className = 'opcoes-destaque';
       opcoes[0].before(grupo); grupo.append(...opcoes);
     }
-    pai.append(limitador,troca,gratis,pecas,refazer);
-    detalhes.append(manter,conf,...extras); pai.append(detalhes);
+    // Resumo de peças logo abaixo do veredito. Preserva a justificativa técnica nos detalhes.
+    for (const tag of troca.querySelectorAll(':scope > .catg-desempenho, :scope > p > .catg-desempenho')) {
+      const container = tag.parentElement;
+      tag.remove();
+      if (container !== troca && !container.textContent.trim() && !container.children.length) container.remove();
+    }
+    pai.append(pecas,troca,gratis,refazer);
+    detalhes.append(limitador,manter,conf,...extras); pai.append(detalhes);
   } else {
     // Não promover compra em caso inconclusivo ou quando não há limitador prioritário.
     pai.append(pecas,limitador,gratis,troca,refazer);
