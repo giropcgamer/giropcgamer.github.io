@@ -251,6 +251,7 @@
     .refazer-acoes,.opcoes-destaque{grid-template-columns:1fr}
     .refazer .ir{width:100%}
   }
+  .oferta-hml .prod{border:1px solid #dbd8ef;background:#f7f7fb;padding:14px;border-radius:12px} .oferta-hml h3{margin:0 0 9px;color:#5143a4;font-size:15px} .oferta-hml .preco-hml{font-size:23px;font-weight:800;color:#125d48;margin:8px 0} .oferta-hml .preco-hml small{font-size:11px;font-weight:500;color:var(--muted,#5a5b70)} .loja-oferta-hml{display:grid;gap:4px;width:100%}.loja-oferta-hml small{font-size:11px;color:#575971}.parte-ofertas-hml{margin:12px 0 4px;font-size:15px}.oferta-hml .btns{margin:10px 0}.oferta-hml .loja{width:100%} @media(max-width:670px){.oferta-hml .prod{padding:12px}.opcoes-destaque{gap:6px}.oferta-hml .preco-hml{font-size:21px}} 
 </style>
 </head>
 <body>
@@ -418,6 +419,7 @@
 <script src="/previa/motor/analytics-hml.js?v=3"></script>
 <script type="module">
 import * as GHI from '/previa/motor/adaptador.mjs?v=20261225a';
+import {evaluate as avaliarOfertaHml} from '/previa/motor/engine.mjs?v=20261225a';
 const T = window.TESTA, G = window.GIRO;
 const TOL = 0.92; // até 8% abaixo ainda conta como "equivalente"
 const $ = id => document.getElementById(id);
@@ -621,7 +623,19 @@ function produtos(secao, filtro){
   const s = G.secoes.find(x => x.id === secao); if (!s) return [];
   return s.produtos.filter(p => !filtro || filtro(p));
 }
-const btn = (url, cls) => window.giroLoja(url ? esc(url) : '', cls);
+
+// HML 29/12 — consulta pontual, não é estoque em tempo real. Cada entrada é um anúncio exato.
+const OFERTAS_HML = [
+  {part:'gpu',id:'geforce-rtx-3050-8-gb',nome:'GeForce RTX 3050 · 8 GB',modelo:'PCYes PVPCR30508GB128B2F',fonte:550,
+    lojas:[{key:'kb',nome:'KaBuM!',preco:2344.98,vendedor:'Net Alfa Computadores',url:'https://www.kabum.com.br/produto/1100850/placa-de-video-pcyes-geforce-rtx-3050-8gb-gddr6-128bits-pvpcr30508gb128b2f-pcyes',data:'2026-12-29',validade:'2026-12-31',ativo:true}]},
+  {part:'gpu',id:'rx7600',nome:'Radeon RX 7600 · 8 GB',modelo:'ASRock Challenger PRO OC 90-GA62ZZ-00UANF',fonte:550,
+    lojas:[{key:'kb',nome:'KaBuM!',preco:2999.99,vendedor:'KaBuM!',url:'https://www.kabum.com.br/produto/907814/placa-de-video-asrock-rx-7600-challenger-pro-oc-amd-radeon-8gb-gddr6-triple-fan-90-ga62zz-00uanf',data:'2026-12-29',validade:'2026-12-31',ativo:true}]}
+];
+const agoraHml = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+const lojasAtivasHml = (p, hoje = agoraHml()) => p.lojas.filter(l=>l.ativo && l.data<=hoje && hoje<=l.validade && l.preco>0 && /^https:\/\//.test(l.url)).sort((a,b)=>a.preco-b.preco).filter((l,i,a)=>a.findIndex(x=>x.key===l.key)===i);
+const ofertaHml = (p,hoje) => {const lojas=lojasAtivasHml(p,hoje);return lojas.length?{...p,lojas,preco:Math.min(...lojas.map(l=>l.preco))}:null;};
+const moedaHml = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const btn = (url, cls) => {const l=OFERTAS_HML.flatMap(p=>lojasAtivasHml(p)).find(l=>l.url===url && l.key===cls);return l?`<a class="loja ${esc(cls)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver na ${esc(l.nome)}</a>`:'';};
 const cartao = p => `<div class="prod">${p.selo ? `<span class="selo${p.selo.startsWith('Melhor') ? '' : ' s2'}">${esc(p.selo)}</span>` : ''}<b>${esc(p.nome)}</b>${p.extra ? `<p class="extra">${esc(p.extra)}</p>` : ''}<p>${esc(p.porque)}</p><div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div><p class="lojas-seg">Você compra direto no site oficial da loja</p></div>`;
 
 // ================= Etapa 3: recomendação de compra (objetivo, compatibilidade, custo total) =================
@@ -1324,34 +1338,62 @@ function itemSsd(pc){
   if (plataformaRam(pc.cpu) === 'ddr3') return sec('sata', 'SSD SATA', 'Seu processador é de uma geração que quase nunca tem encaixe M.2 NVMe na placa-mãe. O SATA usa o mesmo tipo de cabo do HD.', cardSsd(SATA)) + nota;
   return sec('nvme', 'Se a sua placa-mãe tem encaixe M.2 NVMe livre', 'Confira no manual: há encaixe M.2 que só aceita SATA.', produtos('ssd').slice(0, 2).map(cardSsd).join('')) + sec('sata', 'Se não tem encaixe livre, ou você não sabe', 'O SATA usa o mesmo tipo de cabo do HD e serve em quase todo desktop.', cardSsd(SATA)) + nota;
 }
-const blocoSsd = (pc, opcional) => pc.eq === 'n' ? (opcional ? ssdNotebook(pc, true).replace('O jogo pede SSD e o seu está no HD.', 'Veja o que cabe no seu notebook.') : ssdNotebook(pc, true)) : itemSsd(pc);
-// Alternativa técnica já presente no catálogo do motor; sem classificação de preço enquanto não houver oferta validada.
-function alternativaRX6600(pc, jogo, r){
-  if (pc.eq === 'n' || pc.gpu === 'Radeon RX 6600' || (pc.vram || 0) > 8 || r.primary !== 'gpu' || r.optional || r.limitado || !r.issues?.some(i=>i.part === 'gpu' && i.severity === 'required') || r.answers?.unsure?.length || r.issues.some(i=>i.part !== 'gpu')) return '';
-  if (r.upgrade?.opcoes?.some(o=>o.itens.some(i=>i.id === 'rx6600'))) return '';
-  const W = +(pc.opc && pc.opc.fonte) || 0;
-  if (W && W < 500) return '';
-  const meta = lerMeta(); meta.atual = null;
-  const novo = GHI.avalia({...pc, gpu:'Radeon RX 6600', integ:false, igpu:null, vram:8}, jogo.id, meta, PLACAS_USU);
-  if (!['sim','provavelmente'].includes(novo.answers?.attend)) return '';
-  return '<section class="opcao" data-alternativa="rx6600"><h3>Alternativa técnica sem oferta confirmada</h3><div class="prod"><b>Radeon RX 6600 · 8 GB</b><p>Pela estimativa do Giro, esta placa também atende ao objetivo com as suas outras peças. Ainda não temos preço e estoque conferidos, por isso não a classificamos como menor investimento ou custo-benefício.</p><p class="sub">Antes de comprar, confira o modelo exato, a fonte, os conectores e o espaço no gabinete. A ASRock recomenda fonte de 500 W e um conector de 8 pinos para a Challenger D 8 GB.</p><p><b>Consultar disponibilidade:</b> <a href="https://www.amazon.com.br/s?k=ASRock+Radeon+RX+6600+Challenger+D+8GB" target="_blank" rel="noopener">Amazon</a> · <a href="https://lista.mercadolivre.com.br/placa-de-video-asrock-challenger-rx-6600-8gb-gddr6" target="_blank" rel="noopener">Mercado Livre</a> · <a href="https://www.kabum.com.br/produto/235984/placa-de-video-rx-6600-cld-8g-asrock-amd-radeon-8gb-gddr6-90-ga2rzz-00uanf" target="_blank" rel="noopener">KaBuM!</a></p><p class="sub">São consultas de disponibilidade, não ofertas validadas. Confira se o produto é novo, o vendedor e a garantia.</p></div></section>';
+const blocoSsd = (pc, opcional) => '<p>Confira no manual se o equipamento aceita SSD SATA de 2,5 polegadas ou M.2 NVMe. Se já houver SSD com espaço, mova o jogo primeiro. <b>Sem ofertas conferidas nesta consulta.</b></p>';
+// O diagnóstico continua no motor. Reavaliamos somente candidatos com preço/estoque conferidos.
+// Não usamos preços simulados, índices de afiliados ou buscas genéricas na seleção.
+function selecionaHml(pc,r,hoje=agoraHml()){
+  if(!r.upgrade || r.limitado || r.status==='inconclusive' || pc.eq==='n') return [];
+  const fonte=+(pc.opc&&pc.opc.fonte)||0;
+  const ativos=OFERTAS_HML.map(p=>ofertaHml(p,hoje)).filter(p=>p && (!p.fonte||!fonte||fonte>=p.fonte));
+  const precos=ps=>ps.map(p=>({id:p.id,price:p.preco,currency:'BRL',asOf:p.lojas[0].data}));
+  const candidatos=[];
+  for(const p of ativos){
+    if(!r.issues.some(i=>i.part===p.part)) continue;
+    const sim=avaliarOfertaHml(r.entrada,precos(ativos.filter(x=>x.part!==p.part||x.id===p.id)));
+    const item=sim.upgrade?.opcoes.flatMap(o=>o.itens).find(i=>i.id===p.id && i.part===p.part && i.ok && !i.edge && !i.kit && !i.menosVram);
+    if(item) candidatos.push({...p,item});
+  }
+  return [...new Set(r.issues.map(i=>i.part))].map(part=>{
+    const lista=candidatos.filter(p=>p.part===part).sort((a,b)=>a.preco-b.preco||b.lojas.length-a.lojas.length);
+    const a=lista[0];if(!a)return {part,opcoes:[]};
+    // Alternativa: dentro do teto técnico do motor, até 35% mais cara; prioriza lojas, depois utilidade e preço.
+    const b=lista.slice(1).filter(p=>p.preco<=a.preco*1.35 && !p.item.unico && p.item.folga<=1.34).sort((x,y)=>y.lojas.length-x.lojas.length||y.item.folga-x.item.folga||x.preco-y.preco)[0];
+    return {part,opcoes:[a,b].filter(Boolean)};
+  });
 }
-function compraGhi(pc, jogo, r){
-  const nb = pc.eq === 'n', u = r.upgrade, q = r.requirement, nv = { ram: q.ram, vram: q.vram, n: r.official ? r.official.name : metaTxt(lerMeta()) }, so = k => r.issues.length === 1 && r.primary === k;
-  if (nb && so('ram')) return ramNotebook(pc, nv, false, true);
-  if (nb) return '<p><b>Em notebook, processador e placa de vídeo vêm soldados na placa-mãe: não existe troca convencional.</b> Use os ajustes grátis. Para esta meta, só um notebook ou PC mais forte.</p>' + (r.primary === 'ram' ? ramNotebook(pc, nv, false, true) : '');
-  if (!u) return '<p><b>Não indicamos compra sem identificar todas as peças.</b></p>';
-  // sem par catálogo/ofertas ou com a consulta vencida não há comparação: a análise continua, a compra não
-  if (!GHI.valido()) return `<p><b>${GHI.emPar() ? 'A consulta de preços venceu.' : 'A lista de peças está sendo atualizada.'}</b> A análise acima continua valendo, mas não indicamos ${r.issues.some(i => i.part !== 'ram') ? 'modelo de processador nem de placa de vídeo' : 'comparação de preço'} agora. ${GHI.emPar() ? 'Volte em alguns dias' : 'Recarregue a página em alguns minutos'}.</p>` + (r.issues.every(i => i.part === 'ram') ? itemRam(pc, r, Math.max(q.ram, pc.ram)) : '');
-  const alternativa = alternativaRX6600(pc, jogo, r);
-  const fora = u.fora.length ? `<p class="sub">Na sua plataforma atual, ${u.fora.slice(0, 3).map(esc).join(', ')} ${u.fora.length > 1 ? 'serviriam' : 'serviria'}, mas nada disso está à venda, novo, na nossa consulta. Se achar em loja confiável, é uma opção sem trocar a placa-mãe.</p>` : '';
-  const nc = u.naoCompensa.length ? '<p><b>Processador: não vale a troca agora.</b> Ele fica só um pouco abaixo do objetivo, e trocar exigiria placa-mãe nova. Use os ajustes grátis e guarde esse dinheiro.</p>' : '';
-  if (!u.opcoes.length && !u.faltam.length) return alternativa + fora + nc;
-  if (!u.opcoes.length) return alternativa + fora + `<p><b>Não indicamos compra para este objetivo.</b> Nenhuma peça da nossa consulta chega lá com segurança em: ${u.faltam.map(k => minu(PARTE[k])).join(' e ')}. Gastar com o resto não resolveria.</p>${u.semOferta.length ? `<p class="sub">Atenderiam pela estimativa, mas sem oferta conferida: ${u.semOferta.map(esc).join('; ')}.</p>` : ''}<p>Reduza o objetivo ou veja os <a href="/produtos.html">produtos validados</a> do canal.</p>`;
-  const item = (i, n, op) => { const selo = n ? [`Peça ${n}`, ' s2'] : [op.papel === 'beneficio' ? 'Custo-benefício' : 'Menor investimento', op.papel === 'beneficio' ? ' s2' : '']; return i.part === 'gpu' ? cardPlaca(i, selo, pc, jogo) : i.part === 'cpu' ? cardCpu(i, selo, pc) : i.part === 'ram' ? itemRam(pc, r, Math.max(i.changes.ram, pc.ram)) : ''; };
-  const resta = u.resta.length ? `<p class="sub">Mesmo depois da troca, ${u.resta.map(k => minu(PARTE[k])).join(' e ')} fica na divisa deste objetivo. ${(r.reavaliar || []).includes('cpu') ? 'Meça o FPS antes de investir em outro componente.' : 'Teste antes de gastar.'}</p>` : '';
-  return alternativa + fora + nc + u.opcoes.map(o => `<section class="opcao" data-papel="${o.papel}"><h3>${PAPEL[o.papel][0]}</h3><p class="sub">${o.itens.every(i => i.part === 'ram') ? 'Memória compatível que o canal indica. Não comparamos o preço entre kits.' : o.papel === 'beneficio' && o.itens.some(i => i.acima) ? 'Custa mais de 25% a mais que a opção 1, mas o ganho estimado sobre a sua peça atual é maior.' : (r.reavaliar || []).includes('cpu') ? 'Placa de vídeo estimada para o objetivo. Mantenha o processador por enquanto e meça o resultado antes de pensar em outra troca.' : PAPEL[o.papel][1]}</p>${o.itens.length > 1 ? `<p><b>Este objetivo pede ${o.itens.length} trocas.</b> ${o.itens.some(i => i.kit) ? 'É quase um PC novo: antes de gastar, veja se um objetivo menor já resolve para você.' : 'Se for fazer aos poucos, siga a ordem.'}</p>` : ''}${o.itens.map((i, n) => item(i, o.itens.length > 1 ? n + 1 : 0, o)).join('')}</section>`).join('') + resta
-    + (r.issues.some(i => ['cpu', 'gpu'].includes(i.part)) ? `<p class="sub">Comparação só entre produtos da nossa consulta na ${esc(GHI.OFERTAS.fonte)}, em ${dataBR(GHI.OFERTAS.consultado)}. Não é o menor preço do mercado; preço e estoque mudam. A comissão das lojas não entra na escolha. O ganho é uma posição estimada entre peças, não uma porcentagem de FPS. Nenhuma compra garante um número de FPS.</p>` : '');
+function cardOfertaHml(p,idx,base){
+  const dif=p.preco-base;
+  return `<section class="opcao oferta-hml" data-papel="${idx?'beneficio':'minimo'}"><h3>${idx?'Alternativa recomendada':'Menor investimento'}</h3><div class="prod"><b>${esc(p.nome)}</b><p class="modelo">${esc(p.modelo)}</p><div class="preco-hml">${moedaHml(p.preco)} <small>à vista (PIX)</small></div>${idx?'<p class="sub">+'+moedaHml(dif)+' em relação à primeira opção</p>':''}<p class="sub">${p.lojas.length} ${p.lojas.length===1?'loja consultada':'lojas consultadas'} · ${dataBR(p.lojas[0].data)}</p><div class="btns">${p.lojas.map(l=>`<div class="loja-oferta-hml">${btn(l.url,l.key)}<small>${esc(l.vendedor)} · ${moedaHml(l.preco)}</small></div>`).join('')}</div><p class="sub">Confira fonte, conectores e espaço no gabinete antes de comprar. ${p.id==='rx7600'?'Fonte recomendada: 550 W; 1 × 8 pinos; 303 mm.':''}</p></div></section>`;
+}
+function compraGhi(pc,jogo,r){
+  const q=r.requirement||{}, u=r.upgrade;
+  if(pc.eq==='n'){
+    return '<p><b>Notebook:</b> processador e placa de vídeo normalmente não podem ser trocados. Confira no manual se RAM ou SSD são expansíveis antes de comprar.</p>';
+  }
+  if(!u||r.status==='inconclusive'||r.limitado)return '<p><b>Não indicamos compra sem sustentação técnica.</b> Teste os ajustes grátis.</p>';
+  const grupos=selecionaHml(pc,r), partes=[...new Set(r.issues.map(i=>i.part))];
+  let html='';
+  for(const parte of partes){
+    if(u.naoCompensa.includes(parte)){html+='<p><b>Processador: mantenha por enquanto.</b> Teste os ajustes gratuitos e meça o FPS antes de investir.</p>';continue;}
+    const g=grupos.find(x=>x.part===parte);
+    if(g?.opcoes.length){
+      html+=`<h3 class="parte-ofertas-hml">${esc(PARTE[parte]||parte)}</h3><div class="opcoes-destaque">${g.opcoes.map((p,i)=>cardOfertaHml(p,i,g.opcoes[0].preco)).join('')}</div>`;
+      if(g.opcoes.length===1)html+='<p class="sub">Não há uma segunda oferta adequada com preço e estoque conferidos.</p>';
+    }else{
+      const itens=[...new Map((u.opcoes||[]).flatMap(o=>o.itens).filter(i=>i.part===parte&&!i.edge).map(i=>[i.id,i])).values()].slice(0,2);
+      html+=`<h3 class="parte-ofertas-hml">${esc(PARTE[parte]||parte)}</h3><p><b>Sem oferta conferida para este componente.</b> Não mostramos links sem confirmação.</p>`;
+      if(itens.length)html+='<p class="sub">Referência técnica, sem preço validado: '+itens.map(i=>esc(i.name||i.nome||i.id)+(i.kit?' (troca de plataforma; confira placa-mãe, memória e cooler)':'')).join(' · ')+'.</p>';
+      else if(parte==='ram')html+='<p class="sub">Confira o tipo de memória e o máximo da placa-mãe; objetivo: '+Math.max(q.ram||0,pc.ram||0)+' GB em dois pentes compatíveis.</p>';
+      else if(u.semOferta?.length)html+='<p class="sub">Há peças que podem atender pela estimativa, mas não há anúncio confirmado nesta consulta.</p>';
+    }
+  }
+  if(r.primary==='gpu'&&r.issues.length===1&&!r.optional&&!r.answers?.unsure?.length&&pc.gpu!=='Radeon RX 6600'&&(pc.vram||0)<=8&&(!(+(pc.opc&&pc.opc.fonte))||+(pc.opc&&pc.opc.fonte)>=500)){
+    const novo=avaliarOfertaHml({...r.entrada,gpu:'rx6600',gpuName:'Radeon RX 6600',gpuVram:8,igpu:false,atual:null},[]);
+    if(['sim','provavelmente'].includes(novo.answers?.attend))html+='<p class="sub"><b>RX 6600 8 GB:</b> também atende pela estimativa, mas ainda não encontramos uma oferta nova e confiável com preço e estoque confirmados.</p>';
+  }
+  if(partes.length>1)html='<p><b>O objetivo pode exigir mais de uma troca.</b> Não compre uma peça isoladamente esperando resolver todos os limitadores.</p>'+html;
+  if(grupos.some(g=>g.opcoes.length))html+='<p class="sub">Preços à vista da consulta, não em tempo real; estoque, frete, vendedor e preço podem mudar. A confirmação final depende da loja e do CEP. A estimativa não garante FPS.</p>';
+  return html||'<p>Faça os ajustes gratuitos antes de investir.</p>';
 }
 function porqueConf(pc, r){
   const m = [], d = r.doubt || {};
@@ -1577,7 +1619,7 @@ function organizaResultado(){
     if (hero.dataset.pr) { limitador.querySelector('h2').textContent = 'Principal limitador'; limitador.classList.add('destaque-limitador'); }
     troca.classList.add('destaque-ofertas');
     troca.querySelector('h2').textContent = 'Opções de upgrade para o seu objetivo';
-    const links = troca.querySelectorAll('a.loja[rel~="sponsored"]');
+    const links = troca.querySelectorAll('a.loja');
     if (links.length) {
       for (const btns of troca.querySelectorAll('.btns')) {
         const compat = Array.from(btns.parentElement.children).find(el=>el.classList.contains('confira'));
@@ -1587,7 +1629,7 @@ function organizaResultado(){
         }
       }
       troca.querySelector('h2').insertAdjacentHTML('afterend','<button class="atalho-gratis" type="button" data-ir-gratis>Confira também os ajustes gratuitos antes de comprar ↓</button>');
-      troca.insertAdjacentHTML('beforeend','<p class="aviso-afiliado-resultado">Links de afiliados: o Giro pode receber comissão sem custo extra para você.</p>');
+      // Links diretos da consulta HML; não afirmamos atribuição de afiliados sem validação.
     }
     const opcoes = Array.from(troca.children).filter(el => el.matches('section.opcao[data-papel]'));
     if (opcoes.length === 2 && opcoes[0].nextElementSibling === opcoes[1]) {
