@@ -259,12 +259,11 @@
   .oferta-hml .preco-hml{margin:5px 0 0}
   .oferta-hml .diferenca-hml{font-size:12px;color:#5143a4;font-weight:650;margin:0 0 3px}
   .oferta-hml .motivo-hml{font-size:13px;line-height:1.45;color:#38384a;margin:5px 0}
-  .oferta-hml .preco-alerta-hml{background:#fff4dd;color:#774600;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.4;margin:4px 0}
-  .oferta-hml .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px;margin:8px 0;align-items:stretch}
-  .oferta-hml a.loja-hml{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:56px;padding:12px 10px;border-radius:9px;font-size:16px;font-weight:600;text-align:center;line-height:1.25;text-decoration:none;box-shadow:none;white-space:normal;color:#fff;background:#36324b;border:0}
-  .oferta-hml a.loja-hml.kb{background:#0563ad;color:#fff}
-  .oferta-hml a.loja-hml.amz{background:#ffb84d;color:#202938}
-  .oferta-hml a.loja-hml.ml{background:#ffe600;color:#202938}
+  .oferta-hml .btns{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:6px 0;align-items:stretch}
+  .oferta-hml a.loja-hml{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:60px;padding:12px 10px;border-radius:10px;font-size:16px;font-weight:650;text-align:center;line-height:1.25;text-decoration:none;box-shadow:none;white-space:normal;color:#fff !important;-webkit-text-fill-color:currentColor;background:#36324b;border:0}
+  .oferta-hml a.loja-hml.kb{background:#0563ad;color:#fff !important}
+  .oferta-hml a.loja-hml.amz{background:#ffb84d;color:#202938 !important}
+  .oferta-hml a.loja-hml.ml{background:#ffe600;color:#202938 !important}
   .oferta-hml a.loja-hml:hover{filter:brightness(.96);transform:none;text-decoration:none}
   .oferta-hml .loja-hml:focus-visible{outline:3px solid #5e53ba;outline-offset:3px}
   .compat-hml{margin-top:auto;border-top:1px solid #dedbe9;padding-top:8px}
@@ -1390,8 +1389,7 @@ function cardOfertaHml(p,idx,base){
   const pctTxt=percent.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
   const maiorFolga=idx && p.item.folga>base.item.folga+0.05;
   const motivo=idx?(maiorFolga?'Mais folga gráfica estimada que a primeira opção, útil para objetivos mais exigentes. Para a meta escolhida, a primeira já é suficiente pela estimativa.':p.lojas.length>base.lojas.length?'Também atende pela estimativa e está disponível em mais lojas.':'Outra opção tecnicamente adequada. Compare o preço e a compatibilidade antes de escolher.'):'Suficiente pela estimativa para a meta escolhida, com o menor preço entre as ofertas confirmadas da nossa consulta.';
-  const ref=p.referencia, hoje=agoraHml(), refOk=ref&&ref.preco<p.preco&&ref.data<=hoje&&hoje<=ref.validade;
-  return `<section class="opcao oferta-hml" data-papel="${idx?'beneficio':'minimo'}"><h3><span class="tag-oferta-hml ${idx?'tag-alternativa-hml':'tag-menor-hml'}">${idx?'Alternativa recomendada':'Menor investimento'}</span></h3><div class="prod"><b>${esc(p.nome)}</b><p class="modelo">${esc(p.modelo)}</p><div class="preco-hml">${moedaHml(p.preco)} <small>à vista (PIX)</small></div><p class="diferenca-hml">${idx?'+'+moedaHml(dif)+' (+'+pctTxt+'%) em relação à primeira opção':'Menor preço confirmado na consulta'}</p><p class="motivo-hml">${esc(motivo)}</p><p class="sub">${p.lojas.length} ${p.lojas.length===1?'loja com oferta conferida':'lojas com ofertas conferidas'} · ${dataBR(p.lojas[0].data)}</p>${refOk?`<p class="preco-alerta-hml"><b>Compare antes de comprar:</b> referência externa de ${moedaHml(ref.preco)} (${esc(ref.modelo)}, ${esc(ref.loja)}, ${dataBR(ref.data)}). O preço da nossa consulta está maior.</p>`:''}<div class="btns">${p.lojas.map(l=>`<div class="loja-oferta-hml">${btn(l.url,l.key)}<small>Vendedor: ${esc(l.vendedor)} · ${moedaHml(l.preco)}</small></div>`).join('')}</div><details class="compat-hml" open><summary>Compatibilidade antes de comprar</summary><dl><dt>Fonte recomendada</dt><dd>${p.fonte?esc(p.fonte+' W, de boa qualidade'):'Consulte o fabricante'}</dd><dt>Conector de energia</dt><dd>${esc(p.conector||'Não confirmado')}</dd><dt>Dimensões da placa</dt><dd>${esc(p.dimensoes||'Não confirmadas')}</dd></dl><p class="sub">Confira os conectores e o espaço livre real no gabinete.</p></details></div></section>`;
+  return `<section class="opcao oferta-hml" data-papel="${idx?'beneficio':'minimo'}"><h3><span class="tag-oferta-hml ${idx?'tag-alternativa-hml':'tag-menor-hml'}">${idx?'Alternativa recomendada':'Menor investimento'}</span></h3><div class="prod"><b>${esc(p.nome)}</b><p class="modelo">${esc(p.modelo)}</p><div class="preco-hml">${moedaHml(p.preco)} <small>à vista (PIX)</small></div><p class="diferenca-hml">${idx?'+'+moedaHml(dif)+' (+'+pctTxt+'%) em relação à primeira opção':'Menor preço confirmado na consulta'}</p><div class="btns">${p.lojas.map(l=>`<div class="loja-oferta-hml">${btn(l.url,l.key)}<small>Vendedor: ${esc(l.vendedor)} · ${moedaHml(l.preco)}</small></div>`).join('')}</div><p class="motivo-hml">${esc(motivo)}</p><p class="sub">${p.lojas.length} ${p.lojas.length===1?'loja com oferta conferida':'lojas com ofertas conferidas'} · ${dataBR(p.lojas[0].data)}</p><details class="compat-hml" open><summary>Compatibilidade antes de comprar</summary><dl><dt>Fonte recomendada</dt><dd>${p.fonte?esc(p.fonte+' W, de boa qualidade'):'Consulte o fabricante'}</dd><dt>Conector de energia</dt><dd>${esc(p.conector||'Não confirmado')}</dd><dt>Dimensões da placa</dt><dd>${esc(p.dimensoes||'Não confirmadas')}</dd></dl><p class="sub">Confira os conectores e o espaço livre real no gabinete.</p></details></div></section>`;
 }
 function compraGhi(pc,jogo,r){
   const q=r.requirement||{}, u=r.upgrade;
@@ -1420,7 +1418,7 @@ function compraGhi(pc,jogo,r){
     if(['sim','provavelmente'].includes(novo.answers?.attend))html+='<p class="sub"><b>RX 6600 8 GB:</b> também atende pela estimativa, mas não encontramos uma oferta nova com preço competitivo e estoque confirmado nas lojas consultadas.</p>';
   }
   if(partes.length>1)html='<p><b>O objetivo pode exigir mais de uma troca.</b> Não compre uma peça isoladamente esperando resolver todos os limitadores.</p>'+html;
-  if(grupos.some(g=>g.opcoes.length))html+='<p class="sub">Preços à vista das lojas consultadas, não o menor preço do mercado. Referências externas são apenas comparação, sem botão de compra. Estoque, frete, vendedor e preço podem mudar. A confirmação final depende da loja e do CEP. A estimativa não garante FPS.</p>';
+  if(grupos.some(g=>g.opcoes.length))html+='<p class="sub">Preços à vista das lojas consultadas, não o menor preço do mercado. Estoque, frete, vendedor e preço podem mudar. A confirmação final depende da loja e do CEP. A estimativa não garante FPS.</p>';
   return html||'<p>Faça os ajustes gratuitos antes de investir.</p>';
 }
 function porqueConf(pc, r){
