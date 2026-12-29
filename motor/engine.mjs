@@ -197,14 +197,19 @@ function nucleo(e,ofertas=[]){
   const conf=pior([...fisico.map(k=>P[k].conf)]);
   return {...base,status,primary:null,issues:[],confidence:conf,advice:A.av,proximo:segue(),message:conf==="alta"?"Parabéns, jogador! O estúdio cita as suas peças para esta condição. Nenhum upgrade necessário.":"Parabéns, jogador! Suas peças parecem suficientes para este objetivo. Nenhum upgrade necessário.",answers:{attend:conf==="alta"?"sim":"provavelmente",limiter:null,change:[],keep,unsure}};
  }
+ // Um segundo upgrade baseado só numa extrapolação limítrofe não é obrigatório.
+ // Se a GPU é o gargalo claro, preserve a CPU próxima do alvo e reavalie após a troca.
+ const iCpu=lista.find(i=>i.part==="cpu"),iGpu=lista.find(i=>i.part==="gpu");
+ const reavaliar=(!e.nb&&!e.igpu&&!semDado.length&&lista[0]?.part==="gpu"&&iGpu?.severity==="required"&&iCpu?.severity==="near"&&!iCpu.fact&&iCpu.gap<=.5&&!t.oficial&&A.c&&A.c.lo>=(pisoJogo(game,"cpu")??Infinity)&&A.fo.gpu>0&&A.fo.gpu<A.fo.cpu*.65)?["cpu"]:[];
+ if(reavaliar.length)lista=lista.filter(i=>!reavaliar.includes(i.part));
  let primary=lista[0]||null,subir=null;
  if(atual){status=atual>=o.fps*.85?"near":"below";const k=primary?.part||segue();
   if(!primary)return {...base,status,primary:null,issues:[],confidence:"informada",message:`Você mediu ${atual} FPS, abaixo do objetivo. A nossa estimativa fica na divisa e não separa com segurança qual peça limita.`,closest:k,alcance:null,advice:["Teste rápido: baixe a resolução. Se o FPS quase não subir, quem limita é o processador; se subir bastante, é a placa de vídeo.",...gratis(k||"gpu",o,game).filter(Boolean)],answers:{attend:status==="near"?"quase":"provavelmente_nao",limiter:null,change:[],keep,unsure:uniq([...unsure,...fisico.filter(q=>!keep.includes(q))])}};
   if(k==="gpu"&&primary.part==="gpu"&&!A.g?.igpu)subir={part:"gpu",classes:Math.min(3,game.perfil.k*Math.log(o.fps/atual)/L15*.85)};
  }
  const troca=lista.filter(i=>!soVram(i)),ajuste=lista.some(soVram);if(ajuste)keep=keep.filter(k=>k!=="gpu");
- const upgrade=e.nb||!troca.length||semDado.length&&!lista.every(i=>i.part==="ram")?null:planeja(e,game,o,{...A,issues:troca},ofertas,subir,!!atual&&atual<o.fps*.85),opcional=status==="near";
- return {...base,status,primary:primary.part,primaryReason:primary.reasons,issues:lista,confidence:status==="inconclusive"?null:primary.conf||"baixa",upgrade,ajuste,optional:opcional,alcance:alcance(),
+ const upgrade=e.nb||!troca.length||semDado.length&&!lista.every(i=>i.part==="ram")?null:planeja(e,game,o,{...A,issues:troca,P:reavaliar.length?{...A.P,cpu:{...A.P.cpu,ok:null}}:A.P},ofertas,subir,!!atual&&atual<o.fps*.85),opcional=status==="near";
+ return {...base,status,primary:primary.part,primaryReason:primary.reasons,issues:lista,reavaliar,confidence:status==="inconclusive"?null:primary.conf||"baixa",upgrade,ajuste,optional:opcional,alcance:alcance(),
   message:(atual?`Você mediu ${atual} FPS. `:"")+(status==="inconclusive"?"Há um item abaixo do que o jogo pede, mas falta certeza sobre outra peça para concluir.":!troca.length?"Sua placa tem força para o objetivo, mas a memória de vídeo pode faltar. Baixe as texturas: é de graça.":lista.every(i=>i.part==="ram"&&i.cat==="fluidez")&&fisico.every(k=>P[k]?.ok===true)?"Processador e placa de vídeo parecem suficientes. A memória está abaixo do que o jogo pede, e isso costuma causar engasgos.":opcional?"Seu PC está perto do objetivo. Faça os ajustes grátis antes; a compra é opcional.":"Há uma limitação clara para este objetivo. Comece pela peça indicada."),
   advice:uniq([...gratis(primary.part,o,game).filter(Boolean),...A.av]),answers:{attend:status==="inconclusive"?"nao_da_para_afirmar":lista.every(i=>i.part==="ram"&&i.cat==="fluidez")&&fisico.every(k=>P[k]?.ok===true)?"falta_ram":opcional?"quase":"provavelmente_nao",limiter:primary.part,change:troca.map(i=>i.part),ajustar:ajuste?["gpu"]:[],keep,unsure}};
 }
