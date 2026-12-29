@@ -252,6 +252,26 @@
     .refazer .ir{width:100%}
   }
   .oferta-hml .prod{border:1px solid #dbd8ef;background:#f7f7fb;padding:14px;border-radius:12px} .oferta-hml h3{margin:0 0 9px;color:#5143a4;font-size:15px} .oferta-hml .preco-hml{font-size:23px;font-weight:800;color:#125d48;margin:8px 0} .oferta-hml .preco-hml small{font-size:11px;font-weight:500;color:var(--muted,#5a5b70)} .loja-oferta-hml{display:grid;gap:4px;width:100%}.loja-oferta-hml small{font-size:11px;color:#575971}.parte-ofertas-hml{margin:12px 0 4px;font-size:15px}.oferta-hml .btns{margin:10px 0}.oferta-hml .loja{width:100%} @media(max-width:670px){.oferta-hml .prod{padding:12px}.opcoes-destaque{gap:6px}.oferta-hml .preco-hml{font-size:21px}} 
+  /* HML: comparação clara entre as duas opções e CTA com identidade de cada loja */
+  .opcoes-destaque{align-items:stretch}
+  .opcoes-destaque>.oferta-hml{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+  .oferta-hml .prod{display:flex;flex-direction:column;flex:1;gap:4px}
+  .oferta-hml .preco-hml{margin:5px 0 0}
+  .oferta-hml .diferenca-hml{font-size:12px;color:#5143a4;font-weight:650;margin:0 0 3px}
+  .oferta-hml .motivo-hml{font-size:13px;line-height:1.45;color:#38384a;margin:5px 0}
+  .oferta-hml .preco-alerta-hml{background:#fff4dd;color:#774600;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.4;margin:4px 0}
+  .oferta-hml .btns{margin:6px 0;align-items:stretch}
+  .oferta-hml .loja-hml{display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;min-height:44px;gap:8px;padding:10px 13px;border-radius:8px;font-weight:750;text-decoration:none;box-shadow:none;white-space:normal;color:#fff;background:#36324b;border:1px solid transparent}
+  .oferta-hml .loja-hml.kb{background:#da5600;color:white}
+  .oferta-hml .loja-hml.amz{background:#202b3c;color:#fff;border-left:5px solid #ffad33}
+  .oferta-hml .loja-hml.ml{background:#ffe600;color:#24356d}
+  .oferta-hml .loja-hml:hover{filter:brightness(.94);transform:none}
+  .oferta-hml .loja-hml:focus-visible{outline:3px solid #5e53ba;outline-offset:3px}
+  .compat-hml{margin-top:auto;border-top:1px solid #dedbe9;padding-top:8px}
+  .compat-hml summary{font-size:13px;font-weight:700;cursor:pointer;color:#45405e}
+  .compat-hml dl{font-size:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:5px 6px;margin:8px 0}
+  .compat-hml dt{color:#5c5b70}.compat-hml dd{margin:0;color:#222334;font-weight:600;overflow-wrap:anywhere}
+  @media(max-width:670px){.opcoes-destaque>.oferta-hml{height:auto}.oferta-hml .loja-hml{width:100%}.compat-hml dl{gap:6px}}
 </style>
 </head>
 <body>
@@ -626,16 +646,16 @@ function produtos(secao, filtro){
 
 // HML 29/12 — consulta pontual, não é estoque em tempo real. Cada entrada é um anúncio exato.
 const OFERTAS_HML = [
-  {part:'gpu',id:'geforce-rtx-3050-8-gb',nome:'GeForce RTX 3050 · 8 GB',modelo:'PCYes PVPCR30508GB128B2F',fonte:550,
+  {part:'gpu',id:'geforce-rtx-3050-8-gb',nome:'GeForce RTX 3050 · 8 GB',modelo:'PCYes PVPCR30508GB128B2F',fonte:550,conector:'1 × PCIe de 8 pinos',dimensoes:'Não confirmadas — consulte o fabricante',referencia:{preco:1999.98,loja:'Tiburon',data:'2026-12-29',validade:'2026-12-31',modelo:'Mesmo SKU'},
     lojas:[{key:'kb',nome:'KaBuM!',preco:2344.98,vendedor:'Net Alfa Computadores',url:'https://www.kabum.com.br/produto/1100850/placa-de-video-pcyes-geforce-rtx-3050-8gb-gddr6-128bits-pvpcr30508gb128b2f-pcyes',data:'2026-12-29',validade:'2026-12-31',ativo:true}]},
-  {part:'gpu',id:'rx7600',nome:'Radeon RX 7600 · 8 GB',modelo:'ASRock Challenger PRO OC 90-GA62ZZ-00UANF',fonte:550,
+  {part:'gpu',id:'rx7600',nome:'Radeon RX 7600 · 8 GB',modelo:'ASRock Challenger PRO OC 90-GA62ZZ-00UANF',fonte:550,conector:'1 × PCIe de 8 pinos',dimensoes:'303 × 131 × 45 mm',referencia:{preco:2399.99,loja:'Ship7',data:'2026-12-29',validade:'2026-12-31',modelo:'Outra RX 7600 8 GB (XFX)'},
     lojas:[{key:'kb',nome:'KaBuM!',preco:2999.99,vendedor:'KaBuM!',url:'https://www.kabum.com.br/produto/907814/placa-de-video-asrock-rx-7600-challenger-pro-oc-amd-radeon-8gb-gddr6-triple-fan-90-ga62zz-00uanf',data:'2026-12-29',validade:'2026-12-31',ativo:true}]}
 ];
 const agoraHml = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 const lojasAtivasHml = (p, hoje = agoraHml()) => p.lojas.filter(l=>l.ativo && l.data<=hoje && hoje<=l.validade && l.preco>0 && /^https:\/\//.test(l.url)).sort((a,b)=>a.preco-b.preco).filter((l,i,a)=>a.findIndex(x=>x.key===l.key)===i);
 const ofertaHml = (p,hoje) => {const lojas=lojasAtivasHml(p,hoje);return lojas.length?{...p,lojas,preco:Math.min(...lojas.map(l=>l.preco))}:null;};
 const moedaHml = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const btn = (url, cls) => {const l=OFERTAS_HML.flatMap(p=>lojasAtivasHml(p)).find(l=>l.url===url && l.key===cls);return l?`<a class="loja ${esc(cls)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver na ${esc(l.nome)}</a>`:'';};
+const btn = (url, cls) => {const l=OFERTAS_HML.flatMap(p=>lojasAtivasHml(p)).find(l=>l.url===url && l.key===cls);return l?`<a class="loja loja-hml ${esc(cls)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>Ver oferta na ${esc(l.nome)}</span><span aria-hidden="true">↗</span></a>`:'';};
 const cartao = p => `<div class="prod">${p.selo ? `<span class="selo${p.selo.startsWith('Melhor') ? '' : ' s2'}">${esc(p.selo)}</span>` : ''}<b>${esc(p.nome)}</b>${p.extra ? `<p class="extra">${esc(p.extra)}</p>` : ''}<p>${esc(p.porque)}</p><div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div><p class="lojas-seg">Você compra direto no site oficial da loja</p></div>`;
 
 // ================= Etapa 3: recomendação de compra (objetivo, compatibilidade, custo total) =================
@@ -1362,8 +1382,12 @@ function selecionaHml(pc,r,hoje=agoraHml()){
   });
 }
 function cardOfertaHml(p,idx,base){
-  const dif=p.preco-base;
-  return `<section class="opcao oferta-hml" data-papel="${idx?'beneficio':'minimo'}"><h3>${idx?'Alternativa recomendada':'Menor investimento'}</h3><div class="prod"><b>${esc(p.nome)}</b><p class="modelo">${esc(p.modelo)}</p><div class="preco-hml">${moedaHml(p.preco)} <small>à vista (PIX)</small></div>${idx?'<p class="sub">+'+moedaHml(dif)+' em relação à primeira opção</p>':''}<p class="sub">${p.lojas.length} ${p.lojas.length===1?'loja consultada':'lojas consultadas'} · ${dataBR(p.lojas[0].data)}</p><div class="btns">${p.lojas.map(l=>`<div class="loja-oferta-hml">${btn(l.url,l.key)}<small>${esc(l.vendedor)} · ${moedaHml(l.preco)}</small></div>`).join('')}</div><p class="sub">Confira fonte, conectores e espaço no gabinete antes de comprar. ${p.id==='rx7600'?'Fonte recomendada: 550 W; 1 × 8 pinos; 303 mm.':''}</p></div></section>`;
+  const dif=p.preco-base.preco, percent=base.preco>0?dif/base.preco*100:0;
+  const pctTxt=percent.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const maiorFolga=idx && p.item.folga>base.item.folga+0.05;
+  const motivo=idx?(maiorFolga?'Mais folga gráfica estimada que a primeira opção, útil para objetivos mais exigentes. Para a meta escolhida, a primeira já é suficiente pela estimativa.':p.lojas.length>base.lojas.length?'Também atende pela estimativa e está disponível em mais lojas.':'Outra opção tecnicamente adequada. Compare o preço e a compatibilidade antes de escolher.'):'Suficiente pela estimativa para a meta escolhida, com o menor preço entre as ofertas confirmadas da nossa consulta.';
+  const ref=p.referencia, hoje=agoraHml(), refOk=ref&&ref.preco<p.preco&&ref.data<=hoje&&hoje<=ref.validade;
+  return `<section class="opcao oferta-hml" data-papel="${idx?'beneficio':'minimo'}"><h3>${idx?'Alternativa recomendada':'Menor investimento'}</h3><div class="prod"><b>${esc(p.nome)}</b><p class="modelo">${esc(p.modelo)}</p><div class="preco-hml">${moedaHml(p.preco)} <small>à vista (PIX)</small></div><p class="diferenca-hml">${idx?'+'+moedaHml(dif)+' (+'+pctTxt+'%) em relação à primeira opção':'Menor preço confirmado na consulta'}</p><p class="motivo-hml">${esc(motivo)}</p><p class="sub">${p.lojas.length} ${p.lojas.length===1?'loja com oferta conferida':'lojas com ofertas conferidas'} · ${dataBR(p.lojas[0].data)}</p>${refOk?`<p class="preco-alerta-hml"><b>Compare antes de comprar:</b> referência externa de ${moedaHml(ref.preco)} (${esc(ref.modelo)}, ${esc(ref.loja)}, ${dataBR(ref.data)}). O preço da nossa consulta está maior.</p>`:''}<div class="btns">${p.lojas.map(l=>`<div class="loja-oferta-hml">${btn(l.url,l.key)}<small>Vendedor: ${esc(l.vendedor)} · ${moedaHml(l.preco)}</small></div>`).join('')}</div><details class="compat-hml" open><summary>Compatibilidade antes de comprar</summary><dl><dt>Fonte recomendada</dt><dd>${p.fonte?esc(p.fonte+' W, de boa qualidade'):'Consulte o fabricante'}</dd><dt>Conector de energia</dt><dd>${esc(p.conector||'Não confirmado')}</dd><dt>Dimensões da placa</dt><dd>${esc(p.dimensoes||'Não confirmadas')}</dd></dl><p class="sub">Confira os conectores e o espaço livre real no gabinete.</p></details></div></section>`;
 }
 function compraGhi(pc,jogo,r){
   const q=r.requirement||{}, u=r.upgrade;
@@ -1377,7 +1401,7 @@ function compraGhi(pc,jogo,r){
     if(u.naoCompensa.includes(parte)){html+='<p><b>Processador: mantenha por enquanto.</b> Teste os ajustes gratuitos e meça o FPS antes de investir.</p>';continue;}
     const g=grupos.find(x=>x.part===parte);
     if(g?.opcoes.length){
-      html+=`<h3 class="parte-ofertas-hml">${esc(PARTE[parte]||parte)}</h3><div class="opcoes-destaque">${g.opcoes.map((p,i)=>cardOfertaHml(p,i,g.opcoes[0].preco)).join('')}</div>`;
+      html+=`<h3 class="parte-ofertas-hml">${esc(PARTE[parte]||parte)}</h3><div class="opcoes-destaque">${g.opcoes.map((p,i)=>cardOfertaHml(p,i,g.opcoes[0])).join('')}</div>`;
       if(g.opcoes.length===1)html+='<p class="sub">Não há uma segunda oferta adequada com preço e estoque conferidos.</p>';
     }else{
       const itens=[...new Map((u.opcoes||[]).flatMap(o=>o.itens).filter(i=>i.part===parte&&!i.edge).map(i=>[i.id,i])).values()].slice(0,2);
@@ -1389,10 +1413,10 @@ function compraGhi(pc,jogo,r){
   }
   if(r.primary==='gpu'&&r.issues.length===1&&!r.optional&&!r.answers?.unsure?.length&&pc.gpu!=='Radeon RX 6600'&&(pc.vram||0)<=8&&(!(+(pc.opc&&pc.opc.fonte))||+(pc.opc&&pc.opc.fonte)>=500)){
     const novo=avaliarOfertaHml({...r.entrada,gpu:'rx6600',gpuName:'Radeon RX 6600',gpuVram:8,igpu:false,atual:null},[]);
-    if(['sim','provavelmente'].includes(novo.answers?.attend))html+='<p class="sub"><b>RX 6600 8 GB:</b> também atende pela estimativa, mas ainda não encontramos uma oferta nova e confiável com preço e estoque confirmados.</p>';
+    if(['sim','provavelmente'].includes(novo.answers?.attend))html+='<p class="sub"><b>RX 6600 8 GB:</b> também atende pela estimativa, mas não encontramos uma oferta nova com preço competitivo e estoque confirmado nas lojas consultadas.</p>';
   }
   if(partes.length>1)html='<p><b>O objetivo pode exigir mais de uma troca.</b> Não compre uma peça isoladamente esperando resolver todos os limitadores.</p>'+html;
-  if(grupos.some(g=>g.opcoes.length))html+='<p class="sub">Preços à vista da consulta, não em tempo real; estoque, frete, vendedor e preço podem mudar. A confirmação final depende da loja e do CEP. A estimativa não garante FPS.</p>';
+  if(grupos.some(g=>g.opcoes.length))html+='<p class="sub">Preços à vista das lojas consultadas, não o menor preço do mercado. Referências externas são apenas comparação, sem botão de compra. Estoque, frete, vendedor e preço podem mudar. A confirmação final depende da loja e do CEP. A estimativa não garante FPS.</p>';
   return html||'<p>Faça os ajustes gratuitos antes de investir.</p>';
 }
 function porqueConf(pc, r){
