@@ -163,6 +163,92 @@
   .junto{border-top:1px dashed var(--linha);margin-top:12px;padding-top:10px}
   .junto b{font-size:15px} .junto p{font-size:13px}
   @media(max-width:520px){h1{font-size:27px}.duas{grid-template-columns:1fr}}
+
+  /* apresentação do resultado, sem alterar estimativas ou recomendações. */
+  #resultado-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 10px;scroll-margin-top:12px}
+  #resultado-barra[hidden]{display:none}
+  #resultado-barra h2{font-size:20px;line-height:1.2;letter-spacing:-.4px;color:var(--txt)}
+  #editar-config{min-height:44px;padding:10px 14px;font-size:14px;color:#4b3fb0;border-color:#7d6fd6}
+  main.resultado-ativo{max-width:1000px}
+  main.resultado-ativo #f{display:none}
+  #res,#todos{scroll-margin-top:12px}
+  main.resultado-ativo #res,main.resultado-ativo #todos{opacity:1;transform:none;transition:none}
+  main.resultado-ativo #res{padding-bottom:0;overflow-wrap:anywhere}
+  main.resultado-ativo #todos{margin-top:0}
+  #ghi{--sinal:#52566e;--fundo:#eef0f7;--borda:#bfc3d3;position:relative;margin-top:0;padding:24px 20px 22px;border:1px solid var(--borda);border-top:5px solid var(--sinal);background:linear-gradient(155deg,var(--fundo),#fff 75%);box-shadow:0 8px 25px #262a4010}
+  #ghi.ok{--sinal:#086947;--fundo:#e3f5ec;--borda:#a8d8c3}
+  #ghi.meio{--sinal:#8a4b00;--fundo:#fff0d9;--borda:#efce92}
+  #ghi.ruim{--sinal:#a32c34;--fundo:#fce8e9;--borda:#e7b1b6}
+  #ghi .resultado-sinal{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--sinal);color:#fff;font-size:32px;font-weight:800;line-height:1;margin:0 auto 12px}
+  #ghi>small{font-size:12px;color:var(--sinal);letter-spacing:1.25px}
+  #ghi>b{font-size:clamp(26px,4vw,38px);color:var(--sinal);margin:5px auto;max-width:24ch;overflow-wrap:anywhere}
+  #ghi>p{color:#41455c;max-width:72ch;margin:7px auto 0}
+  #ghi>p:first-of-type{font-weight:700;color:#262a40}
+  #ghi>p.sub{font-size:13px}
+  #ghi>p.sub b{color:var(--sinal)}
+  #ghi:focus-visible,#todos:focus-visible,#f:focus-visible{outline:2px solid #7d6fd6;outline-offset:4px}
+  main.resultado-ativo .pecas{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  main.resultado-ativo .peca{background:#fff;border:1px solid var(--linha);min-width:0}
+  main.resultado-ativo .peca span{overflow-wrap:anywhere}
+  main.resultado-ativo .peca em{max-width:48%;white-space:normal;text-align:center}
+  main.resultado-ativo #res>.volta{margin:0 0 10px;min-height:44px}
+  @media(max-width:600px){
+    #resultado-barra{margin-top:10px;gap:8px}
+    #resultado-barra h2{font-size:18px}
+    #editar-config{font-size:13px;padding:8px 10px}
+    #ghi{padding:18px 14px 16px}
+    #ghi .resultado-sinal{width:48px;height:48px;font-size:27px;margin-bottom:9px}
+    #ghi>b{font-size:27px}
+    #ghi>p{font-size:14px}
+    main.resultado-ativo .pecas{grid-template-columns:1fr;gap:8px}
+  }
+
+  /* hierarquia por diagnóstico e nova pesquisa com o mesmo PC. */
+  #ghi{padding:16px 18px 16px}
+  #ghi .resultado-sinal{width:44px;height:44px;font-size:26px;margin-bottom:7px}
+  #ghi>b{font-size:clamp(26px,3.5vw,34px)}
+  #ghi>p{margin-top:5px}
+  #res .peca .ev{color:#086947;background:#e0f3e9}
+  #res .peca .ea{color:#805000;background:#fff0d7}
+  #res .peca .er{color:#a32c34;background:#fce8e9}
+  #res .peca .ec{color:#4b5065;background:#ebedf5}
+  #res .b1 h2{color:#086947}
+  #res .b2 h2{color:#805000}
+  #res .b3 h2{color:#4b3fb0}
+  #res #q-limitador.destaque-limitador{border:1px solid #e9c38b;border-left:5px solid #c57a15;background:#fffdf8;padding:12px 16px}
+  #res #q-limitador.destaque-limitador h2{font-size:14px;letter-spacing:.7px;margin-bottom:4px}
+  #res #q-limitador.destaque-limitador [data-cat="fps"]>p:first-child>b{font-size:20px;color:#805000}
+  #res #q-limitador.destaque-limitador p{margin:4px 0}
+  #res #q-trocar.destaque-ofertas{border:1px solid #c7bff0;border-left:5px solid #7d6fd6}
+  .refazer{background:#fff;border:1px solid #d8d2f1;border-radius:16px;padding:14px 16px;margin:0 0 12px}
+  .refazer h2{font-size:17px;color:#28243e;margin-bottom:4px}
+  .refazer p{color:#5f6278;font-size:13px;margin-bottom:10px}
+  .refazer-acoes{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+  .refazer .ir{font-size:15px;min-height:48px;padding:10px 16px;background:#6252bf}
+  .refazer .ir:disabled{background:#e5e2f3;color:#77738b;cursor:not-allowed}
+  .refazer .sec{width:100%;margin-top:8px;min-height:43px;color:#4b3fb0;font-size:14px}
+  .resultado-acoes-ok{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;margin:0 0 12px;align-items:stretch}
+  .resultado-acoes-ok>#q-gratis,.resultado-acoes-ok>.refazer{min-width:0;margin:0}
+  .resultado-acoes-ok .refazer-acoes{grid-template-columns:minmax(0,1fr)}
+  .resultado-acoes-ok .refazer .ir{width:100%}
+  .resultado-acoes-ok #q-gratis h2{font-size:16px;letter-spacing:0}
+  @media(max-width:700px){.resultado-acoes-ok{grid-template-columns:1fr}}
+  .detalhes-resultado{background:#fff;border:1px solid var(--linha);border-radius:14px;margin:0 0 12px;padding:12px 16px}
+  .detalhes-resultado>summary{cursor:pointer;font-weight:700;color:#4b3fb0;padding:5px 0}
+  .detalhes-resultado[open]>summary{margin-bottom:12px}
+  .detalhes-resultado>.bloco{margin-bottom:10px}
+  .atalho-gratis{background:none;border:0;text-align:left;cursor:pointer;padding:0;display:block;color:#086947;font-weight:700;font-size:13px;margin:4px 0 7px}
+  .aviso-afiliado-resultado{font-size:12px!important;color:#5f6278!important}
+  .opcoes-destaque{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+  .opcoes-destaque>.opcao{min-width:0;margin:8px 0}
+  .opcoes-destaque .loja{flex:1 1 100%;min-width:0}
+  @media(max-width:670px){
+    #ghi{padding:14px 12px}
+    #ghi .resultado-sinal{width:40px;height:40px;font-size:24px}
+    #ghi>b{font-size:27px}
+    .refazer-acoes,.opcoes-destaque{grid-template-columns:1fr}
+    .refazer .ir{width:100%}
+  }
 </style>
 </head>
 <body>
@@ -175,7 +261,7 @@
 
 <main class="wrap">
   <p class="avisolink" id="aviso-link" role="alert"></p>
-  <form id="f" autocomplete="off">
+  <form id="f" autocomplete="off" tabindex="-1">
     <div class="salvo" id="salvo">
       <div><small>💾 Meu PC salvo neste navegador</small><b id="salvo-txt"></b></div>
       <div class="acoes"><button type="button" id="s-usar">Usar</button><button type="button" id="s-editar">Editar</button><button type="button" id="s-excluir">Excluir</button></div>
@@ -300,7 +386,8 @@
     <p class="sub" id="pedido-ok" hidden></p>
   </div>
 
-  <section id="todos" aria-live="polite">
+  <div id="resultado-barra" hidden><h2>Seu resultado</h2><button id="editar-config" class="sec" type="button">Editar configuração</button></div>
+  <section id="todos" aria-live="polite" tabindex="-1">
     <div class="bloco b3">
       <h2>🎮 Quais jogos meu PC roda?</h2>
       <p class="sub" id="todos-pc"></p>
@@ -327,7 +414,7 @@
 <script src="testa-recomenda.js?v=20261222b"></script>
 <script src="/motor/analytics.js?v=2"></script>
 <script type="module">
-import * as GHI from './motor/adaptador.mjs';
+import * as GHI from './motor/adaptador.mjs?v=20261229a';
 const T = window.TESTA, G = window.GIRO;
 const TOL = 0.92; // até 8% abaixo ainda conta como "equivalente"
 const $ = id => document.getElementById(id);
@@ -1112,7 +1199,7 @@ function render(pc, jogo){
   if (!pc.integ && upscale && !dicas.includes(upscale)) dicas.splice(1, 0, upscale);
   $('res').innerHTML = blocoMotor(pc, jogo, dicas, extraNb, oficial);
   $('res').style.display = 'block';
-  $('res').scrollIntoView({behavior:'smooth', block:'start'});
+
 }
 
 // ---------- notebook: memória, armazenamento e especificações ----------
@@ -1247,8 +1334,8 @@ function compraGhi(pc, jogo, r){
   if (!u.opcoes.length && !u.faltam.length) return fora + nc;
   if (!u.opcoes.length) return fora + `<p><b>Não indicamos compra para este objetivo.</b> Nenhuma peça da nossa consulta chega lá com segurança em: ${u.faltam.map(k => minu(PARTE[k])).join(' e ')}. Gastar com o resto não resolveria.</p>${u.semOferta.length ? `<p class="sub">Atenderiam pela estimativa, mas sem oferta conferida: ${u.semOferta.map(esc).join('; ')}.</p>` : ''}<p>Reduza o objetivo ou veja os <a href="/produtos.html">produtos validados</a> do canal.</p>`;
   const item = (i, n, op) => { const selo = n ? [`Peça ${n}`, ' s2'] : [op.papel === 'beneficio' ? 'Custo-benefício' : 'Menor investimento', op.papel === 'beneficio' ? ' s2' : '']; return i.part === 'gpu' ? cardPlaca(i, selo, pc, jogo) : i.part === 'cpu' ? cardCpu(i, selo, pc) : i.part === 'ram' ? itemRam(pc, r, Math.max(i.changes.ram, pc.ram)) : ''; };
-  const resta = u.resta.length ? `<p class="sub">Mesmo depois da troca, ${u.resta.map(k => minu(PARTE[k])).join(' e ')} fica na divisa deste objetivo. Teste antes de gastar.</p>` : '';
-  return fora + nc + u.opcoes.map(o => `<section class="opcao" data-papel="${o.papel}"><h3>${PAPEL[o.papel][0]}</h3><p class="sub">${o.itens.every(i => i.part === 'ram') ? 'Memória compatível que o canal indica. Não comparamos o preço entre kits.' : o.papel === 'beneficio' && o.itens.some(i => i.acima) ? 'Custa mais de 25% a mais que a opção 1, mas o ganho estimado sobre a sua peça atual é maior.' : PAPEL[o.papel][1]}</p>${o.itens.length > 1 ? `<p><b>Este objetivo pede ${o.itens.length} trocas.</b> ${o.itens.some(i => i.kit) ? 'É quase um PC novo: antes de gastar, veja se um objetivo menor já resolve para você.' : 'Se for fazer aos poucos, siga a ordem.'}</p>` : ''}${o.itens.map((i, n) => item(i, o.itens.length > 1 ? n + 1 : 0, o)).join('')}</section>`).join('') + resta
+  const resta = u.resta.length ? `<p class="sub">Mesmo depois da troca, ${u.resta.map(k => minu(PARTE[k])).join(' e ')} fica na divisa deste objetivo. ${(r.reavaliar || []).includes('cpu') ? 'Meça o FPS antes de investir em outro componente.' : 'Teste antes de gastar.'}</p>` : '';
+  return fora + nc + u.opcoes.map(o => `<section class="opcao" data-papel="${o.papel}"><h3>${PAPEL[o.papel][0]}</h3><p class="sub">${o.itens.every(i => i.part === 'ram') ? 'Memória compatível que o canal indica. Não comparamos o preço entre kits.' : o.papel === 'beneficio' && o.itens.some(i => i.acima) ? 'Custa mais de 25% a mais que a opção 1, mas o ganho estimado sobre a sua peça atual é maior.' : (r.reavaliar || []).includes('cpu') ? 'Placa de vídeo estimada para o objetivo. Mantenha o processador por enquanto e meça o resultado antes de pensar em outra troca.' : PAPEL[o.papel][1]}</p>${o.itens.length > 1 ? `<p><b>Este objetivo pede ${o.itens.length} trocas.</b> ${o.itens.some(i => i.kit) ? 'É quase um PC novo: antes de gastar, veja se um objetivo menor já resolve para você.' : 'Se for fazer aos poucos, siga a ordem.'}</p>` : ''}${o.itens.map((i, n) => item(i, o.itens.length > 1 ? n + 1 : 0, o)).join('')}</section>`).join('') + resta
     + (r.issues.some(i => ['cpu', 'gpu'].includes(i.part)) ? `<p class="sub">Comparação só entre produtos da nossa consulta na ${esc(GHI.OFERTAS.fonte)}, em ${dataBR(GHI.OFERTAS.consultado)}. Não é o menor preço do mercado; preço e estoque mudam. A comissão das lojas não entra na escolha. O ganho é uma posição estimada entre peças, não uma porcentagem de FPS. Nenhuma compra garante um número de FPS.</p>` : '');
 }
 function porqueConf(pc, r){
@@ -1271,9 +1358,9 @@ function blocoMotor(pc, jogo, dicas, extraNb, oficial){
   const m = lerMeta(), a = r.answers || { attend: 'nao_da_para_afirmar', change: [], keep: [], unsure: ['cpu', 'gpu'] }, [cls] = RESP[(R0.answers || a).attend], L = r.limitado, metaL = L ? `${L.avaliado} FPS` : '', jg = GHI.jogoDe(jogo.id), al = r.alcance;
   const nome = k => k === 'gpu' ? (pc.integ ? 'Vídeo integrado' : PARTE.gpu) : PARTE[k];
   const val = { cpu: pc.cpu, gpu: pc.integ ? (nomeIgpu(pc) || 'Vídeo do processador') : pc.gpu + (pc.vram ? ` · ${pc.vram} GB` : ''), ram: `${pc.ram} GB`, storage: pc.disco === 'hd' ? 'HD' : pc.disco === 'ssd' ? 'SSD' : 'Não informado' };
-  const estado = k => k === 'storage' && exige ? ['sr', 'er', 'Trocar por SSD'] : k === 'storage' && ['recomendado', 'sugestao'].includes(D.tipo) ? ['sa', 'ea', 'Opcional'] : (a.ajustar || []).includes(k) && !a.change.includes(k) ? ['sa', 'ea', 'Só ajuste'] : a.change.includes(k) ? (k === r.primary ? (r.optional ? ['sa', 'ea', 'Opcional'] : ['sr', 'er', 'Trocar primeiro']) : ['sa', 'ea', 'Também limita']) : a.keep.includes(k) || (k === 'storage' && !a.unsure.includes(k)) ? ['sv', 'ev', 'Manter'] : ['sc', 'ec', k === 'storage' ? 'Confira' : 'Sem conclusão'];
+  const estado = k => k === 'storage' && exige ? ['sr', 'er', 'Trocar por SSD'] : k === 'storage' && ['recomendado', 'sugestao'].includes(D.tipo) ? ['sa', 'ea', 'Opcional'] : k === 'storage' && pc.disco === '0' ? ['sc', 'ec', 'Confira'] : (r.reavaliar || []).includes(k) ? ['sa', 'ea', 'Manter por enquanto'] : (a.ajustar || []).includes(k) && !a.change.includes(k) ? ['sa', 'ea', 'Só ajuste'] : a.change.includes(k) ? (k === r.primary ? (r.optional ? ['sa', 'ea', 'Opcional'] : ['sr', 'er', 'Trocar primeiro']) : ['sa', 'ea', 'Também limita']) : a.keep.includes(k) || (k === 'storage' && !a.unsure.includes(k)) ? ['sv', 'ev', 'Manter'] : ['sc', 'ec', k === 'storage' ? 'Confira' : 'Sem conclusão'];
   const ate = a.attend !== 'falta_ram' && al && (al.mesma || al.baixo) ? `<p>Com as peças de hoje, a estimativa é favorável ${al.mesma ? `até <b>${al.mesma} FPS</b> nesta imagem` : ''}${al.mesma && al.baixo && al.baixo !== al.mesma ? ' e ' : ''}${al.baixo && al.baixo !== al.mesma ? `até <b>${al.baixo} FPS</b> com tudo no Baixo` : ''}. É uma faixa de objetivo, não uma medição.</p>` : '';
-  const lim = r.primary ? `<p><b>${nome(r.primary)}</b></p>${r.primaryReason.map(x => `<p>${esc(x)}</p>`).join('')}${a.change.length > 1 ? `<p class="sub">Depois, também pode limitar: ${a.change.slice(1).map(k => minu(nome(k))).join(', ')}.</p>` : ''}${a.unsure.some(k => k !== 'storage') ? `<p class="sub">Sem conclusão sobre: ${a.unsure.filter(k => k !== 'storage').map(k => minu(nome(k))).join(' e ')}. Pode haver outro limitador.</p>` : ''}`
+  const lim = r.primary ? `<p><b>${nome(r.primary)}</b></p>${r.primaryReason.map(x => `<p>${esc(x)}</p>`).join('')}${a.change.length > 1 ? `<p class="sub">Depois, também pode limitar: ${a.change.slice(1).map(k => minu(nome(k))).join(', ')}.</p>` : ''}${(r.reavaliar || []).includes('cpu') ? '<p class="sub"><b>Processador: mantenha por enquanto.</b> Pela estimativa ele está perto da meta; não há evidência suficiente para indicar a troca junto com a GPU. Reavalie o FPS após trocar a placa de vídeo.</p>' : ''}${a.unsure.some(k => k !== 'storage') ? `<p class="sub">Sem conclusão sobre: ${a.unsure.filter(k => k !== 'storage').map(k => minu(nome(k))).join(' e ')}. Pode haver outro limitador.</p>` : ''}`
     : r.pertinho ? '<p>Nenhuma peça a trocar. Falta pouco, e isso costuma vir de configuração, driver, temperatura ou limite de FPS ligado.</p>' : r.conflito ? '<p>Nenhuma peça explica a diferença. A causa pode ser configuração, temperatura ou limite de FPS ligado.</p>' : r.atual && !r.medido ? `<p>Pode ser <b>${nome(r.closest || 'gpu').toLowerCase()}</b>, mas sem segurança. Faça o teste rápido abaixo.</p>` : a.attend === 'nao_da_para_afirmar' ? `<p>Não dá para apontar um com segurança.${r.closest ? ` A peça mais perto do limite, pela nossa estimativa, é: <b>${nome(r.closest).toLowerCase()}</b>.` : ''}</p>` : `<p>Nenhum para este objetivo.${r.proximo && !L ? ` Se um dia você subir a meta, quem deve limitar primeiro é: <b>${nome(r.proximo).toLowerCase()}</b>.` : ''}</p>`;
   const troca = r.primary ? `${r.optional && r.status !== 'inconclusive' ? '<p>A troca é <b>opcional</b>: teste os ajustes grátis antes.</p>' : ''}${compraGhi(pc, jogo, r)}` : r.pertinho ? '<p><b>Nada por enquanto.</b> Faça os ajustes grátis e meça de novo.</p>' : r.ajuste && !r.upgrade ? '<p><b>Nada.</b> Baixe as texturas: a sua placa de vídeo tem força, só a memória dela é que pode faltar.</p>' : r.conflito || r.atual && !r.medido || a.attend === 'nao_da_para_afirmar' ? `<p><b>Não indicamos compra sem sustentação técnica.</b> Teste os ajustes grátis e veja como o jogo roda no seu PC.</p>` : `<p><b>Nada.</b> Guarde o dinheiro.</p>`;
   const prim = r.issues && r.issues[0], cat = prim && prim.cat || 'desempenho', fpsOk = ['sim', 'provavelmente'].includes(L ? r.answers.naMeta : a.attend) || R0.answers && R0.answers.attend === 'falta_ssd';
@@ -1283,7 +1370,7 @@ function blocoMotor(pc, jogo, dicas, extraNb, oficial){
   const manter = ['cpu', 'gpu', 'ram', 'storage'].filter(k => estado(k)[2] === 'Manter');
   const gratis = [...new Set([...(r.advice || []).filter(x => r.primary || !/^Confirme/.test(x)).slice(0, r.pertinho ? 7 : 5).map(esc), ...(r.conflito || r.pertinho ? [] : dicas.slice(0, 2))])];
   const conf = r.confidence ? CONF[r.confidence] : 'Insuficiente para concluir', titulo = tituloDe(R0);
-  return `<div class="veredito ${cls}" id="ghi" data-st="${R0.status}" data-pr="${R0.primary || ''}" data-at="${(R0.answers || a).attend}" data-conf="${r.confidence || ''}"><small>Meu PC atende ao meu objetivo?</small><b>${titulo}</b><p>${esc(jogo.nome)} em ${metaTxt({ ...m, comp: !!r.avaliado?.comp, rt: m.rt && GHI.temRT(jogo.id) })} · jogo ${PESOTXT[jg.peso].toLowerCase()}${jg.perfil.comp ? ', competitivo' : ''}</p>${L ? `<p><b style="display:inline;font-size:inherit">Avaliamos a meta de ${metaL}:</b> ${RESP[R0.answers.naMeta][1].toLowerCase()}.</p>` : ''}<p>${esc(r.message)}</p>${(r.notas || []).map(n => `<p class="nota">${esc(n)}</p>`).join('')}<p class="sub">Confiança: <b style="display:inline;font-size:inherit">${conf}</b></p>${L ? `<button type="button" class="sec" data-meta-fps="${L.avaliado}">Usar ${metaL} como objetivo</button>` : ''}</div>
+  return `<div class="veredito ${cls}" id="ghi" tabindex="-1" data-st="${R0.status}" data-pr="${R0.primary || ''}" data-at="${(R0.answers || a).attend}" data-conf="${r.confidence || ''}"><span class="resultado-sinal" aria-hidden="true">${({ok:'✓',meio:'!',ruim:'×',inc:'?'})[cls] || '?'}</span><small>Meu PC atende ao meu objetivo?</small><b>${titulo}</b><p>${esc(jogo.nome)} em ${metaTxt({ ...m, comp: !!r.avaliado?.comp, rt: m.rt && GHI.temRT(jogo.id) })} · jogo ${PESOTXT[jg.peso].toLowerCase()}${jg.perfil.comp ? ', competitivo' : ''}</p>${L ? `<p><b style="display:inline;font-size:inherit">Avaliamos a meta de ${metaL}:</b> ${RESP[R0.answers.naMeta][1].toLowerCase()}.</p>` : ''}<p>${esc(r.message)}</p>${(r.notas || []).map(n => `<p class="nota">${esc(n)}</p>`).join('')}<p class="sub">Confiança: <b style="display:inline;font-size:inherit">${conf}</b></p>${L ? `<button type="button" class="sec" data-meta-fps="${L.avaliado}">Usar ${metaL} como objetivo</button>` : ''}</div>
     <div class="pecas">${['cpu', 'gpu', 'ram', 'storage'].map(k => { const [s, e, t] = estado(k); return `<div class="peca" data-peca="${k}"><i class="st ${s}"></i><div><b>${nome(k)}</b><span>${esc(val[k])}</span></div><em class="${e}">${t}</em></div>`; }).join('')}</div>
     <div class="bloco b2" id="q-limitador"><h2>⚠️ Provável limitador</h2>${etq(cat)}<div data-cat="fps">${fpsOk ? '<p><b>Para desempenho em FPS, não identificamos necessidade de trocar processador, placa de vídeo ou memória.</b></p>' : ''}${lim}${ate}</div>${tDisco ? `<div data-cat="disco">${etq('fluidez')}${tDisco}</div>` : ''}</div>
     <div class="bloco b1" id="q-gratis"><h2>✅ Faça antes (grátis)</h2><ul>${gratis.map(d => `<li>${d}</li>`).join('')}</ul></div>
@@ -1355,7 +1442,22 @@ $('s-editar').onclick = () => { const s = mostraSalvo(); if (s){ limpaSaida(); p
 $('s-excluir').onclick = () => { if (confirm('Excluir o PC salvo deste navegador?')){ loja.apagar(); $('lembrar').checked = false; mostraSalvo(); } };
 
 // ---------- saída ----------
+function apresentaResultado(tipo){
+  $('f').closest('main').classList.add('resultado-ativo');
+  $('resultado-barra').hidden = false;
+  const alvo = tipo === 'res' ? $('ghi') : $('todos');
+  // Foco acessível e visualização imediata, sem exigir rolagem manual.
+  if (alvo) alvo.focus({ preventScroll:true });
+  $('resultado-barra').scrollIntoView({ behavior:'instant', block:'start' });
+}
+$('editar-config').addEventListener('click', () => {
+  limpaSaida();
+  $('f').focus({ preventScroll:true });
+  $('f').scrollIntoView({ behavior:'instant', block:'start' });
+});
 function limpaSaida(){
+  $('f').closest('main').classList.remove('resultado-ativo');
+  $('resultado-barra').hidden = true;
   $('res').style.display = 'none'; $('res').innerHTML = '';
   $('todos').style.display = 'none'; $('grade').innerHTML = ''; $('filtros').innerHTML = '';
   GRADE = null;
@@ -1428,13 +1530,88 @@ function executar(modo, origem = 'user'){
   } catch (e) { metrica('test_error', modo, origem); throw e; }
 }
 
+// ---------- apresentação por diagnóstico ----------
+
+function organizaResultado(){
+  const pai = $('res'), hero = $('ghi'), pecas = pai.querySelector('.pecas'), limitador = $('q-limitador'), troca = $('q-trocar'), gratis = $('q-gratis'), manter = $('q-manter'), conf = $('q-confianca');
+  if (!hero || !pecas || !limitador || !troca || !gratis || !manter || !conf) return;
+  const positivo = ['sim','provavelmente'].includes(hero.dataset.at);
+  const prioritario = hero.classList.contains('ruim') || (hero.classList.contains('meio') && !!hero.dataset.pr);
+  const extras = Array.from(pai.children).filter(el => ![hero,pecas,limitador,troca,gratis,manter,conf].includes(el));
+  const detalhes = document.createElement('details');
+  detalhes.className = 'detalhes-resultado';
+  detalhes.innerHTML = '<summary>Ver detalhes técnicos e requisitos oficiais</summary>';
+  const refazer = document.createElement('div');
+  refazer.className = 'refazer';
+  refazer.innerHTML = '<h2>Teste outro jogo com o mesmo PC</h2><p>Suas peças estão preenchidas. Escolha outro jogo para o mesmo objetivo; as opções de imagem serão ajustadas se necessário.</p><div class="refazer-acoes"><select id="resultado-jogo" aria-label="Escolha outro jogo"><option value="">Escolha outro jogo</option>' +
+    jogosOrdenados.filter(j => j.id !== $('jogo').value).map(j => '<option value="'+esc(j.id)+'">'+esc(j.nome)+' · '+esc(PESOTXT[GHI.jogoDe(j.id)?.peso] || '')+'</option>').join('') +
+    '</select><button type="button" class="ir" id="resultado-testar" disabled>Testar outro jogo</button></div><button type="button" class="sec" id="resultado-todos">Quais outros jogos meu PC roda?</button>';
+  if (positivo) {
+    const melhoria = !!troca.querySelector('.melhoria,.opcao,.prod,#so-ssd') || !!hero.dataset.pr;
+    gratis.querySelector('h2').textContent = '✓ Deixe seu PC ainda melhor (grátis)';
+    const acoes = document.createElement('div');
+    acoes.className = 'resultado-acoes-ok';
+    acoes.append(gratis,refazer);
+    pai.append(acoes,pecas);
+    if (melhoria) { troca.querySelector('h2').textContent = 'Melhorias opcionais'; pai.append(troca); }
+    detalhes.append(limitador,manter,conf);
+    if (!melhoria) detalhes.append(troca);
+    detalhes.append(...extras);
+    pai.append(detalhes);
+  } else if (prioritario) {
+    if (hero.dataset.pr) { limitador.querySelector('h2').textContent = 'Principal limitador'; limitador.classList.add('destaque-limitador'); }
+    troca.classList.add('destaque-ofertas');
+    troca.querySelector('h2').textContent = 'Opções de upgrade para o seu objetivo';
+    const links = troca.querySelectorAll('a.loja[rel~="sponsored"]');
+    if (links.length) {
+      for (const btns of troca.querySelectorAll('.btns')) {
+        const compat = Array.from(btns.parentElement.children).find(el=>el.classList.contains('confira'));
+        if (compat && btns.querySelector('a.loja[rel~="sponsored"]')) {
+          compat.before(btns);
+          btns.insertAdjacentHTML('beforebegin','<p class="aviso-afiliado-resultado">Confira a compatibilidade abaixo antes de comprar.</p>');
+        }
+      }
+      troca.querySelector('h2').insertAdjacentHTML('afterend','<button class="atalho-gratis" type="button" data-ir-gratis>Confira também os ajustes gratuitos antes de comprar ↓</button>');
+      troca.insertAdjacentHTML('beforeend','<p class="aviso-afiliado-resultado">Links de afiliados: o Giro pode receber comissão sem custo extra para você.</p>');
+    }
+    const opcoes = Array.from(troca.children).filter(el => el.matches('section.opcao[data-papel]'));
+    if (opcoes.length === 2 && opcoes[0].nextElementSibling === opcoes[1]) {
+      const grupo = document.createElement('div'); grupo.className = 'opcoes-destaque';
+      opcoes[0].before(grupo); grupo.append(...opcoes);
+    }
+    pai.append(limitador,troca,gratis,pecas,refazer);
+    detalhes.append(manter,conf,...extras); pai.append(detalhes);
+  } else {
+    // Não promover compra em caso inconclusivo ou quando não há limitador prioritário.
+    pai.append(pecas,limitador,gratis,troca,refazer);
+    detalhes.append(manter,conf,...extras); pai.append(detalhes);
+  }
+}
+$('res').addEventListener('change', e => {
+  if (e.target.id === 'resultado-jogo') $('resultado-testar').disabled = !e.target.value;
+});
+$('res').addEventListener('click', e => {
+  if (e.target.closest('[data-ir-gratis]')) { $('q-gratis')?.scrollIntoView({behavior:'instant',block:'start'}); return; }
+  if (e.target.closest('#resultado-todos')) { enviarTeste('todos'); return; }
+  if (!e.target.closest('#resultado-testar')) return;
+  const id = $('resultado-jogo')?.value;
+  if (!id || id === $('jogo').value || !T.jogos.some(j=>j.id===id)) return;
+  $('jogo').value = id;
+  // Mesmo caminho de seleção já existente; descarta FPS medido no jogo anterior.
+  $('jogo').dispatchEvent(new Event('input',{bubbles:true}));
+  $('jogo').dispatchEvent(new Event('change',{bubbles:true}));
+  enviarTeste('um');
+});
+
 // ---------- um jogo (diagnóstico detalhado de sempre) ----------
 function veredito(pc, jogo){ const r = motor(pc, jogo); return `atende ao objetivo (${metaTxt(lerMeta())})? ${tituloDe(r)}`; }
 function mostraUm(pc, jogo, daGrade){
   if ($('jogo').value !== jogo.id || daGrade){ $('jogo').value = jogo.id; preencheObj(jogo); ajustaMeta(); }
   render(pc, jogo);
+  organizaResultado();
   if (daGrade) $('res').insertAdjacentHTML('afterbegin', `<button type="button" class="volta" id="volta">← Voltar aos meus jogos</button>`);
   $('res').insertAdjacentHTML('beforeend', blocoCompartilhar());
+  apresentaResultado('res');
 }
 
 // ---------- todos os jogos ----------
@@ -1466,7 +1643,7 @@ function mostraTodos(pc){
   $('todos-compart').innerHTML = blocoCompartilhar();
   $('todos').style.display = 'block';
   desenhaGrade();
-  $('todos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  apresentaResultado('todos');
 }
 function desenhaGrade(){
   if (!GRADE) return;
