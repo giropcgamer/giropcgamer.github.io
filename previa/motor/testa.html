@@ -255,6 +255,16 @@
   /* HML: comparação clara entre as duas opções e CTA com identidade de cada loja */
   .opcoes-destaque{align-items:stretch}
   .opcoes-destaque>.oferta-hml{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+  /* Uma opção não deve deixar metade do resultado em branco. Kits usam o espaço disponível. */
+  .opcoes-destaque>.opcao:only-child{grid-column:1/-1}
+  .kit-grid-hml{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:10px;align-items:stretch;margin:6px 0}
+  .kit-grid-hml>.junto{min-width:0;display:flex;flex-direction:column;background:var(--card,#fff);border:1px solid var(--linha,#dbd8ef);border-radius:10px;margin:0;padding:10px;overflow-wrap:anywhere}
+  .kit-grid-hml .kit-titulo-hml{font-size:14px;font-weight:500;line-height:1.4;min-height:40px}
+  .kit-grid-hml .kit-titulo-hml b{display:block;color:#5143a4;font-size:12px}
+  .kit-grid-hml .btns{margin:5px 0 7px;gap:7px}
+  .kit-grid-hml .junto p{margin:5px 0 0;line-height:1.4}
+  @media(max-width:670px){.kit-grid-hml{grid-template-columns:minmax(0,1fr);gap:8px}.kit-grid-hml .kit-titulo-hml{min-height:0}}
+
   .oferta-hml .prod{display:flex;flex-direction:column;flex:1;gap:4px}
   .oferta-hml .preco-hml{margin:5px 0 0}
   .oferta-hml .diferenca-hml{font-size:12px;color:#5143a4;font-weight:650;margin:0 0 3px}
@@ -1328,7 +1338,7 @@ $('s-usar').addEventListener('click', () => { $('m-atual').value = ''; });
 const motor = (pc, jogo, todos) => { const m = lerMeta(); m.comp = m.comp && !!GHI.jogoDe(jogo.id).perfil.comp; if (!GHI.temRT(jogo.id)) m.rt = false; if (m.q === 'performance' && !GHI.temPerf(jogo.id)) m.q = 'baixo'; if (!todos && jogo.id === $('jogo').value) m.atual = fpsAtual(); return GHI.avalia(pc, jogo.id, m, PLACAS_USU); };
 const soAf = p => ({ ...p, ml: p.ml || null });
 const lojasGhi = p => { p = soAf(p); return `<div class="btns">${p.amz ? btn(p.amz, 'amz') : ''}${p.ml ? btn(p.ml, 'ml') : ''}${p.kb ? btn(p.kb, 'kb') : ''}</div>`; };
-const cardGhi = (o, selo, nome, modelo, confira, p, junto, resta) => `<div class="prod" data-ghi="${esc(o.id)}"><div class="selos"><span class="selo${selo[1]}">${selo[0]}</span></div><b>${esc(nome)}</b>${modelo ? `<p class="modelo">${modelo}</p>` : ''}${o.excecao ? `<p class="limite"><b>Ganho pequeno, indicado por exceção:</b> pela estimativa, chega ao objetivo sem perder VRAM. ${o.excecao === 'economia' ? 'A peça de ganho maior custa mais de 25% a mais.' : 'Nenhuma peça de ganho maior da nossa consulta se encaixa neste objetivo.'} Teste antes os ajustes grátis.</p>` : ''}${o.edge ? '<p class="limite"><b>No limite:</b> fica na divisa do que estimamos para o objetivo, sem folga. Não dá para garantir. Se puder, espere um teste desse jogo com essa peça.</p>' : ''}<ul class="confira">${confira.filter(Boolean).map(c => `<li>${c}</li>`).join('')}</ul>${resta.length ? `<p>Mesmo depois desta troca, ainda pode limitar: ${resta.map(x => minu(PARTE[x])).join(', ')}.</p>` : ''}${p ? lojasGhi(p) : ''}${junto.map(j => `<div class="junto"><b>${j.rot}</b> ${esc(j.nome)}${j.obs ? `<p>${j.obs}</p>` : ''}${lojasGhi(j)}</div>`).join('')}<p class="lojas-seg">Você compra direto no site da loja. Confira se o anúncio é o mesmo modelo.</p></div>`;
+const cardGhi = (o, selo, nome, modelo, confira, p, junto, resta) => `<div class="prod" data-ghi="${esc(o.id)}"><div class="selos"><span class="selo${selo[1]}">${selo[0]}</span></div><b>${esc(nome)}</b>${modelo ? `<p class="modelo">${modelo}</p>` : ''}${o.excecao ? `<p class="limite"><b>Ganho pequeno, indicado por exceção:</b> pela estimativa, chega ao objetivo sem perder VRAM. ${o.excecao === 'economia' ? 'A peça de ganho maior custa mais de 25% a mais.' : 'Nenhuma peça de ganho maior da nossa consulta se encaixa neste objetivo.'} Teste antes os ajustes grátis.</p>` : ''}${o.edge ? '<p class="limite"><b>No limite:</b> fica na divisa do que estimamos para o objetivo, sem folga. Não dá para garantir. Se puder, espere um teste desse jogo com essa peça.</p>' : ''}<ul class="confira">${confira.filter(Boolean).map(c => `<li>${c}</li>`).join('')}</ul>${resta.length ? `<p>Mesmo depois desta troca, ainda pode limitar: ${resta.map(x => minu(PARTE[x])).join(', ')}.</p>` : ''}${p ? lojasGhi(p) : ''}${junto.length ? `<div class="kit-grid-hml">${junto.map(j => `<div class="junto"><div class="kit-titulo-hml"><b>${esc(j.rot)}</b>${esc(j.nome)}</div>${lojasGhi(j)}${j.obs ? `<p>${j.obs}</p>` : ''}</div>`).join('')}</div>` : ''}<p class="lojas-seg">Você compra direto no site da loja. Confira se o anúncio é o mesmo modelo.</p></div>`;
 function cardPlaca(o, selo, pc, jogo){
   const p = R.pecas.gpu.find(x => x.chave === o.nome); if (!p) return '';
   const W = +(pc.opc && pc.opc.fonte) || 0, fm = pc.opc && pc.opc.fonteMod, t = techs(p.chave, jogo), f = W && W < p.fonteW ? R.pecas.psu.find(f => f.w >= p.fonteW) : null;
