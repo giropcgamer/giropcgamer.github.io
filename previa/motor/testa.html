@@ -229,6 +229,12 @@
   .refazer .ir{font-size:15px;min-height:48px;padding:10px 16px;background:#6252bf}
   .refazer .ir:disabled{background:#e5e2f3;color:#77738b;cursor:not-allowed}
   .refazer .sec{width:100%;margin-top:8px;min-height:43px;color:#4b3fb0;font-size:14px}
+  .resultado-acoes-ok{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;margin:0 0 12px;align-items:stretch}
+  .resultado-acoes-ok>#q-gratis,.resultado-acoes-ok>.refazer{min-width:0;margin:0}
+  .resultado-acoes-ok .refazer-acoes{grid-template-columns:minmax(0,1fr)}
+  .resultado-acoes-ok .refazer .ir{width:100%}
+  .resultado-acoes-ok #q-gratis h2{font-size:16px;letter-spacing:0}
+  @media(max-width:700px){.resultado-acoes-ok{grid-template-columns:1fr}}
   .detalhes-resultado{background:#fff;border:1px solid var(--linha);border-radius:14px;margin:0 0 12px;padding:12px 16px}
   .detalhes-resultado>summary{cursor:pointer;font-weight:700;color:#4b3fb0;padding:5px 0}
   .detalhes-resultado[open]>summary{margin-bottom:12px}
@@ -1545,8 +1551,11 @@ function organizaResultado(){
     '</select><button type="button" class="ir" id="resultado-testar" disabled>Testar outro jogo</button></div><button type="button" class="sec" id="resultado-todos">Quais outros jogos meu PC roda?</button>';
   if (positivo) {
     const melhoria = !!troca.querySelector('.melhoria,.opcao,.prod,#so-ssd') || !!hero.dataset.pr;
-    gratis.querySelector('h2').textContent = '✓ Ajustes gratuitos';
-    pai.append(pecas,refazer,gratis);
+    gratis.querySelector('h2').textContent = '✓ Deixe seu PC ainda melhor (grátis)';
+    const acoes = document.createElement('div');
+    acoes.className = 'resultado-acoes-ok';
+    acoes.append(gratis,refazer);
+    pai.append(acoes,pecas);
     if (melhoria) { troca.querySelector('h2').textContent = 'Melhorias opcionais'; pai.append(troca); }
     detalhes.append(limitador,manter,conf);
     if (!melhoria) detalhes.append(troca);
