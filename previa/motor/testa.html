@@ -260,16 +260,6 @@
   .oferta-hml .diferenca-hml{font-size:12px;color:#5143a4;font-weight:650;margin:0 0 3px}
   .oferta-hml .motivo-hml{font-size:13px;line-height:1.45;color:#38384a;margin:5px 0}
   .oferta-hml .btns{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:6px 0;align-items:stretch}
-  .oferta-hml a.loja-hml{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:60px;padding:12px 10px;border-radius:10px;font-size:16px;font-weight:650;text-align:center;line-height:1.25;text-decoration:none;box-shadow:none;white-space:normal;color:#fff !important;-webkit-text-fill-color:currentColor;background:#36324b;border:0}
-  .oferta-hml a.loja-hml.kb{background:#0563ad;color:#fff !important}
-  .oferta-hml a.loja-hml.amz{background:#ffb84d;color:#202938 !important}
-  .oferta-hml a.loja-hml.ml{background:#ffe600;color:#202938 !important}
-  .oferta-hml a.loja-hml:hover{filter:brightness(.96);transform:none;text-decoration:none}
-  .oferta-hml .loja-hml:focus-visible{outline:3px solid #5e53ba;outline-offset:3px}
-  .compat-hml{margin-top:auto;border-top:1px solid #dedbe9;padding-top:8px}
-  .compat-hml summary{font-size:13px;font-weight:700;cursor:pointer;color:#45405e}
-  .compat-hml dl{font-size:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:5px 6px;margin:8px 0}
-  .compat-hml dt{color:#5c5b70}.compat-hml dd{margin:0;color:#222334;font-weight:600;overflow-wrap:anywhere}
   @media(max-width:670px){.opcoes-destaque>.oferta-hml{height:auto}.oferta-hml .loja-hml{width:100%}.compat-hml dl{gap:6px}}
   .oferta-hml h3{margin:0 0 9px;line-height:1.2}
   .oferta-hml .tag-oferta-hml{display:inline-block;border-radius:999px;padding:5px 10px;font-size:13px;line-height:1.2;font-weight:700}
@@ -435,14 +425,14 @@
 
 <script src="dados.js"></script>
 <script src="layout.js"></script>
-<script src="/previa/testa-specs.js"></script>
-<script src="/previa/testa-indices.js"></script>
-<script src="/previa/motor/dados-v03.js"></script>
-<script src="/previa/testa-recomenda.js"></script>
+<script src="/testa-specs.js?v=20261222b"></script>
+<script src="/testa-indices.js?v=20261222b"></script>
+<script src="/motor/dados.js?v=20261225c"></script>
+<script src="/testa-recomenda.js?v=20261222b"></script>
 <script src="/previa/motor/analytics-hml.js?v=3"></script>
 <script type="module">
-import * as GHI from '/previa/motor/adaptador.mjs?v=20261225a';
-import {evaluate as avaliarOfertaHml} from '/previa/motor/engine.mjs?v=20261225a';
+import * as GHI from '/motor/adaptador.mjs?v=20261229a';
+import {evaluate as avaliarOfertaHml} from '/motor/engine.mjs?v=20261229a';
 const T = window.TESTA, G = window.GIRO;
 const TOL = 0.92; // até 8% abaixo ainda conta como "equivalente"
 const $ = id => document.getElementById(id);
@@ -658,7 +648,16 @@ const agoraHml = () => new Date().toLocaleDateString('sv-SE',{timeZone:'America/
 const lojasAtivasHml = (p, hoje = agoraHml()) => p.lojas.filter(l=>l.ativo && l.data<=hoje && hoje<=l.validade && l.preco>0 && /^https:\/\//.test(l.url)).sort((a,b)=>a.preco-b.preco).filter((l,i,a)=>a.findIndex(x=>x.key===l.key)===i);
 const ofertaHml = (p,hoje) => {const lojas=lojasAtivasHml(p,hoje);return lojas.length?{...p,lojas,preco:Math.min(...lojas.map(l=>l.preco))}:null;};
 const moedaHml = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const btn = (url, cls) => {const l=OFERTAS_HML.flatMap(p=>lojasAtivasHml(p)).find(l=>l.url===url && l.key===cls);return l?`<a class="loja loja-hml ${esc(cls)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(l.nome)}</a>`:'';};
+const btn = (url, cls) => {
+  if(!url || !/^https:\/\//.test(url)) return '';
+  const l=OFERTAS_HML.flatMap(p=>lojasAtivasHml(p)).find(l=>l.url===url && l.key===cls);
+  const busca=/amazon\.com\.br\/s\?|lista\.mercadolivre\.com\.br|\/busca\/|%2Fbusca%2F/i.test(url);
+  let html=window.giroLoja(esc(url),cls);
+  if(busca) html=html.replace('Comprar na','Pesquisar na').replace('Ver oferta','Ver modelos');
+  else if(!l) html=html.replace('Comprar na','Consultar na').replace('Ver oferta','Ver anúncio');
+  if(l) html=html.replace('rel="sponsored noopener"','rel="noopener noreferrer"');
+  return html;
+};
 const cartao = p => `<div class="prod">${p.selo ? `<span class="selo${p.selo.startsWith('Melhor') ? '' : ' s2'}">${esc(p.selo)}</span>` : ''}<b>${esc(p.nome)}</b>${p.extra ? `<p class="extra">${esc(p.extra)}</p>` : ''}<p>${esc(p.porque)}</p><div class="btns">${btn(p.amz,'amz','Amazon')}${btn(p.ml,'ml','Mercado Livre')}${btn(p.kb,'kb','KaBuM!')}</div><p class="lojas-seg">Você compra direto no site oficial da loja</p></div>`;
 
 // ================= Etapa 3: recomendação de compra (objetivo, compatibilidade, custo total) =================
@@ -1327,7 +1326,7 @@ $('jogo').addEventListener('change', ajustaMeta);
 $('s-usar').addEventListener('click', () => { $('m-atual').value = ''; });
 // a mesma meta vale para um jogo ou para todos; o que não existe no jogo é desligado só para ele. O FPS medido vale só para o jogo escolhido.
 const motor = (pc, jogo, todos) => { const m = lerMeta(); m.comp = m.comp && !!GHI.jogoDe(jogo.id).perfil.comp; if (!GHI.temRT(jogo.id)) m.rt = false; if (m.q === 'performance' && !GHI.temPerf(jogo.id)) m.q = 'baixo'; if (!todos && jogo.id === $('jogo').value) m.atual = fpsAtual(); return GHI.avalia(pc, jogo.id, m, PLACAS_USU); };
-const soAf = p => ({ ...p, ml: /meli\.la/.test(p.ml || '') ? p.ml : null });
+const soAf = p => ({ ...p, ml: p.ml || null });
 const lojasGhi = p => { p = soAf(p); return `<div class="btns">${p.amz ? btn(p.amz, 'amz') : ''}${p.ml ? btn(p.ml, 'ml') : ''}${p.kb ? btn(p.kb, 'kb') : ''}</div>`; };
 const cardGhi = (o, selo, nome, modelo, confira, p, junto, resta) => `<div class="prod" data-ghi="${esc(o.id)}"><div class="selos"><span class="selo${selo[1]}">${selo[0]}</span></div><b>${esc(nome)}</b>${modelo ? `<p class="modelo">${modelo}</p>` : ''}${o.excecao ? `<p class="limite"><b>Ganho pequeno, indicado por exceção:</b> pela estimativa, chega ao objetivo sem perder VRAM. ${o.excecao === 'economia' ? 'A peça de ganho maior custa mais de 25% a mais.' : 'Nenhuma peça de ganho maior da nossa consulta se encaixa neste objetivo.'} Teste antes os ajustes grátis.</p>` : ''}${o.edge ? '<p class="limite"><b>No limite:</b> fica na divisa do que estimamos para o objetivo, sem folga. Não dá para garantir. Se puder, espere um teste desse jogo com essa peça.</p>' : ''}<ul class="confira">${confira.filter(Boolean).map(c => `<li>${c}</li>`).join('')}</ul>${resta.length ? `<p>Mesmo depois desta troca, ainda pode limitar: ${resta.map(x => minu(PARTE[x])).join(', ')}.</p>` : ''}${p ? lojasGhi(p) : ''}${junto.map(j => `<div class="junto"><b>${j.rot}</b> ${esc(j.nome)}${j.obs ? `<p>${j.obs}</p>` : ''}${lojasGhi(j)}</div>`).join('')}<p class="lojas-seg">Você compra direto no site da loja. Confira se o anúncio é o mesmo modelo.</p></div>`;
 function cardPlaca(o, selo, pc, jogo){
@@ -1361,7 +1360,7 @@ function itemSsd(pc){
   if (plataformaRam(pc.cpu) === 'ddr3') return sec('sata', 'SSD SATA', 'Seu processador é de uma geração que quase nunca tem encaixe M.2 NVMe na placa-mãe. O SATA usa o mesmo tipo de cabo do HD.', cardSsd(SATA)) + nota;
   return sec('nvme', 'Se a sua placa-mãe tem encaixe M.2 NVMe livre', 'Confira no manual: há encaixe M.2 que só aceita SATA.', produtos('ssd').slice(0, 2).map(cardSsd).join('')) + sec('sata', 'Se não tem encaixe livre, ou você não sabe', 'O SATA usa o mesmo tipo de cabo do HD e serve em quase todo desktop.', cardSsd(SATA)) + nota;
 }
-const blocoSsd = (pc, opcional) => '<p>Confira no manual se o equipamento aceita SSD SATA de 2,5 polegadas ou M.2 NVMe. Se já houver SSD com espaço, mova o jogo primeiro. <b>Sem ofertas conferidas nesta consulta.</b></p>';
+const blocoSsd = (pc, opcional) => pc.eq === 'n' ? (opcional ? ssdNotebook(pc, true).replace('O jogo pede SSD e o seu está no HD.', 'Veja o que cabe no seu notebook.') : ssdNotebook(pc, true)) : itemSsd(pc);
 // O diagnóstico continua no motor. Reavaliamos somente candidatos com preço/estoque conferidos.
 // Não usamos preços simulados, índices de afiliados ou buscas genéricas na seleção.
 function selecionaHml(pc,r,hoje=agoraHml()){
@@ -1391,34 +1390,57 @@ function cardOfertaHml(p,idx,base){
   const motivo=idx?(maiorFolga?'Mais folga gráfica estimada que a primeira opção, útil para objetivos mais exigentes. Para a meta escolhida, a primeira já é suficiente pela estimativa.':p.lojas.length>base.lojas.length?'Também atende pela estimativa e está disponível em mais lojas.':'Outra opção tecnicamente adequada. Compare o preço e a compatibilidade antes de escolher.'):'Suficiente pela estimativa para a meta escolhida, com o menor preço entre as ofertas confirmadas da nossa consulta.';
   return `<section class="opcao oferta-hml" data-papel="${idx?'beneficio':'minimo'}"><h3><span class="tag-oferta-hml ${idx?'tag-alternativa-hml':'tag-menor-hml'}">${idx?'Alternativa recomendada':'Menor investimento'}</span></h3><div class="prod"><b>${esc(p.nome)}</b><p class="modelo">${esc(p.modelo)}</p><div class="preco-hml">${moedaHml(p.preco)} <small>à vista (PIX)</small></div><p class="diferenca-hml">${idx?'+'+moedaHml(dif)+' (+'+pctTxt+'%) em relação à primeira opção':'Menor preço confirmado na consulta'}</p><div class="btns">${p.lojas.map(l=>`<div class="loja-oferta-hml">${btn(l.url,l.key)}<small>Vendedor: ${esc(l.vendedor)} · ${moedaHml(l.preco)}</small></div>`).join('')}</div><p class="motivo-hml">${esc(motivo)}</p><p class="sub">${p.lojas.length} ${p.lojas.length===1?'loja com oferta conferida':'lojas com ofertas conferidas'} · ${dataBR(p.lojas[0].data)}</p><details class="compat-hml" open><summary>Compatibilidade antes de comprar</summary><dl><dt>Fonte recomendada</dt><dd>${p.fonte?esc(p.fonte+' W, de boa qualidade'):'Consulte o fabricante'}</dd><dt>Conector de energia</dt><dd>${esc(p.conector||'Não confirmado')}</dd><dt>Dimensões da placa</dt><dd>${esc(p.dimensoes||'Não confirmadas')}</dd></dl><p class="sub">Confira os conectores e o espaço livre real no gabinete.</p></details></div></section>`;
 }
-function compraGhi(pc,jogo,r){
-  const q=r.requirement||{}, u=r.upgrade;
-  if(pc.eq==='n'){
-    return '<p><b>Notebook:</b> processador e placa de vídeo normalmente não podem ser trocados. Confira no manual se RAM ou SSD são expansíveis antes de comprar.</p>';
+// A consulta nova é incremental. Nunca substitui o catálogo completo por uma lista parcial.
+function historicoHml(pc,r,parte){
+  const u=r.upgrade;
+  const itens=[...new Map((u.opcoes||[]).flatMap(o=>o.itens).filter(i=>i.part===parte).map(i=>[i.id,i])).values()];
+  if(itens.length!==1 || !['gpu','cpu'].includes(parte) || itens[0].edge || itens[0].unico || !GHI.valido())return itens.slice(0,2);
+  const a=itens[0], o=GHI.ofertas(r.entrada,pc.opc), ref=o.lista.find(x=>x.id===a.id);
+  if(!ref)return itens;
+  // Consulta anterior: pesos de ordenação, não reais. Não comparar com preços PIX novos.
+  const alt=avaliarOfertaHml(r.entrada,o.lista.filter(x=>x.id!==a.id)).upgrade?.opcoes.flatMap(x=>x.itens).find(i=>i.part===parte && i.id!==a.id && i.ok && !i.edge && !i.unico && !i.menosVram && !!i.kit===!!a.kit && i.folga<=1.34);
+  const custo=alt&&o.lista.find(x=>x.id===alt.id);
+  if(alt&&custo&&custo.price>=ref.price&&custo.price<=ref.price*1.35){
+    const kit=alt.kit?GHI.OFERTAS.montagem[o.kit]?.[alt.id]:null;
+    if(!alt.kit||kit)itens.push({...alt,nome:GHI.nomeDe(alt.id),kit});
   }
+  return itens.slice(0,2);
+}
+function cardHistoricoHml(i,idx,pc,jogo,alternativa){
+  const tag=idx||alternativa?'Alternativa recomendada':'Menor investimento';
+  const selo=[tag,idx||alternativa?' s2':''];
+  const card=i.part==='gpu'?cardPlaca(i,selo,pc,jogo):cardCpu(i,selo,pc);
+  if(!card)return '';
+  return '<section class="opcao oferta-hml" data-papel="'+(idx||alternativa?'beneficio':'minimo')+'"><h3><span class="tag-oferta-hml '+(idx||alternativa?'tag-alternativa-hml':'tag-menor-hml')+'">'+tag+'</span></h3>'+card.replace(/<div class="selos">.*?<\/div>/,'')+'<p class="sub">Consulta anterior: '+dataBR(GHI.OFERTAS.consultado)+'. Preço e estoque atuais não confirmados; consulte o anúncio ou a busca pelo modelo.</p></section>';
+}
+function compraGhi(pc,jogo,r){
+  const q=r.requirement||{}, u=r.upgrade, nv={ram:q.ram,vram:q.vram,n:r.official?r.official.name:metaTxt(lerMeta())};
+  if(pc.eq==='n')return '<p><b>Notebook:</b> processador e placa de vídeo normalmente não podem ser trocados. Confira no manual se RAM ou SSD são expansíveis antes de comprar.</p>'+(r.primary==='ram'?ramNotebook(pc,nv,false,true):'');
   if(!u||r.status==='inconclusive'||r.limitado)return '<p><b>Não indicamos compra sem sustentação técnica.</b> Teste os ajustes grátis.</p>';
   const grupos=selecionaHml(pc,r), partes=[...new Set(r.issues.map(i=>i.part))];
-  let html='';
+  const valido=GHI.valido();
+  let html='', temNova=false, temAntiga=false;
   for(const parte of partes){
-    if(u.naoCompensa.includes(parte)){html+='<p><b>Processador: mantenha por enquanto.</b> Teste os ajustes gratuitos e meça o FPS antes de investir.</p>';continue;}
-    const g=grupos.find(x=>x.part===parte);
-    if(g?.opcoes.length){
-      html+=`<h3 class="parte-ofertas-hml">${esc(PARTE[parte]||parte)}</h3><div class="opcoes-destaque">${g.opcoes.map((p,i)=>cardOfertaHml(p,i,g.opcoes[0])).join('')}</div>`;
-      if(g.opcoes.length===1)html+='<p class="sub">Não há uma segunda oferta adequada com preço e estoque conferidos.</p>';
-    }else{
-      const itens=[...new Map((u.opcoes||[]).flatMap(o=>o.itens).filter(i=>i.part===parte&&!i.edge).map(i=>[i.id,i])).values()].slice(0,2);
-      html+=`<h3 class="parte-ofertas-hml">${esc(PARTE[parte]||parte)}</h3><p><b>Sem oferta conferida para este componente.</b> Não mostramos links sem confirmação.</p>`;
-      if(itens.length)html+='<p class="sub">Referência técnica, sem preço validado: '+itens.map(i=>esc(i.name||i.nome||i.id)+(i.kit?' (troca de plataforma; confira placa-mãe, memória e cooler)':'')).join(' · ')+'.</p>';
-      else if(parte==='ram')html+='<p class="sub">Confira o tipo de memória e o máximo da placa-mãe; objetivo: '+Math.max(q.ram||0,pc.ram||0)+' GB em dois pentes compatíveis.</p>';
-      else if(u.semOferta?.length)html+='<p class="sub">Há peças que podem atender pela estimativa, mas não há anúncio confirmado nesta consulta.</p>';
-    }
-  }
-  if(r.primary==='gpu'&&r.issues.length===1&&!r.optional&&!r.answers?.unsure?.length&&pc.gpu!=='Radeon RX 6600'&&(pc.vram||0)<=8&&(!(+(pc.opc&&pc.opc.fonte))||+(pc.opc&&pc.opc.fonte)>=500)){
-    const novo=avaliarOfertaHml({...r.entrada,gpu:'rx6600',gpuName:'Radeon RX 6600',gpuVram:8,igpu:false,atual:null},[]);
-    if(['sim','provavelmente'].includes(novo.answers?.attend))html+='<p class="sub"><b>RX 6600 8 GB:</b> também atende pela estimativa, mas não encontramos uma oferta nova com preço competitivo e estoque confirmado nas lojas consultadas.</p>';
+    if(u.naoCompensa.includes(parte)){html+='<p><b>Processador: mantenha por enquanto.</b> Teste os ajustes gratuitos antes de investir.</p>';continue;}
+    html+='<h3 class="parte-ofertas-hml">'+esc(PARTE[parte]||parte)+'</h3>';
+    if(parte==='ram'){const alvo=Math.max(q.ram||0,pc.ram||0);html+=itemRam(pc,r,alvo)+'<p class="sub">Compare preço e estoque na loja; não temos cotação atual dos kits.</p>';continue;}
+    const novas=grupos.find(x=>x.part===parte)?.opcoes||[], antigas=valido?historicoHml(pc,r,parte):[];
+    let cards=[];
+    // Se há duas ofertas recentes, elas já foram comparadas na mesma consulta.
+    if(novas.length===2 && (partes.length===1||antigas.length)){cards=novas.map((n,i)=>cardOfertaHml(n,i,novas[0]));temNova=true;}
+    // Um único preço recente não prova menor investimento frente aos demais modelos.
+    else if(novas.length===1 && (partes.length===1||antigas.length)){
+      const n=novas[0];cards=[cardOfertaHml(n,0,n).replace('Menor investimento</span>','Oferta conferida</span>').replace('Menor preço confirmado na consulta','Preço confirmado em '+dataBR(n.lojas[0].data))];temNova=true;
+      const outro=antigas.find(i=>i.id!==n.id && i.ok && !i.edge && !i.menosVram && !i.kit);
+      if(outro){cards.push(cardHistoricoHml(outro,1,pc,jogo,true));temAntiga=true;}
+    }else if(antigas.length){cards=antigas.map((i,idx)=>cardHistoricoHml(i,idx,pc,jogo,false)).filter(Boolean);temAntiga=temAntiga||cards.length>0;}
+    if(cards.length){html+='<div class="opcoes-destaque">'+cards.join('')+'</div>';if(cards.length===1)html+='<p class="sub">Não encontramos uma segunda opção adequada na faixa de investimento da consulta.</p>';}
+    else {html+='<p><b>Sem oferta adequada na consulta para este objetivo.</b> Não recomendamos uma peça insuficiente.</p>';
+      if(u.semOferta?.length)html+='<p class="sub">Referências técnicas sem anúncio confirmado: '+u.semOferta.slice(0,4).map(esc).join('; ')+'.</p>';}
   }
   if(partes.length>1)html='<p><b>O objetivo pode exigir mais de uma troca.</b> Não compre uma peça isoladamente esperando resolver todos os limitadores.</p>'+html;
-  if(grupos.some(g=>g.opcoes.length))html+='<p class="sub">Preços à vista das lojas consultadas, não o menor preço do mercado. Estoque, frete, vendedor e preço podem mudar. A confirmação final depende da loja e do CEP. A estimativa não garante FPS.</p>';
+  if(temNova)html+='<p class="sub">Preços à vista das lojas consultadas; estoque, frete, vendedor e preço podem mudar. Não é uma medição de FPS.</p>';
+  if(temAntiga)html+='<p class="sub">A classificação de investimento das opções da consulta anterior usa a ordem de custos de '+dataBR(GHI.OFERTAS.consultado)+', não uma cotação de hoje. Links de busca são consultas, não anúncios confirmados.</p>';
   return html||'<p>Faça os ajustes gratuitos antes de investir.</p>';
 }
 function porqueConf(pc, r){
