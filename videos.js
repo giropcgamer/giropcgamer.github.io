@@ -1,6 +1,12 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "xlU5-98qzYs",
+  "titulo": "1080p, 1440p ou 4K: quanto FPS você perde?",
+  "data": "2026-12-29",
+  "tipo": "short"
+ },
+ {
   "yt": "issJyEpTYTk",
   "titulo": "Jogar tudo no ultra vale a pena?",
   "data": "2026-12-28",

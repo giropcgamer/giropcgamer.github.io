@@ -181,10 +181,12 @@ window.GIRO = {
       icone: "perif",
       videos: [
         { titulo: "Seu monitor de 144 Hz pode estar rodando a 60", yt: "UpMoeP7TfUY" },
-        { titulo: "OLED, IPS ou VA: qual monitor vale a pena?", yt: "VNMzEXclHqQ" }
+        { titulo: "OLED, IPS ou VA: qual monitor vale a pena?", yt: "VNMzEXclHqQ" },
+        { titulo: "1080p, 1440p ou 4K: quanto FPS você perde?", yt: "xlU5-98qzYs" }
       ],
       dicas: [
         "Monitor: compre pelo FPS que o seu PC faz. Roda uns 100 FPS? 144 Hz já sobra; 240 Hz para cima é para jogo competitivo",
+        "Resolução: 4K tem 4 vezes mais pontos que 1080p, e a perda de FPS muda de jogo para jogo. Antes de trocar o monitor, veja no Meu PC Roda? a estimativa do seu PC na resolução nova",
         "Monitor novo: no Windows, escolha a maior taxa em Tela avançada e use o cabo DisplayPort",
         "Tipo de tela: trabalha e joga no mesmo monitor? IPS. Quarto escuro, gastando menos? VA. Mais joga do que trabalha? OLED, com garantia contra burn-in por escrito",
         "Mouse: sensor bom e peso leve valem mais que botão a mais e luz RGB",
