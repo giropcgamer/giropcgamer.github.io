@@ -31,7 +31,8 @@ window.GIRO = {
         { titulo: "Peças caras: 5 erros que jogam dinheiro fora", yt: "s3mPc43LMs8" },
         { titulo: "O presente de Natal que mais dá FPS", yt: "Ve2bE-Vgk6c" },
         { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" },
-        { titulo: "Qual peça trocar primeiro? Seu PC já mostra", yt: "gYIHLRV2SsY" }
+        { titulo: "Qual peça trocar primeiro? Seu PC já mostra", yt: "gYIHLRV2SsY" },
+        { titulo: "PC de 5, 8 ou 16 mil: qual roda melhor?", yt: "IPwaSDKI2RA" }
       ],
       dicas: [
         "1080p: 8 GB ainda roda, mas já aperta nos jogos novos",
