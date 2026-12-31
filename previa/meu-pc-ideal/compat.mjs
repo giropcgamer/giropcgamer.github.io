@@ -1,7 +1,7 @@
 // Motor de compatibilidade (Fase 2). Separado do desempenho e do preço: aqui não há FPS nem R$.
 // Níveis: ok | atencao | erro | info (falta dado) | nota (bom saber; não muda o resultado). Sem dado, nunca sai "ok".
 // Cada regra devolve itens { nivel, grupo, tema, texto, url, pecas }. "pecas" são os encaixes envolvidos: é neles que procuramos alternativas.
-import { SUPORTE, SLOTS, peca } from './catalogo.mjs?v=2';
+import { SUPORTE, SLOTS, peca } from './catalogo.mjs?v=3';
 const ORDEM = { erro: 4, info: 3, atencao: 2, ok: 1, nota: 0 };
 export const NIVEL = { ok: 'Compatível', atencao: 'Atenção', erro: 'Incompatível', info: 'Informação insuficiente', nota: 'Bom saber' };
 export const FOLGA = 1.25, RESTO_W = 60, RAD_MM = 55; // folga da fonte; placa-mãe, memória, SSD e ventoinhas; radiador + ventoinha
@@ -55,11 +55,11 @@ function video({ mobo, gpu, gab, psu, cooler }){
     if (sobra >= 0 && cooler && cooler.radiador && (gab.rad_frente || []).includes(cooler.radiador) && gab.gpu - RAD_MM < gpu.comp) r.push((gab.rad_topo || []).includes(cooler.radiador) ? it('atencao', G, 'Radiador e placa de vídeo', 'Monte o radiador no topo: na frente, ele tira o espaço da placa de vídeo.', ['case', 'cooler', 'gpu']) : it('erro', G, 'Radiador e placa de vídeo', 'O radiador só cabe na frente, e ali ele tira o espaço da placa de vídeo.', ['case', 'cooler', 'gpu']));
   }
   if (psu){
-    const T = 'Cabo de energia', P = ['psu', 'gpu'], q = gpu.conector === '16' ? 2 : gpu.conector === 'nenhum' ? 0 : 1;
+    const T = 'Cabo de energia', P = ['psu', 'gpu'], q = gpu.conector === '16' || gpu.conector === '8+8' ? 2 : gpu.conector === 'nenhum' ? 0 : 1;
     if (!q) r.push(it('ok', G, T, 'A placa não precisa de cabo: a energia vem do slot.', ['gpu']));
     else if (psu.pcie === null) r.push(it('info', G, T, 'A ficha da fonte não diz quantos conectores de vídeo ela traz.', P));
-    else if (psu.pcie < q) r.push(it('erro', G, T, `A placa pede ${q === 2 ? 'um conector de 16 pinos, ou dois de 8 com adaptador' : 'um conector de 8 pinos'}, e a fonte tem ${psu.pcie || 'nenhum'}.`, P));
-    else r.push(q === 2 ? it('atencao', G, T, 'A placa usa conector de 16 pinos. Nesta fonte, só com adaptador para dois de 8: confirme se ele vem na caixa e empurre o conector até o fim.', P) : it('ok', G, T, `A fonte tem ${psu.pcie} conector${psu.pcie > 1 ? 'es' : ''} de 6+2 pinos e a placa usa um.`, P));
+    else if (psu.pcie < q) r.push(it('erro', G, T, `A placa pede ${gpu.conector === '8+8' ? 'dois conectores de 8 pinos' : q === 2 ? 'um conector de 16 pinos, ou dois de 8 com adaptador' : 'um conector de 8 pinos'}, e a fonte tem ${psu.pcie || 'nenhum'}.`, P));
+    else r.push(q === 2 && gpu.conector !== '8+8' ? it('atencao', G, T, 'A placa usa conector de 16 pinos. Nesta fonte, só com adaptador para dois de 8: confirme se ele vem na caixa e empurre o conector até o fim.', P) : it('ok', G, T, `A fonte tem ${psu.pcie} conector${psu.pcie > 1 ? 'es' : ''} de 6+2 pinos e a placa usa ${q === 2 ? 'dois' : 'um'}.`, P));
   }
   return r;
 }
