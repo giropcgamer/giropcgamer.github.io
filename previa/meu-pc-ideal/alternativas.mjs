@@ -1,23 +1,25 @@
-// Alternativas para corrigir um problema: a menor troca possível e, entre elas, a que menos muda o preço.
+// Alternativas para corrigir a montagem: primeiro as que resolvem TODOS os erros, com a menor troca possível e, entre elas, a que menos muda o preço.
 // Comissão e loja não entram na escolha. Só sugere peça com preço válido e montagem sem nenhuma incompatibilidade nova.
-import { SLOTS, daCategoria } from './catalogo.mjs?v=2';
-import { avalia } from './compat.mjs?v=2';
-import { total, limpa } from './montagem.mjs?v=2';
-const chave = i => i.grupo + '|' + i.tema, erros = m => avalia(m).itens.filter(i => i.nivel === 'erro');
-export function corrige(m0, item, max = 2){
-  const m = limpa(m0), antes = new Set(erros(m).map(chave)), t0 = total(m).valor, alvo = chave(item), SL = SLOTS.map(s => s.k);
+import { SLOTS, daCategoria } from './catalogo.mjs?v=3';
+import { avalia } from './compat.mjs?v=3';
+import { total, limpa } from './montagem.mjs?v=3';
+const chave = i => i.grupo + '|' + i.tema;
+export const errosDe = m => avalia(m).itens.filter(i => i.nivel === 'erro');
+export function corrige(m0, max = 3){
+  const m = limpa(m0), itens = errosDe(m); if (!itens.length) return [];
+  const antes = new Set(itens.map(chave)), t0 = total(m), SL = SLOTS.map(s => s.k), envolvidas = [...new Set(itens.flatMap(i => i.pecas))];
   const testa = trocas => {
     const x = { ...m }; for (const [k, id] of trocas) x[k] = id;
-    const e = erros(x).map(chave); if (e.includes(alvo) || e.some(c => !antes.has(c))) return null;
-    const t = total(x); if (t.falta.length > total(m).falta.length) return null;
-    return { trocas, m: x, valor: t.valor, dif: Math.round((t.valor - t0) * 100) / 100, resta: e.length };
+    const a = avalia(x), e = a.itens.filter(i => i.nivel === 'erro'); if (e.length >= itens.length || e.some(i => !antes.has(chave(i)))) return null;
+    const t = total(x); if (t.falta.length > t0.falta.length) return null;
+    return { trocas, m: x, valor: t.valor, dif: Math.round((t.valor - t0.valor) * 100) / 100, resta: e.map(i => i.tema), confira: a.itens.filter(i => i.nivel === 'atencao' || i.nivel === 'info').map(i => i.tema) };
   };
   const de = k => daCategoria(k).filter(p => p.id !== m[k]).map(p => [k, p.id]);
-  const ordena = l => l.filter(Boolean).sort((a, b) => a.resta - b.resta || Math.abs(a.dif) - Math.abs(b.dif));
-  let l = ordena(item.pecas.flatMap(de).map(t => testa([t])));
-  if (!l.length) l = ordena(item.pecas.flatMap(k => de(k).flatMap(a => SL.filter(z => z !== k && m[z]).flatMap(de).map(b => testa([a, b])))));
-  // uma sugestão por peça trocada, para mostrar caminhos diferentes
-  const vistos = new Set(), out = [];
+  let l = envolvidas.flatMap(de).map(t => testa([t])).filter(Boolean);
+  if (!l.some(x => !x.resta.length)) l = [...l, ...envolvidas.flatMap((k, i) => de(k).flatMap(a => SL.filter(z => z !== k && m[z] && !(envolvidas.indexOf(z) >= 0 && envolvidas.indexOf(z) < i)).flatMap(de).map(b => testa([a, b])))).filter(Boolean)];
+  l.sort((a, b) => a.resta.length - b.resta.length || a.trocas.length - b.trocas.length || Math.abs(a.dif) - Math.abs(b.dif) || String(a.trocas).localeCompare(String(b.trocas)));
+  if (l.length && !l[0].resta.length) l = l.filter(x => !x.resta.length); // havendo solução completa, não mostra meia solução
+  const vistos = new Set(), out = []; // uma sugestão por conjunto de peças trocadas, para mostrar caminhos diferentes
   for (const x of l){ const k = x.trocas.map(t => t[0]).sort().join(); if (!vistos.has(k)){ vistos.add(k); out.push(x); } if (out.length === max) break; }
   return out;
 }

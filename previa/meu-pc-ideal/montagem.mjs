@@ -1,6 +1,7 @@
 // Montagem: total, link compartilhável, cópia e montagens salvas. Sem tela aqui.
-import { SLOTS, peca } from './catalogo.mjs?v=2';
-import { OFERTAS } from './ofertas.mjs?v=2';
+import { SLOTS, peca } from './catalogo.mjs?v=3';
+import { avalia } from './compat.mjs?v=3';
+import { OFERTAS } from './ofertas.mjs?v=3';
 export const CHAVE = 'giro-pc-ideal';
 const DIA = 864e5;
 export const idadeDias = (agora = Date.now()) => (agora - Date.parse(OFERTAS.em)) / DIA;
@@ -21,32 +22,76 @@ export function total(m0){
   const kits = OFERTAS.itens.filter(o => o.cobre.length > 1 && vale(o) && o.cobre.every(id => ids.includes(id)));
   return [null, ...kits].map(conta).sort((a, b) => a.falta.length - b.falta.length || a.valor - b.valor)[0];
 }
-export function linkDe(m, base, t, preset){
+const iguais = (a, b) => SLOTS.every(s => limpa(a)[s.k] === limpa(b)[s.k]);
+export const mesmasPecas = iguais;
+export const orcValido = v => { const n = Number(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) && n >= 500 && n <= 100000 ? Math.round(n * 100) / 100 : null; };
+// o = orçamento, r = versão do PC recomendado, t e d = total e data da consulta quando o link foi criado
+export function linkDe(m, base, t, { preset = null, revisao = null, orc = null } = {}){
   const p = new URLSearchParams({ v: '1' });
-  if (preset) p.set('pc', preset);
+  if (preset) { p.set('pc', preset); if (revisao) p.set('r', String(revisao)); }
   for (const s of SLOTS) if (m[s.k]) p.set(s.k, m[s.k]);
+  if (orc) p.set('o', String(orc));
   if (t && t.linhas.length && !t.falta.length){ p.set('t', t.valor.toFixed(2)); p.set('d', OFERTAS.em.slice(0, 10)); }
   return base + '?' + p;
 }
-// tudo que vem do endereço é conferido contra o catálogo; o que não existe é recusado e avisado
+// Tudo que vem do endereço é conferido contra o catálogo; o que não existe é recusado e avisado.
+// O total do link nunca é usado na conta: ele só serve para avisar que o preço mudou.
 export function leLink(busca, presets){
   const q = new URLSearchParams(busca), ruins = [], m = {};
   if (![...SLOTS.map(s => s.k), 'pc'].some(k => q.has(k))) return null;
-  let preset = null;
+  let preset = null, revisao = null, antiga = false;
   if (q.has('pc')){ preset = presets.find(p => p.id === q.get('pc')) || null; if (!preset) ruins.push('PC recomendado'); }
-  const temPecas = SLOTS.some(s => q.has(s.k));
+  const temPecas = SLOTS.some(s => q.has(s.k)), r = q.get('r');
   for (const s of SLOTS) if (q.has(s.k)){ const p = peca(q.get(s.k)); p && p.cat === s.k ? m[s.k] = p.id : ruins.push(s.nome.toLowerCase()); }
+  let final = temPecas ? m : preset ? preset.pecas : {};
+  if (preset){
+    // link sem peças, mas com versão antiga: abre a lista daquela versão
+    if (!temPecas && r && (preset.antes || {})[r]) final = preset.antes[r];
+    const v = Object.entries(preset.antes || {}).find(([, x]) => iguais(x, final));
+    if (iguais(preset.pecas, final)) revisao = preset.versao; else if (v) { revisao = +v[0]; antiga = true; }
+  }
   const t = q.get('t'), d = q.get('d');
   const antes = /^\d{1,6}\.\d{2}$/.test(t || '') && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d || '') ? { valor: +t, dia: d } : null;
-  return { m: limpa(temPecas ? m : preset ? preset.pecas : {}), preset: preset ? preset.id : null, ruins, antes };
+  if (q.has('o') && !orcValido(q.get('o'))) ruins.push('orçamento');
+  return { m: limpa(final), preset: preset ? preset.id : null, revisao, antiga, orc: orcValido(q.get('o')), ruins, antes };
 }
 export function salvas(ls = localStorage){
-  try { const l = JSON.parse(ls.getItem(CHAVE) || '[]'); return Array.isArray(l) ? l.filter(x => x && typeof x.id === 'string' && typeof x.nome === 'string').slice(0, 20).map(x => ({ id: x.id, nome: x.nome.slice(0, 40), m: limpa(x.m) })) : []; } catch { return []; }
+  try { const l = JSON.parse(ls.getItem(CHAVE) || '[]'); return Array.isArray(l) ? l.filter(x => x && typeof x.id === 'string' && typeof x.nome === 'string').slice(0, 20).map(x => ({ id: x.id, nome: x.nome.slice(0, 40), m: limpa(x.m), orc: orcValido(x.orc) })) : []; } catch { return []; }
 }
 export function grava(l, ls = localStorage){ try { ls.setItem(CHAVE, JSON.stringify(l.slice(0, 20))); return true; } catch { return false; } }
 // abre o Meu PC Roda? já preenchido. null = o processador ou a placa ainda não existem lá
-export function linkRoda(m){
+export function linkRoda(m, meta = {}){
   const c = peca(m.cpu), g = peca(m.gpu), r = peca(m.ram);
   if (!c || !r || !c.motor || (g && !g.motor) || (!g && !c.igpu)) return null;
-  return '/testa.html?' + new URLSearchParams({ cpu: c.motor, gpu: g ? g.motor : 'Vídeo integrado (sem placa de vídeo)', ram: String(r.gb), pentes: String(r.pentes), disco: 'ssd', ver: 'todos' });
+  return '/testa.html?' + new URLSearchParams({ cpu: c.motor, gpu: g ? g.motor : 'Vídeo integrado (sem placa de vídeo)', ram: String(r.gb), pentes: String(r.pentes), disco: 'ssd', ver: 'todos', ...meta });
+}
+
+// Pode testar nos jogos? Uma regra só, usada nos cartões, no editor e no resultado da busca.
+export function podeTestar(m, meta){
+  const a = avalia(m);
+  if (a.geral === 'erro') return { url: null, motivo: 'Corrija as incompatibilidades antes de testar este PC.' };
+  if (a.faltam.length) return { url: null, motivo: 'Complete a montagem para testar o desempenho.' };
+  const url = linkRoda(m, meta);
+  return url ? { url, motivo: '' } : { url: null, motivo: 'Desempenho ainda não disponível para este componente.' };
+}
+const BRL = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), dia = d => d.slice(0, 10).split('-').reverse().join('/');
+// Lista de compra em texto (copiar e WhatsApp). O que impede a compra vem sempre na primeira linha.
+export function listaTexto(m0, { link, orc = null, agora = Date.now() } = {}){
+  const m = limpa(m0), a = avalia(m), t = total(m), de = n => a.itens.filter(i => i.nivel === n), out = [], nome = k => SLOTS.find(s => s.k === k).nome;
+  if (a.faltam.length) out.push('NÃO COMPRE AINDA: a montagem está incompleta.', `Falta escolher: ${a.faltam.map(k => nome(k).toLowerCase()).join(', ')}.`);
+  if (de('erro').length) out.push('NÃO COMPRE AINDA: há peças que não combinam.', ...de('erro').map(i => '- ' + i.texto));
+  const ver = [...de('info'), ...de('atencao')];
+  if (!out.length && t.falta.length) out.push('NÃO COMPRE AINDA: há peça sem preço confirmado.');
+  if (ver.length) out.push('Confira os avisos antes de comprar.', ...ver.map(i => `- ${i.tema}: ${i.texto}`));
+  if (out.length) out.push('');
+  out.push(`Meu PC Ideal, preços de ${dia(OFERTAS.em)}${precoAtual(agora) ? '' : ' (já podem ter mudado)'}`);
+  for (const s of SLOTS){
+    const p = peca(m[s.k]); if (!p) continue;
+    const l = t.linhas.find(x => x.ids.includes(p.id));
+    out.push(`${s.nome}: ${p.nome} - ${p.daCaixa ? 'sem custo' : !l ? 'sem preço confirmado' : l.ids.length > 1 ? (l.ids[0] === p.id ? `${BRL(l.oferta.preco)} (kit com ${l.ids.length} peças)` : 'incluso no kit') : BRL(l.oferta.preco)}`);
+  }
+  out.push(`Total${t.falta.length || a.faltam.length ? ' parcial' : ''}: ${BRL(t.valor)} à vista no Pix, sem frete`);
+  if (orc) out.push(`Orçamento: ${BRL(orc)} (${t.valor <= orc ? 'sobram' : 'passou'} ${BRL(Math.abs(Math.round((orc - t.valor) * 100) / 100))})`);
+  if (link) out.push(link);
+  return out.join('\n');
 }
