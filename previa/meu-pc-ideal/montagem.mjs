@@ -1,6 +1,6 @@
 // Montagem: total, link compartilhável, cópia e montagens salvas. Sem tela aqui.
-import { SLOTS, peca } from './catalogo.mjs?v=1';
-import { OFERTAS } from './ofertas.mjs?v=1';
+import { SLOTS, peca } from './catalogo.mjs?v=2';
+import { OFERTAS } from './ofertas.mjs?v=2';
 export const CHAVE = 'giro-pc-ideal';
 const DIA = 864e5;
 export const idadeDias = (agora = Date.now()) => (agora - Date.parse(OFERTAS.em)) / DIA;
