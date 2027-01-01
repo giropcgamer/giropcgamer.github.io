@@ -1,10 +1,9 @@
 // Tela "Monte pelo orçamento" (Fase 3).
-import { avalia, NIVEL } from './compat.mjs?v=3';
-import { jogos, temMotor, versaoMotor } from './desempenho.mjs?v=3';
-import { PERFIS, RES, QUAL, FPS, TETOS, confere, busca, justifica, ressalvas, foraDaMeta, linkBusca, metaTxt, podeCompetitivo } from './orcamento.mjs?v=3';
-import { podeTestar } from './montagem.mjs?v=3';
-import { evento } from './eventos.mjs?v=3';
-import { $, esc, R$, reais, ATUAL, QUANDO, BASE, ic, tag, botaoTeste, listaPecas, fala, copia } from './comum.mjs?v=3';
+import { avalia, NIVEL } from './compat.mjs?v=4';
+import { jogos, temMotor, versaoMotor } from './desempenho.mjs?v=4';
+import { PERFIS, RES, QUAL, FPS, TETOS, confere, busca, justifica, ressalvas, foraDaMeta, linkBusca, metaTxt, podeCompetitivo } from './orcamento.mjs?v=4';
+import { evento } from './eventos.mjs?v=4';
+import { $, esc, R$, reais, ATUAL, QUANDO, BASE, ic, tag, botaoJogos, listaPecas, fala, copia } from './comum.mjs?v=4';
 const B = { orc: '4000', perfil: 'variados', jogos: [...PERFIS.variados.jogos], res: 1080, q: 'medio', fps: 60 };
 let R = null, LISTA = [], aberta = false;
 export const pedidoAtual = () => R && R.pedido;
@@ -23,10 +22,10 @@ export function desenhaForm(){
   <p class="nota">Critérios fixos: 16 GB em dois pentes, SSD de ${P.ssd} GB ou mais${P.nucleos > 4 ? `, ${P.nucleos} núcleos ou mais` : ''} e, com placa de vídeo, gabinete com ventoinha e fonte adequada.</p>`;
 }
 function opcao(o, i, { titulo, cor, extra = '', aceitar = '' }){
-  const p = R.pedido, a = avalia(o.m), sobra = Math.round((p.teto - o.valor) * 100) / 100, meta = o.meta || p.meta, j = justifica({ ...o, rotulo: o.rotulo || '' }, p), r = ressalvas(o, p);
+  const p = R.pedido, a = avalia(o.m), sobra = Math.round((p.teto - o.valor) * 100) / 100, j = justifica({ ...o, rotulo: o.rotulo || '' }, p), r = ressalvas(o, p);
   LISTA[i] = o;
   return `<article class="card res" style="--c:${cor}" data-op="${i}"><p class="cat">${esc(titulo)}</p><p class="preco">${R$(o.valor)}<small>${sobra >= 0 ? `Sobram ${R$(sobra)} do seu orçamento` : `Passa ${R$(-sobra)} do seu orçamento`} · preços de ${QUANDO}</small></p>${extra}${j.length ? `<ul class="pts">${j.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${listaPecas(o.m)}<p class="est">${tag(a.geral)}</p>${r.length ? `<details><summary>Ressalvas (${r.length})</summary><ul class="pts">${r.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
-    <div class="acoes"><button class="b p" data-a="usar" data-id="${i}">${aceitar || 'Personalizar'}</button>${botaoTeste(podeTestar(o.m, { mres: String(meta.res), mq: meta.q, mfps: String(meta.fps) }))}</div></article>`;
+    <div class="acoes"><button class="b p" data-a="usar" data-id="${i}">${aceitar || 'Personalizar'}</button>${temMotor() ? botaoJogos('usar-jogos', `data-id="${i}"`) : ''}</div></article>`;
 }
 const criterios = p => `${reais(p.teto)}, ${PERFIS[p.perfil].curto}, ${metaTxt(p.meta)}${p.jogos.length ? `, ${p.jogos.map(nome).join(', ')}` : ''}`;
 export async function roda(grava = true){
@@ -50,9 +49,10 @@ function desenhaResultado(){
     if (R.tipo === 'sem_estimativa') h += '<p class="aviso2">A estimativa dos jogos não carregou. Este resultado considera só preço e compatibilidade: a meta de FPS não foi avaliada.</p>';
     h += `<div class="res-g">${R.opcoes.map((o, i) => opcao(o, i, { titulo: o.rotulo, cor: i ? X : V, extra: o.extra ? `<p class="nota">${R$(o.extra)} a mais que a primeira.</p>` : '' })).join('')}</div>`;
     if (R.tipo === 'ok' && R.opcoes.length < 2) h += '<p class="nota">Mostramos só uma porque nenhuma outra traz ganho relevante pelo dinheiro a mais. Gastar o resto não é obrigatório.</p>';
-    if (R.semEstimativa) { LISTA[9] = R.semEstimativa; h += `<div class="aviso2"><p>Há uma versão ${R$(R.semEstimativa.dif)} mais barata, com o Ryzen 5 5500F, que é compatível. O Meu PC Roda? ainda não tem este processador, então não estimamos os jogos nela.</p><button class="b mini" data-a="usar" data-id="9">Ver esta versão</button></div>`; }
+    if (R.semEstimativa) { LISTA[9] = R.semEstimativa; h += `<div class="aviso2"><p>Há uma versão ${R$(R.semEstimativa.dif)} mais barata e compatível, mas uma das peças ainda não tem dado de desempenho. Não estimamos os jogos nela.</p><button class="b mini" data-a="usar" data-id="9">Ver esta versão</button></div>`; }
   } else if (R.tipo === 'nao_cabe'){
-    t = nao; h = `<p>O PC completo mais barato que atende aos critérios fixos custa ${R$(R.minimo.valor)}: faltam ${R$(R.falta)}.</p><div class="res-g">${opcao(R.minimo, 0, { titulo: 'Menor PC completo encontrado', cor: A, aceitar: `Aceito passar ${R$(R.falta)}: ver este PC` })}</div>`;
+    const quantos = p.jogos.length - foraDaMeta({ ...R.minimo, meta: p.meta }, p).length;
+    t = `Com ${reais(p.teto)} não fechamos um PC completo nas ofertas consultadas.`; h = `<p>O PC completo mais barato custa ${R$(R.minimo.valor)}: faltam ${R$(R.falta)}.</p><div class="res-g">${opcao(R.minimo, 0, { titulo: 'Menor PC completo encontrado', cor: A, extra: p.jogos.length && temMotor() ? `<p class="nota">${quantos === p.jogos.length ? `Ele atende ${quantos > 1 ? `os ${quantos} jogos escolhidos` : 'o jogo escolhido'} em ${metaTxt(p.meta)}.` : `Mesmo ele atende só ${quantos} de ${p.jogos.length} jogos escolhidos em ${metaTxt(p.meta)}.`}</p>` : '', aceitar: `Aceito passar ${R$(R.falta)}: ver este PC` })}</div>`;
   } else if (R.tipo === 'sem_oferta'){ t = 'Sem ofertas válidas agora'; h = '<p>Nenhuma peça essencial tem preço confirmado neste momento. Tente mais tarde.</p>'; }
   else {
     t = nao; h = R.minimo ? `<p>Para cumprir tudo, o menor total que encontramos é ${R$(R.minimo.valor)}: faltam ${R$(R.falta)}. Só passamos do seu orçamento se você aceitar.</p>` : '<p>Nenhuma combinação do nosso catálogo tem estimativa favorável para todos esses jogos nesta meta, em nenhum preço.</p>';

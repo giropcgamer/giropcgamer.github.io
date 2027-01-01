@@ -1,20 +1,22 @@
 // Editor: lista de peças, imagem ilustrativa e resumo.
-import { SLOTS, peca, daCategoria } from './catalogo.mjs?v=3';
-import { avalia, consumo, obrigatorios, NIVEL } from './compat.mjs?v=3';
-import { corrige } from './alternativas.mjs?v=3';
-import { limpa, total, ofertasDe, linkDe, salvas, grava, podeTestar, listaTexto, mesmasPecas, orcValido } from './montagem.mjs?v=3';
-import { OFERTAS } from './ofertas.mjs?v=3';
-import { lojasDe, linkOferta, LOJAS } from './lojas.mjs?v=3';
-import { evento, zera } from './eventos.mjs?v=3';
-import { config } from './inicio.mjs?v=3';
-import { $, esc, R$, dia, ATUAL, QUANDO, BASE, nomeSlot, precoTxt, ic, tag, botaoTeste, precoDe, nomePeca, fala, copia, abreCaixa, fechaCaixa } from './comum.mjs?v=3';
-import { desenha } from './visual.mjs?v=3';
-const E = { m: limpa({}), preset: null, revisao: null, nome: 'Minha montagem', id: null, orc: null, aviso: '', novaVersao: null, meta: null, novo: null, saidas: [], visual: null, detalhes: {} };
+import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=4';
+import { avalia, consumo, obrigatorios, NIVEL } from './compat.mjs?v=4';
+import { corrige } from './alternativas.mjs?v=4';
+import { limpa, total, ofertasDe, linkDe, salvas, grava, listaTexto, mesmasPecas, orcValido } from './montagem.mjs?v=4';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=4';
+import { lojasDe, linkOferta, LOJAS } from './lojas.mjs?v=4';
+import { evento, zera } from './eventos.mjs?v=4';
+import { config } from './inicio.mjs?v=4';
+import { $, esc, R$, dia, ATUAL, QUANDO, BASE, nomeSlot, precoTxt, ic, tag, precoDe, nomePeca, fala, copia, abreCaixa, fechaCaixa } from './comum.mjs?v=4';
+import { desenha } from './visual.mjs?v=4';
+import { desenhaPainel, redesenhaTodos, abreTodos, leMeta, J } from './painel.mjs?v=4';
+import { desenhaCarrinho, observa } from './carrinho-tela.mjs?v=4';
+const E = { m: limpa({}), preset: null, revisao: null, nome: 'Minha montagem', id: null, orc: null, aviso: '', novaVersao: null, novo: null, saidas: [], visual: null, detalhes: {} };
 const F = { k: null, busca: '', marca: '', max: '', so: false, ordem: 'preco', extra: '' };
 export const estado = E;
 const largo = () => innerWidth >= 1000, foco = q => { const x = document.querySelector(q); if (x) x.focus({ preventScroll: true }); };
 export function abre(m, o = {}){
-  Object.assign(E, { m: limpa(m), preset: null, revisao: null, nome: 'Minha montagem', id: null, orc: null, aviso: '', novaVersao: null, meta: null, novo: null, detalhes: {} }, o); if (E.visual === null) E.visual = innerWidth >= 700;
+  Object.assign(E, { m: limpa(m), preset: null, revisao: null, nome: 'Minha montagem', id: null, orc: null, aviso: '', novaVersao: null, novo: null, detalhes: {} }, o); J.meta = { res: 1080, q: 'medio', fps: 60, ...((config(o.preset) || {}).meta || {}), ...(o.meta || {}) }; if (E.visual === null) E.visual = innerWidth >= 700;
   for (const n of ['build_completed', 'compatibility_warning']) zera(n);
   evento('build_started', { origem: o.preset || o.origem || 'zero' }); desenhaEditor(); scrollTo(0, 0); const h = $('editor').querySelector('h1'); if (h) h.focus({ preventScroll: true });
 }
@@ -46,7 +48,7 @@ function sobra(){
 export function desenhaEditor(){
   const M = E.m, t = total(M), a = avalia(M), n = SLOTS.filter(s => M[s.k]).length, obr = obrigatorios(M), total_ = obr.length + (M.gpu && !obr.includes('gpu') ? 1 : 0), w = consumo(M), pre = presetExato(), erro = a.geral === 'erro', falta = a.faltam.length > 0;
   const ruim = new Set(a.itens.filter(i => i.nivel === 'erro').flatMap(i => i.pecas)), st = erro ? 'erro' : falta || !n ? 'info' : a.geral, rot = !n ? 'Escolha as peças' : erro ? 'Incompatível' : falta ? 'Montagem incompleta' : NIVEL[a.geral];
-  const teste = podeTestar(M, E.meta ? { mres: String(E.meta.res), mq: E.meta.q, mfps: String(E.meta.fps) } : {}), pronta = a.pronta && !t.falta.length;
+  const pronta = a.pronta && !t.falta.length;
   if (n) history.replaceState(history.state, '', linkAtual()); else history.replaceState(history.state, '', BASE + '?modo=pecas');
   if (erro) evento('compatibility_warning', { temas: a.itens.filter(i => i.nivel === 'erro').map(i => i.tema).join() }, SLOTS.map(s => M[s.k]).join());
   if (pronta) evento('build_completed', { preset: pre ? pre.preset : null }, SLOTS.map(s => M[s.k]).join());
@@ -59,19 +61,21 @@ export function desenhaEditor(){
       <div class="s-p">${v.v ? `<b>${esc(v.v)}</b>` : ''}${v.nota ? `<small>${esc(v.nota)}</small>` : ''}</div>
       <div class="s-b"><button class="b mini" data-a="troca" data-k="${s.k}" aria-label="${p ? 'Trocar' : 'Escolher'} ${s.nome.toLowerCase()}">${p ? 'Trocar' : 'Escolher'}</button>${p && !p.daCaixa ? `<button class="b mini" data-a="lojas" data-k="${s.k}" aria-label="Ofertas e ficha: ${s.nome.toLowerCase()}">Ofertas</button>` : ''}${p ? `<button class="b mini so" data-a="tira" data-k="${s.k}" aria-label="Remover ${s.nome.toLowerCase()}">${ic('x')}</button>` : ''}</div></div>`; }).join('')}</section>
   <section class="visual"><details class="card" data-d="visual" ${E.visual ? 'open' : ''}><summary>Como vai ficando <span>ilustração</span></summary>${desenha(M, E.novo)}<p class="nota">Imagem ilustrativa: mostra o tipo de peça escolhida, não o produto exato.</p></details></section>
+  <section class="card painel" id="painel" aria-label="Desempenho nos jogos">${desenhaPainel(M)}</section>
   <aside class="card resumo" id="resumo" aria-label="Resumo da montagem"><h2 tabindex="-1">Resumo</h2>
     <p class="preco">${n ? precoTxt(t) : R$(0)}<small>${ATUAL ? 'À vista no Pix' : 'Referência, já pode ter mudado'} · ${QUANDO}</small></p>
     <div class="prog" role="progressbar" aria-label="Peças escolhidas" aria-valuemin="0" aria-valuemax="${total_}" aria-valuenow="${Math.min(n, total_)}"><i style="width:${Math.min(100, n / total_ * 100)}%"></i></div>
     <div class="kv"><div><span>Peças</span><b>${n} de ${total_}</b></div><div><label for="orc">Orçamento (R$)</label><input id="orc" type="text" inputmode="decimal" autocomplete="off" value="${E.orc || ''}" placeholder="opcional"></div><div id="sobra">${sobra()}</div><div><span>Consumo no pior caso</span><b>${w ? 'cerca de ' + w + ' W' : 'falta o processador'}</b></div></div>
     <div class="est" aria-live="polite">${tag(st, rot)}</div>
-    ${falta ? `<p class="nota">Falta escolher: ${a.faltam.map(k => nomeSlot(k).toLowerCase()).join(', ')}.</p>` : ''}${t.falta.length ? `<p class="nota">Sem preço confirmado: ${t.falta.map(i => esc(peca(i).nome)).join(', ')}. O total está incompleto.</p>` : ''}
+    ${falta ? `<p class="nota">Falta escolher: ${a.faltam.map(k => nomeSlot(k).toLowerCase().replace('ssd', 'SSD')).join(', ')}.</p>` : ''}${t.falta.length ? `<p class="nota">Sem preço confirmado: ${t.falta.map(i => esc(peca(i).nome)).join(', ')}. O total está incompleto.</p>` : ''}
     <p class="veredito ${pronta ? '' : 'nao'}">${pronta ? (a.geral === 'ok' ? 'Lista completa.' : 'Lista completa. Confira os avisos antes de comprar.') : 'Ainda não compre esta lista.'}</p>
-    ${n ? botaoTeste(teste, 'b p grande', 'Testar este PC nos jogos') : ''}
+    ${a.pronta ? '<button class="b p grande" data-a="onde">Ver onde comprar</button>' : ''}
     ${compatibilidade(a)}
-    <div class="acoes sec"><button class="b" data-a="salva">${E.id ? 'Salvar mudanças' : 'Salvar'}</button><button class="b" data-a="link">Copiar link</button><button class="b" data-a="lista">Copiar lista</button><button class="b" data-a="zap">WhatsApp</button></div>
+    <div class="acoes sec"><button class="b" data-a="salva">${E.id ? 'Salvar mudanças' : 'Salvar'}</button><button class="b" data-a="link">Copiar link</button><button class="b" data-a="lista">Copiar lista</button><button class="b" data-a="zap">WhatsApp</button><button class="b" data-a="cmp-esta">Comparar este PC</button></div>
     <p class="nota">Não inclui frete, cupom nem parcelamento. Consumo: limite do processador, mais a placa de vídeo, mais 60 W do resto. É conta, não medição.</p></aside></div>
-  <div class="barra"><button class="b-t" data-a="resumo" aria-label="Ver resumo: ${esc(rot)}"><b>${n ? precoTxt(t) : R$(0)}</b><small class="t-${st}">${ic(st)}${rot} · ${n}/${total_}</small></button>${erro ? '<button class="b p" data-a="erros">Resolver</button>' : falta || !n ? `<button class="b p" data-a="troca" data-k="${a.faltam[0] || 'cpu'}">Escolher ${nomeSlot(a.faltam[0] || 'cpu').toLowerCase()}</button>` : teste.url ? `<a class="b p" href="${esc(teste.url)}" target="_blank" rel="noopener">Testar nos jogos</a>` : '<button class="b p" data-a="resumo">Ver resumo</button>'}</div>`;
-  const s2 = document.querySelector('.resumo'); if (s2) s2.scrollTop = ys; scrollTo(0, y);
+  <section class="card comprar" id="comprar" aria-label="Onde comprar seu PC">${desenhaCarrinho(M)}</section>
+  <div class="barra"><button class="b-t" data-a="resumo" aria-label="Ver resumo: ${esc(rot)}"><b>${n ? precoTxt(t) : R$(0)}</b><small class="t-${st}">${ic(st)}${rot} · ${n}/${total_}</small></button>${erro ? '<button class="b p" data-a="erros">Resolver</button>' : falta || !n ? `<button class="b p" data-a="troca" data-k="${a.faltam[0] || 'cpu'}">Escolher ${nomeSlot(a.faltam[0] || 'cpu').toLowerCase().replace('ssd', 'SSD')}</button>` : '<button class="b p" data-a="onde">Onde comprar</button>'}</div>`;
+  const s2 = document.querySelector('.resumo'); if (s2) s2.scrollTop = ys; scrollTo(0, y); observa();
 }
 // ---------- escolha de peça ----------
 const FILTROS = {
@@ -100,7 +104,7 @@ function abreLojas(k){
   const p = peca(E.m[k]), { ofertas, buscas, faixa } = lojasDe(p);
   const of = o => `<div class="lj"><p>${o.disp ? `<b class="v">${R$(o.preco)}</b> à vista no Pix${o.qtd > 1 ? `, ${o.qtd} unidades` : ''}` : '<b class="v">Sem estoque</b>'}</p><p class="nota">${o.cobre.length > 1 ? `Kit: ${esc(o.cobre.map(i => peca(i).nome).join(' + '))}. ` : ''}Produto ${o.condicao}, vendido por ${esc(o.vendedor)}. ${o.garantia ? `Garantia de ${esc(o.garantia)}.` : 'O anúncio não informa a garantia: vale a legal, de 90 dias.'} Consulta em ${QUANDO}${ATUAL ? '' : ', já pode ter mudado'}.${o.promoAte ? ` Promoção até ${dia(o.promoAte)}, segundo a loja.` : ''}</p><a class="b ${LOJAS[o.loja].cls}" data-loja="${o.loja}" href="${esc(linkOferta(o))}" target="_blank" rel="sponsored noopener">Ver oferta na ${LOJAS[o.loja].nome}</a></div>`;
   abreCaixa(p.nome, `<div class="lojas">${faixa ? `<p>De ${R$(faixa[0])} a ${R$(faixa[1])} nas lojas consultadas.</p>` : ''}${ofertas.map(of).join('') || '<p>Sem preço confirmado desta peça.</p>'}
-    <div class="lj"><p><b>Buscar em outras lojas</b></p><p class="nota">Não consultamos o preço nestas lojas. Os botões abrem uma busca pelo nome da peça.</p><div class="acoes">${buscas.map(b => `<a class="b ${b.cls}" data-loja="${b.cls}" href="${esc(b.url)}" target="_blank" rel="sponsored noopener">Buscar ${b.cls === 'ml' ? 'no' : 'na'} ${b.nome}</a>`).join('')}</div></div>
+    <div class="lj"><p><b>Buscar em outras lojas</b></p><p class="nota">Não consultamos o preço nestas lojas. Os botões abrem uma busca pelo nome da peça.</p><div class="acoes">${buscas.map(b => `<a class="b ${b.cls}" data-loja="${b.loja}" href="${esc(b.url)}" target="_blank" rel="sponsored noopener">Buscar ${b.cls === 'ml' ? 'no' : 'na'} ${b.nome}</a>`).join('')}</div></div>
     <p class="nota">Frete, cupom e parcelamento não entram. ${p.fonte ? `Ficha técnica: <a href="${esc(p.fonte.url)}" target="_blank" rel="noopener">${p.fonte.tipo === 'oficial' ? 'fabricante' : 'loja'}</a>, revisada em ${dia(p.fonte.rev)}.` : ''}</p></div>`);
 }
 const novoId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -110,11 +114,14 @@ export const acoes = {
   poe({ k, id }){ E.m[k] = id; if (k === 'cpu' && !E.m.cooler && peca(id).cooler) E.m.cooler = 'cooler-da-caixa'; evento('component_selected', { slot: k, peca: id }); fechaCaixa(); mudou(k); foco(`#s-${k} [data-a=troca]`); fala(`${nomeSlot(k)}: ${peca(id).nome}. Total: ${precoTxt(total(E.m))}.`); },
   tira({ k }){ E.m[k] = null; mudou(null); foco(`#s-${k} [data-a=troca]`); fala(`${nomeSlot(k)} removido da lista.`); },
   corrige({ id }){ const x = E.saidas[+id]; if (!x) return; E.m = limpa(x.m); mudou(x.trocas[0][0]); fala('Troca feita. Confira o novo resumo.'); foco('#resumo h2'); },
+  onde(){ $('comprar').scrollIntoView(); const h = $('comprar').querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); }, todos(){ abreTodos(E.m); },
   resumo(){ $('resumo').scrollIntoView(); foco('#resumo h2'); }, erros(){ $('erros').scrollIntoView(); foco('#erros .saidas button'); },
   salva(){ const l = salvas(), i = l.findIndex(x => x.id === E.id), p = presetExato(); if (i < 0){ if (l.length >= 20) return fala('Você já tem 20 montagens. Apague uma para salvar outra.'); const id = novoId(); l.unshift({ id, nome: p ? 'PC ' + p.c.cat : E.nome, m: E.m, orc: E.orc }); if (!grava(l)) return fala('O navegador não deixou salvar.'); E.id = id; } else { l[i].m = E.m; l[i].orc = E.orc; if (!grava(l)) return fala('O navegador não deixou salvar.'); } fala('Salvo neste aparelho.'); desenhaEditor(); foco('[data-a=salva]'); },
   link(){ evento('build_shared', { meio: 'link' }); return copia(linkAtual(), 'Link copiado.'); }, lista(){ evento('build_shared', { meio: 'lista' }); return copia(texto(), 'Lista copiada.'); },
   zap(){ evento('build_shared', { meio: 'whatsapp' }); open('https://wa.me/?text=' + encodeURIComponent(texto()), '_blank', 'noopener'); },
   'nova-versao'(){ const c = config(E.preset); abre(c.pecas, { preset: c.id, nome: `Minha versão do ${c.cat}`, orc: E.orc }); }
 };
+// troca de jogo ou de meta: redesenha só o painel (e a lista, se aberta) e devolve o foco
+export function mudaPainel(x){ const onde = x.dataset.onde, q = x.dataset.j ? `[data-j=${x.dataset.j}]` : `[data-onde=${onde}][data-m=${x.dataset.m}]`; if (x.dataset.j) J.ids[x.dataset.j] = x.value; else J.meta = leMeta(J.meta, x); $('painel').innerHTML = desenhaPainel(E.m); if (onde === 'todos') redesenhaTodos(E.m); foco(q); }
 export function orcamento(v, fim){ const n = orcValido(v); if (fim && String(v).trim() && !n) fala('Use um valor entre 500 e 100.000.'); E.orc = n; $('sobra').innerHTML = sobra(); if (Object.values(E.m).some(Boolean)) history.replaceState(history.state, '', linkAtual()); }
 export const copiaSalva = (id, l = salvas()) => { const s = l.find(x => x.id === id); if (!s) return; if (l.length >= 20) return fala('Você já tem 20 montagens.'); l.unshift({ ...s, id: novoId(), nome: ('Cópia de ' + s.nome).slice(0, 40) }); grava(l); };
