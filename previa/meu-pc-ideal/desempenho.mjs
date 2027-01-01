@@ -1,9 +1,9 @@
 // Ponte só de leitura com o motor do Meu PC Roda?. Os arquivos dele não são copiados nem alterados: se mudarem de lugar, esta página segue sem estimativa.
 // Peças em homologação entram só na memória desta aba (ver /previa/giro-hardware/desempenho.mjs). A página do Meu PC Roda? não carrega nada daqui.
 // O motor não prevê FPS: ele compara a posição das peças com a exigência do objetivo. Por isso a tela não mostra número de FPS.
-import { peca } from '../giro-hardware/catalogo.mjs?v=6';
-import { HOMOLOGACAO } from '../giro-hardware/desempenho.mjs?v=6';
-import { avalia } from './compat.mjs?v=6';
+import { peca } from '../giro-hardware/catalogo.mjs?v=7';
+import { HOMOLOGACAO } from '../giro-hardware/desempenho.mjs?v=7';
+import { avalia } from './compat.mjs?v=7';
 const BASE = '/motor/', MOTOR = 'engine-alternativas-20261230.mjs?v=1', FORA = ['starfield', 'gta-legacy']; // estes dois não aparecem no Meu PC Roda?
 let E = null; const memo = new Map();
 export async function carrega(base = BASE){

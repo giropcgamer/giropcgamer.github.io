@@ -1,11 +1,11 @@
 // Desempenho nos jogos dentro da montagem: três jogos sempre à vista (leve, médio e pesado) e a lista completa.
 // A classificação leve, médio e pesado é a oficial do catálogo de jogos do Meu PC Roda?.
-import { peca } from '../giro-hardware/catalogo.mjs?v=6';
-import { estima, jogos, jogo, temMotor, versaoMotor, bloqueio, homologacao, CONF } from './desempenho.mjs?v=6';
-import { RES, QUAL, FPS, metaTxt } from './orcamento.mjs?v=6';
-import { podeTestar } from './montagem.mjs?v=6';
-import { evento } from './eventos.mjs?v=6';
-import { $, esc, ic, abreCaixa } from './comum.mjs?v=6';
+import { peca } from '../giro-hardware/catalogo.mjs?v=7';
+import { estima, jogos, jogo, temMotor, versaoMotor, bloqueio, homologacao, CONF } from './desempenho.mjs?v=7';
+import { RES, QUAL, FPS, metaTxt } from './orcamento.mjs?v=7';
+import { podeTestar } from './montagem.mjs?v=7';
+import { evento } from './eventos.mjs?v=7';
+import { $, esc, ic, abreCaixa } from './comum.mjs?v=7';
 export const PESOS = [['leve', 'leve', 'Jogos leves'], ['moderado', 'médio', 'Jogos médios'], ['pesado', 'pesado', 'Jogos pesados']];
 export const COR = { verde: ['Atende', 'ok'], amarelo: ['Quase lá', 'atencao'], vermelho: ['Não atende', 'erro'], cinza: ['Inconclusivo', 'info'] };
 const PECA = { cpu: 'Processador', gpu: 'Placa de vídeo', ram: 'Memória', vram: 'Memória de vídeo', storage: 'Armazenamento', channel: 'Memória' };

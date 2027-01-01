@@ -3,15 +3,15 @@
 //   comercial: ofertas (loja, código, vendedor, preço, estoque, garantia, quantidade, kit, data e hora), ligado só pelo id
 //   desempenho: só a referência. A classe mora no motor do Meu PC Roda?; medições próprias entrarão em medicoes.mjs
 // Uma peça técnica pode ter muitas ofertas e muitas placas de marca. Preço nunca entra na ficha.
-import { CPUS } from './base-cpus.mjs?v=6';
-import { CHIPS } from './base-gpus.mjs?v=6';
-import { NOTEBOOK } from './base-notebook.mjs?v=6';
-import { IGPUS } from './base-igpus.mjs?v=6';
-import { FONTES } from './base-fontes.mjs?v=6';
-import { PECAS, peca, situacao, chipDe } from './catalogo.mjs?v=6';
-import { OFERTAS } from './ofertas.mjs?v=6';
-import { PRODUTOS } from './produtos.mjs?v=6';
-import { MEDICOES } from './medicoes.mjs?v=6';
+import { CPUS } from './base-cpus.mjs?v=7';
+import { CHIPS } from './base-gpus.mjs?v=7';
+import { NOTEBOOK } from './base-notebook.mjs?v=7';
+import { IGPUS } from './base-igpus.mjs?v=7';
+import { FONTES } from './base-fontes.mjs?v=7';
+import { PECAS, peca, situacao, chipDe } from './catalogo.mjs?v=7';
+import { OFERTAS } from './ofertas.mjs?v=7';
+import { PRODUTOS } from './produtos.mjs?v=7';
+import { MEDICOES } from './medicoes.mjs?v=7';
 export const CATEGORIAS = { cpu: 'Processadores', gpu: 'Placas de vídeo (chips)', igpu: 'Vídeos integrados', mobo: 'Placas-mãe', ram: 'Memórias', ssd: 'SSDs e HDs', psu: 'Fontes', cooler: 'Coolers', case: 'Gabinetes', periferico: 'Periféricos', pasta: 'Pastas térmicas' };
 // Governança: todo dado de desempenho tem exatamente um destes rótulos, e a tela mostra qual.
 export const TIPOS = {

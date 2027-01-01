@@ -1,14 +1,14 @@
 // Tela "Comparar PCs": A contra B nas mesmas condições.
-import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=6';
-import { NIVEL } from './compat.mjs?v=6';
-import { CONFIGS } from './configs.mjs?v=6';
-import { limpa, salvas, mesmasPecas } from './montagem.mjs?v=6';
-import { compara, gastarMais, codifica, decodifica } from './comparador.mjs?v=6';
-import { jogos, jogo, temMotor } from './desempenho.mjs?v=6';
-import { metaTxt } from './orcamento.mjs?v=6';
-import { controles, marca, J } from './painel.mjs?v=6';
-import { evento } from './eventos.mjs?v=6';
-import { $, esc, R$, BASE, QUANDO, ATUAL, precoTxt, nomePeca, fala, copia, ic } from './comum.mjs?v=6';
+import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=7';
+import { NIVEL } from './compat.mjs?v=7';
+import { CONFIGS } from './configs.mjs?v=7';
+import { limpa, salvas, mesmasPecas } from './montagem.mjs?v=7';
+import { compara, gastarMais, codifica, decodifica } from './comparador.mjs?v=7';
+import { jogos, jogo, temMotor } from './desempenho.mjs?v=7';
+import { metaTxt } from './orcamento.mjs?v=7';
+import { controles, marca, J } from './painel.mjs?v=7';
+import { evento } from './eventos.mjs?v=7';
+import { $, esc, R$, BASE, QUANDO, ATUAL, precoTxt, nomePeca, fala, copia, ic } from './comum.mjs?v=7';
 const K = { a: null, b: null, na: '', nb: '', meta: { res: 1080, q: 'medio', fps: 60 }, ids: [], extra: '1000', aviso: '', jogosAbertos: false, trocaAberta: false };
 export const lado = k => ({ m: K[k], nome: K['n' + k] });
 const fontes = () => [...CONFIGS.map(c => ({ id: c.id, nome: c.nome, m: c.pecas })), ...salvas().map(s => ({ id: 's:' + s.id, nome: s.nome, m: s.m }))];

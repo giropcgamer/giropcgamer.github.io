@@ -1,11 +1,11 @@
 // Fase 3: busca de PC pelo orçamento. Determinística: mesma entrada, mesmos preços, mesmo resultado. Sem sorteio e sem comissão.
 // Regras duras (nunca cedem): compatibilidade sem erro, montagem completa, todos os preços conhecidos e teto real.
 // Preferências (só ordenam): estimativa nos jogos escolhidos, economia, metas mais altas pelo dinheiro a mais.
-import { daCategoria, peca } from '../giro-hardware/catalogo.mjs?v=6';
-import { avalia, pendente } from './compat.mjs?v=6';
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=6';
-import { total, ofertasDe, orcValido } from './montagem.mjs?v=6';
-import { estima, mapeado, temMotor, jogos, homologacao } from './desempenho.mjs?v=6';
+import { daCategoria, peca } from '../giro-hardware/catalogo.mjs?v=7';
+import { avalia, pendente } from './compat.mjs?v=7';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=7';
+import { total, ofertasDe, orcValido } from './montagem.mjs?v=7';
+import { estima, mapeado, temMotor, jogos, homologacao } from './desempenho.mjs?v=7';
 
 export const PERFIS = {
   competitivos: { nome: 'Competitivos', curto: 'jogos competitivos', txt: 'Valorant, CS2, LoL e parecidos', jogos: ['valorant', 'cs2', 'lol', 'fortnite', 'r6'], meta: { res: 1080, q: 'medio', fps: 120 }, ssd: 240, nucleos: 4 },

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Giro Hardware Database (prévia de conferência)</title>
 <meta name="description" content="Página de conferência da base técnica de peças do Giro PC Gamer.">
-<link rel="stylesheet" href="/previa/meu-pc-ideal/estilo.css?v=6">
+<link rel="stylesheet" href="/previa/meu-pc-ideal/estilo.css?v=7">
 <style>
 main{padding-bottom:60px}h1{font-size:clamp(28px,4vw,42px);margin-top:28px}h2{font-size:22px;margin:36px 0 12px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}.nums .card{padding:16px}.nums b{display:block;font-size:34px;letter-spacing:-.03em}.nums span{color:var(--t2);font-size:14.5px}
@@ -37,7 +37,7 @@ main{padding-bottom:60px}h1{font-size:clamp(28px,4vw,42px);margin-top:28px}h2{fo
   <p class="nota" id="n" role="status" style="margin-top:10px"></p><div class="fx" id="l"></div>
 </main>
 <script type="module">
-import * as G from './ghd.mjs?v=6';
+import * as G from './ghd.mjs?v=7';
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), t = G.totais(), dia = d => d.slice(0, 10).split('-').reverse().join('/');
 $('nums').innerHTML = [[t.soma.cadastrados, 'peças cadastradas'], [t.soma.ficha, 'com ficha oficial'], [t.soma.aptos, 'aptas para análise'], [t.soma.oferta, 'com oferta em estoque']].map(([n, x]) => `<div class="card"><b>${n}</b><span>${x}</span></div>`).join('');
 $('cats').innerHTML = Object.entries(t.categorias).map(([k, x]) => `<tr><th scope="row">${G.CATEGORIAS[k]}</th><td>${x.cadastrados}</td><td>${x.mesa}</td><td>${x.notebook || ''}</td><td>${x.ficha}</td><td>${x.aptos}</td><td>${x.oferta}</td></tr>`).join('');

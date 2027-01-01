@@ -1,14 +1,14 @@
 // Giro Hardware: catálogo único de peças, para o Meu PC Ideal hoje e outras ferramentas do site depois.
 // Base técnica (base-*.mjs, a mesma do Meu PC Roda?) separada da camada comercial (ofertas.mjs).
 // Camadas separadas, ligadas só pelo id: especificacoes, compatibilidade, desempenho e ofertas. Peça nova = uma linha em cada camada que se aplica.
-import { ESPEC } from './especificacoes.mjs?v=6';
-import { COMPAT, SUPORTE } from './compatibilidade.mjs?v=6';
-import { DESEMPENHO, ORIGEM } from './desempenho.mjs?v=6';
-import { OFERTAS } from './ofertas.mjs?v=6';
-import { CPUS } from './base-cpus.mjs?v=6';
-import { CHIPS } from './base-gpus.mjs?v=6';
+import { ESPEC } from './especificacoes.mjs?v=7';
+import { COMPAT, SUPORTE } from './compatibilidade.mjs?v=7';
+import { DESEMPENHO, ORIGEM } from './desempenho.mjs?v=7';
+import { OFERTAS } from './ofertas.mjs?v=7';
+import { CPUS } from './base-cpus.mjs?v=7';
+import { CHIPS } from './base-gpus.mjs?v=7';
 export { SUPORTE };
-export const VERSAO = '2027-01-01.6';
+export const VERSAO = '2027-01-01.7';
 export const SLOTS = [
   { k: 'cpu', nome: 'Processador' }, { k: 'mobo', nome: 'Placa-mãe' }, { k: 'cooler', nome: 'Cooler' }, { k: 'ram', nome: 'Memória' },
   { k: 'gpu', nome: 'Placa de vídeo' }, { k: 'ssd', nome: 'SSD' }, { k: 'psu', nome: 'Fonte' }, { k: 'case', nome: 'Gabinete' }

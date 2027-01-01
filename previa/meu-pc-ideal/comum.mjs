@@ -1,16 +1,21 @@
 // Pedaços de tela usados por todas as partes do Meu PC Ideal.
-import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=6';
-import { NIVEL } from './compat.mjs?v=6';
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=6';
-import { precoAtual, total } from './montagem.mjs?v=6';
-export const VERSAO_APP = 'V3.2';
+import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=7';
+import { NIVEL } from './compat.mjs?v=7';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=7';
+import { precoAtual, total } from './montagem.mjs?v=7';
+export const VERSAO_APP = 'V3.3';
 export const PASTA = '/previa/meu-pc-ideal/', BASE = location.origin + PASTA;
 export const $ = id => document.getElementById(id);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const R$ = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const reais = v => R$(v).replace(',00', '');
 export const dia = d => d.slice(0, 10).split('-').reverse().join('/');
-export const ATUAL = precoAtual(), quando = em => `${dia(em)} às ${em.slice(11, 16).replace(':', 'h')}`, QUANDO = OFERTAS.ate && OFERTAS.ate.slice(0, 10) !== OFERTAS.em.slice(0, 10) ? `${dia(OFERTAS.em)} e ${dia(OFERTAS.ate)}` : quando(OFERTAS.em);
+export const ATUAL = precoAtual(), quando = em => `${dia(em)} às ${em.slice(11, 16).replace(':', 'h')}`;
+// duas datas quando as peças foram consultadas em dias diferentes
+export const periodo = (de, ate) => de.slice(0, 10) === ate.slice(0, 10) ? quando(ate) : `${dia(de)} e ${dia(ate)}`;
+export const QUANDO = periodo(OFERTAS.em, OFERTAS.ate || OFERTAS.em);
+// data e validade dos preços de uma montagem só
+export const datas = t => { const d = t.linhas.map(l => l.oferta.em).sort(); return d.length ? periodo(d[0], d.at(-1)) : QUANDO; }, emDia = t => precoAtual(Date.now(), t.linhas);
 export const nomeSlot = k => SLOTS.find(s => s.k === k).nome;
 export const precoTxt = t => t.falta.length ? `${R$(t.valor)} + ${t.falta.length} sem preço` : R$(t.valor);
 const IC = {

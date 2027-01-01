@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte seu PC | Giro PC Gamer</title>
+<meta name="description" content="Quatro PCs prontos, da entrada ao entusiasta, com o porquê de cada peça.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .niveis{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+  .niveis a{padding:9px 16px;border-radius:999px;background:#fff;border:2px solid var(--c);color:var(--txt);font-weight:600;text-decoration:none}
+  .niveis a:hover{background:var(--c);color:#fff}
+  .pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:10px}
+  .pc{overflow:hidden;display:flex;flex-direction:column}
+  .pc .topo{display:flex;align-items:center;gap:16px;padding:18px 20px;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 55%,#1b1d2b));color:#fff}
+  .grupo{margin-top:22px;scroll-margin-top:80px}
+  .gtopo{display:flex;align-items:center;gap:18px;margin-bottom:12px}
+  .gtopo img{flex:none;width:260px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.15);border:3px solid var(--c)}
+  .gtopo small{display:block;font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--c)}
+  .gtopo h2{margin:2px 0}
+  .gtopo p{color:var(--sub);font-size:15px}
+  .pc{scroll-margin-top:80px}
+  .pc .topo .res{display:inline-block;margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.25);border:1.5px solid rgba(255,255,255,.7)}
+  .pc:target{outline:3px solid var(--c);outline-offset:3px}
+  @media(max-width:600px){.gtopo{flex-direction:column;align-items:stretch;gap:10px}.gtopo img{width:100%}}
+  .pc .topo small{display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}
+  .pc .topo b{display:block;font-size:22px;line-height:1.15}
+  .pc .topo strong{display:block;font-size:30px;font-weight:700;margin-top:2px}
+  .pc .topo strong span{font-size:14px;font-weight:500;opacity:.85}
+  .pc .corpo{padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .pra{font-size:15px;color:var(--sub)}
+  .pra b{color:var(--txt)}
+  .lista{list-style:none;border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+  .lista li{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:9px 12px;font-size:14px;border-top:1px solid var(--linha)}
+  .lista li:first-child{border-top:0}
+  .lista li:nth-child(odd){background:var(--card2)}
+  .lista li>span:first-child{font-weight:600;color:var(--sub);font-size:13px}
+  .lista .lj{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+  @media(max-width:600px){.lista li{grid-template-columns:1fr auto !important;gap:2px 10px}.lista li>span:first-child{grid-column:1;grid-row:1}.lista .v{grid-column:1;grid-row:2;font-size:14px}.lista .lj{grid-column:2;grid-row:1/3}}
+  .dica{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);font-size:14px}
+  .dica:before{content:"💡 ";}
+  .regras{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .regra{padding:16px}
+  .regra b{display:block;margin-bottom:4px}
+  .regra p{font-size:14px;color:var(--sub)}
+  .pc .monta{position:relative;height:84px;width:84px;flex:none}
+  .monta svg{position:absolute;inset:0}
+  .monta .p{opacity:0;transform:translateY(-14px);transition:opacity .4s,transform .4s}
+  .visto .monta .p{opacity:1;transform:none}
+  .visto .monta .p2{transition-delay:.25s}.visto .monta .p3{transition-delay:.5s}.visto .monta .p4{transition-delay:.75s}
+  @media(max-width:900px){.pcs{grid-template-columns:1fr}.regras{grid-template-columns:1fr}.lista li{grid-template-columns:96px 1fr auto}}
+  .ver{display:inline-block;text-align:center;padding:12px 18px;border-radius:12px;background:#5b4fb5;color:#fff;font-weight:700;text-decoration:none;margin-top:auto}
+  .ver:hover{background:#4a3f9c}
+  .lista.so li{grid-template-columns:120px 1fr}
+  @media(max-width:600px){.lista.so li{grid-template-columns:1fr !important}.lista.so .v{grid-column:1;grid-row:2}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Monte seu PC <em>sem jogar dinheiro fora</em></h1>
+  <p class="lead">Quatro PCs prontos, da entrada ao entusiasta, e duas ideias para quem quer ir além. Peças e preços são os mesmos do Meu PC Ideal.</p>
+  <div class="niveis" id="niveis"></div>
+  <p class="aviso" id="avisoPreco"></p>
+  <div id="pcs"></div>
+
+  <section>
+    <div class="sec-h"><div><h2>As 3 regras de <em>qualquer</em> PC</h2><p>Valem para todas as faixas</p></div><a class="vbtn" href="https://www.youtube.com/watch?v=Y_pVwqX4LsM" target="_blank" rel="noopener"><i></i>5 erros na compra (vídeo)</a></div>
+    <div class="regras">
+      <div class="card regra"><b>⚖️ Equilíbrio</b><p>Placa cara com processador fraco é dinheiro jogado fora. Em 1080p o processador pesa mais; em 1440p e 4K, quem manda é a placa.</p></div>
+      <div class="card regra"><b>🔌 Fonte boa</b><p>Nunca economize na fonte: confira a linha de 12 V e a análise técnica do modelo.</p></div>
+      <div class="card regra"><b>🧠 Memória certa</b><p>Sempre em dois pentes, com XMP/EXPO ligado. 16 GB ainda dão conta na maioria dos jogos.</p></div>
+    </div>
+  </section>
+</main>
+<footer><b>Giro PC Gamer</b> · Shorts e vídeos sobre hardware e games<small class="afil" style="display:block;margin:10px auto 0;max-width:640px;font-size:11px;line-height:1.5;opacity:.75;font-weight:400">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Como Associado da Amazon, recebo por compras qualificadas.</small><small style="display:block;margin-top:10px;font-size:11px;opacity:.75"><a href="/privacidade.html">Privacidade</a></small></footer>
+
+<script src="dados.js"></script><script src="icones.js"></script><script src="conteudo.js"></script>
+<script src="layout.js"></script>
+<script>
+const C = window.GIRO_CONTEUDO;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// gabinete que "monta" (peças entram uma por uma quando o cartão aparece)
+const MONTA = `<div class="monta"><svg viewBox="0 0 84 84"><rect x="14" y="6" width="56" height="74" rx="8" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="3"/></svg>
+  <svg viewBox="0 0 84 84" class="p p1"><rect x="22" y="14" width="40" height="14" rx="3" fill="#fff" opacity=".9"/></svg>
+  <svg viewBox="0 0 84 84" class="p p2"><rect x="22" y="32" width="28" height="6" rx="2" fill="#FAC775"/><rect x="22" y="41" width="28" height="6" rx="2" fill="#FAC775"/></svg>
+  <svg viewBox="0 0 84 84" class="p p3"><rect x="20" y="52" width="44" height="11" rx="3" fill="#1b1d2b"/><circle cx="33" cy="57.5" r="4" fill="#fff"/><circle cx="51" cy="57.5" r="4" fill="#fff"/></svg>
+  <svg viewBox="0 0 84 84" class="p p4"><rect x="22" y="67" width="40" height="8" rx="2" fill="#5DCAA5"/></svg></div>`;
+const busca = (k, v) => { const ex = (v.match(/ex\.: ([^)]+)/) || [])[1]; if (ex) return ex; const t = v.replace(/\(.*?\)/g, '').split(',')[0].trim(); return ['Gabinete', 'Placa-mãe', 'Memória', 'SSD'].includes(k) ? k + ' ' + t : t; };
+const semAcento = s => s.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase();
+const topo = (p) => `<div class="topo">${MONTA}<div><small>${p.cat}</small><b>${esc(p.nome)}</b><strong${p.total ? '' : ' style="font-size:19px"'}>${p.total || 'Sem cotação agora'}</strong><span class="res">${esc(p.res)}</span></div></div>`;
+async function monta(){
+  const P = '/previa/meu-pc-ideal/', [{ CONFIGS }, M, { SLOTS }, U] = await Promise.all([import(P + 'configs.mjs?v=7'), import(P + 'montagem.mjs?v=7'), import('/previa/giro-hardware/catalogo.mjs?v=7'), import(P + 'comum.mjs?v=7')]);
+  const tot = CONFIGS.map(c => M.total(c.pecas)), dia = [...new Set(tot.flatMap(t => t.linhas.map(l => l.oferta.em)))].sort();
+  document.getElementById('avisoPreco').textContent = `Total das peças na KaBuM!, à vista no Pix e sem frete. Preços de ${U.periodo(dia[0], dia.at(-1))}${tot.every(U.emDia) ? '' : ': alguns já podem ter mudado'}. Confira na loja antes de comprar.`;
+  document.getElementById('niveis').innerHTML = CONFIGS.map(c => `<a href="/previa/montar/#nv-${semAcento(c.cat)}" style="--c:${c.cor}">${c.cat}</a>`).join('');
+  const nosso = (c, i) => { const t = tot[i]; return `<article class="card pc" id="pc${i + 1}" style="--c:${c.cor}">${topo({ cat: c.cat, nome: c.nome, res: c.resolucao.txt, total: t.falta.length ? '' : U.R$(t.valor) })}<div class="corpo" id="nv-${semAcento(c.cat)}"><p class="pra"><b>Pra quê:</b> ${esc(c.pra)}</p><ul class="lista so">${SLOTS.map(s => `<li><span>${s.nome}</span><span class="v">${esc(U.nomePeca(s.k, c.pecas))}</span></li>`).join('')}</ul><p class="dica">${esc(c.pontos[0])}. Próximo upgrade: ${esc(c.evolui)}</p><a class="ver" href="${P}?pc=${c.id}">Ver onde comprar e personalizar</a></div></article>`; };
+  const ideia = (p, i) => `<article class="card pc" id="pc${i + 5}" style="--c:${p.cor}">${topo({ cat: 'Acima de R$ 10.000', nome: p.nome, res: p.res })}<div class="corpo"><p class="pra"><b>Pra quê:</b> ${esc(p.pra)}</p><ul class="lista">${p.pecas.map(([k, v]) => `<li><span>${k}</span><span class="v">${esc(v)}</span><span class="lj">${window.giroLoja(AMZ(busca(k, v)), 'amz', true)}${window.giroLoja(C.mlPecas[busca(k, v)] || '', 'ml', true)}${window.giroLoja(KB(busca(k, v)), 'kb', true)}</span></li>`).join('')}</ul></div></article>`;
+  document.getElementById('pcs').innerHTML = `<section class="grupo"><div class="pcs">${CONFIGS.map(nosso).join('')}</div></section><section class="grupo"><h2>Para ir além, em 1440p e 4K</h2><p class="lead">Ideias de montagem com plataforma nova. Ainda não temos cotação fechada para elas.</p><div class="pcs">${C.pcs.slice(4).map(ideia).join('')}</div></section>`;
+  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+  if (window.girosurge) document.querySelectorAll('.pc, main section').forEach(window.girosurge);
+}
+monta().catch(() => { document.getElementById('avisoPreco').textContent = 'As configurações não carregaram agora.'; document.getElementById('pcs').innerHTML = '<p><a class="ver" href="/previa/meu-pc-ideal/">Abrir o Meu PC Ideal</a></p>'; });
+</script>
+</body>
+</html>

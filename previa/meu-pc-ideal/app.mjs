@@ -1,16 +1,17 @@
 // Meu PC Ideal: liga as telas e as rotas. Regras ficam em catalogo, compat, alternativas, montagem, desempenho e orcamento.
-import { CONFIGS } from './configs.mjs?v=6';
-import { total, leLink, salvas, grava } from './montagem.mjs?v=6';
-import { carrega } from './desempenho.mjs?v=6';
-import { leMeta, lembraJogo } from './painel.mjs?v=6';
-import { leBusca } from './orcamento.mjs?v=6';
-import { evento } from './eventos.mjs?v=6';
-import { $, R$, dia, BASE, fala, fechaCaixa } from './comum.mjs?v=6';
-import * as I from './inicio.mjs?v=6';
-import * as Ed from './editor.mjs?v=6';
-import * as O from './orcamento-tela.mjs?v=6';
-import * as C from './comparador-tela.mjs?v=6';
-import * as L from './carrinho-tela.mjs?v=6';
+import { CONFIGS } from './configs.mjs?v=7';
+import { peca } from '../giro-hardware/catalogo.mjs?v=7';
+import { total, leLink, salvas, grava } from './montagem.mjs?v=7';
+import { carrega } from './desempenho.mjs?v=7';
+import { leMeta, lembraJogo } from './painel.mjs?v=7';
+import { leBusca } from './orcamento.mjs?v=7';
+import { evento } from './eventos.mjs?v=7';
+import { $, R$, dia, BASE, fala, fechaCaixa } from './comum.mjs?v=7';
+import * as I from './inicio.mjs?v=7';
+import * as Ed from './editor.mjs?v=7';
+import * as O from './orcamento-tela.mjs?v=7';
+import * as C from './comparador-tela.mjs?v=7';
+import * as L from './carrinho-tela.mjs?v=7';
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, suave = { behavior: calmo ? 'auto' : 'smooth' };
 function mostra(t){ for (const x of ['inicio', 'editor', 'orcamento', 'comparador']) $(x).hidden = x !== t; document.body.dataset.tela = t; fechaCaixa(); document.querySelectorAll('.topo nav [data-a]').forEach(b => b.toggleAttribute('aria-current', b.dataset.a === { orcamento: 'orc', inicio: 'rec', comparador: 'vs', editor: 'zero' }[t])); }
 const nova = url => history.pushState({}, '', url);
@@ -48,7 +49,7 @@ const acoes = {
   apaga({ id }){ const s = salvas().find(x => x.id === id); if (s && confirm(`Apagar "${s.nome}"?`)) { grava(salvas().filter(x => x.id !== id)); I.esqueceComparacao(id); I.desenhaInicio(); } }
 };
 document.addEventListener('click', e => {
-  const l = e.target.closest('[data-loja]'); if (l) { evento('affiliate_click', { loja: l.dataset.loja }); if ('lista' in l.dataset) L.abriu(l); }
+  const l = e.target.closest('[data-loja]'); if (l) { const d = l.dataset, ids = d.p.split('+'); evento(d.t === 'busca_comum' ? 'store_search_click' : 'affiliate_click', { loja: d.loja, peca: d.p, cat: ids.length > 1 ? 'kit' : peca(ids[0]).cat, tipo: d.t, lugar: 'lista' in d ? 'lista' : 'peca', preset: Ed.estado.preset }); if ('lista' in l.dataset) L.abriu(l); }
   if (e.target.id === 'caixa') return fechaCaixa(); // clique fora
   const b = e.target.closest('[data-a]'); if (b && Object.hasOwn(acoes, b.dataset.a)) { if (b.tagName === 'A') e.preventDefault(); acoes[b.dataset.a](b.dataset, null, b); }
 });
