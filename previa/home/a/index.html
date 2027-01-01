@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#161826">
+<title>Giro PC Gamer | Hardware explicado sem enrolação</title>
+<meta name="description" content="Teste se o seu PC roda o jogo, veja as peças validadas nos vídeos e monte seu PC sem jogar dinheiro fora.">
+<link rel="preload" as="image" href="/previa/home/img/heroi-escuro-660.webp" imagesrcset="/previa/home/img/heroi-escuro-440.webp 440w, /previa/home/img/heroi-escuro-660.webp 660w, /previa/home/img/heroi-escuro-940.webp 940w" imagesizes="(max-width:760px) 56vw, 440px" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" media="print" onload="this.media='all'">
+<style>
+@font-face{font-family:"Inter reserva";src:local("Arial");size-adjust:107%;ascent-override:90%;descent-override:22%;line-gap-override:0%}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font:400 16px/1.5 Inter,"Inter reserva",system-ui,sans-serif;overflow-x:hidden}
+img,svg{display:block;max-width:100%}img{height:auto}
+a{color:inherit;text-decoration:none}ul{list-style:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{line-height:1.15;text-wrap:balance}h1{font-weight:800;letter-spacing:-.035em}h2{font-weight:700;letter-spacing:-.02em}h3{font-weight:700;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--foco);outline-offset:3px;border-radius:6px}main:focus{outline:0}
+.larg{width:100%;max-width:1288px;margin:0 auto;padding:0 24px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pular{position:fixed;left:12px;top:-60px;z-index:60;padding:10px 16px;border-radius:8px;background:var(--larj);color:#161826;font-weight:600}.pular:focus{top:10px}
+.so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.topo{position:sticky;top:0;z-index:50;background:var(--topo);border-bottom:1px solid var(--linha)}
+.topo .larg{display:flex;align-items:center;height:64px;gap:24px}
+.marca{display:flex;align-items:center;gap:10px;min-height:44px}.marca svg{width:44px;height:40px}
+.marca span{font-size:25px;font-weight:700;letter-spacing:-.03em;line-height:1;display:flex;align-items:center;gap:9px}
+.marca small{font-size:12px;font-weight:600;letter-spacing:0;line-height:1.1;width:44px;padding-left:9px;border-left:1px solid var(--linha2);color:var(--sub)}
+.nav{display:flex;align-items:center;flex:1;gap:16px}.nav nav{display:flex;gap:2px;margin:0 auto}
+.nav nav a{display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:8px;font-size:15px;font-weight:500;color:var(--sub);white-space:nowrap;transition:color .15s}
+.nav nav a:hover,.nav nav a[aria-current]{color:var(--txt)}.nav nav a[aria-current]{font-weight:600}
+.redes{display:flex;gap:2px}.redes a{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;color:var(--sub);transition:color .15s}.redes a:hover{color:var(--txt)}
+.abre{display:none}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;font-size:16px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.b .ic{transition:transform .2s}.b:hover .ic{transform:translateX(3px)}
+.tool>div{display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;justify-content:center}
+.sec{padding:72px 0 0}
+.sh{display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:end;margin-bottom:24px}.sh h2{font-size:clamp(26px,3vw,36px)}.sh p{grid-column:1;color:var(--sub);max-width:68ch}
+.mais{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:600;color:var(--link)}.sh .mais{grid-column:2;grid-row:1/3}.mais:hover{text-decoration:underline;text-underline-offset:4px}.mais .ic{width:18px;height:18px}
+.th{position:relative;display:block;overflow:hidden;background:var(--vazio)}.th img{width:100%;height:100%;object-fit:cover}
+.pcs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.pc{display:flex;flex-direction:column;overflow:hidden}.pc-t{display:flex;flex-direction:column;flex:1;padding:18px 18px 20px}
+.pc h3{font-size:21px}.pc .ref{font-size:14px;color:var(--sub);margin-top:3px}.pc .ref b{font-weight:600;color:var(--txt)}
+.pc .perfil{font-size:15px;min-height:68px;margin:12px 0}.pc .preco{min-height:66px}.pc .preco b{display:block;font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.pc small{display:block;font-size:13px;line-height:1.45;color:var(--sub)}.pc .desemp{min-height:58px;margin:10px 0 18px;padding-top:11px;border-top:1px solid var(--linha)}.pc .desemp b{font-size:15px;font-weight:600}
+.pc .b{margin-top:auto;width:100%}
+.longos{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.longo a{display:block}.longo .th{aspect-ratio:16/9;border-radius:14px}.longo small{display:block;margin-top:14px;font-size:14px;font-weight:600;color:var(--link)}.longo h3{font-size:21px;margin:3px 0 8px}
+.longo i{position:absolute;right:14px;top:14px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#161826;transition:transform .2s}.longo i .ic{width:26px;height:26px;margin-left:2px}.longo a:hover i{transform:scale(1.08)}
+.du{position:absolute;right:12px;bottom:12px;padding:3px 8px;border-radius:6px;background:rgba(10,11,18,.88);color:#fff;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.ass{display:inline-flex;align-items:center;gap:6px;font-weight:600}.ass .ic{width:18px;height:18px}.longo a:hover .ass{text-decoration:underline;text-underline-offset:4px}.longo.esp{padding-bottom:112px}
+.fim-sec{margin-top:26px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.cats a{display:flex;transition:background .15s,border-color .15s}.cats span{font-weight:600}.cats img{object-fit:contain;transition:transform .3s}.cats a:hover img{transform:scale(1.05)}
+.shorts{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}.shorts .th{aspect-ratio:9/16;border-radius:12px}.shorts b{display:block;margin-top:10px;font-size:15px;font-weight:600;line-height:1.35}.shorts a:hover b{text-decoration:underline;text-underline-offset:3px}.shorts .th img{transition:transform .3s}.shorts a:hover img{transform:scale(1.03)}.shorts .esp{padding-bottom:72px}
+.of-c{display:grid;grid-template-columns:1fr auto;gap:20px 36px;align-items:center}.of h2{font-size:24px}.of p{color:var(--sub);margin-top:4px;max-width:56ch}
+.lojas{display:flex;gap:10px}.lojas a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;font-weight:600;white-space:nowrap;transition:filter .15s}.lojas a:hover{filter:brightness(1.08)}.lojas .ic{width:17px;height:17px}
+.l-kabum{background:#0060b1;color:#fff}.l-mercado_livre{background:#FFE600;color:#2d3277}.l-amazon{background:#FF9900;color:#161826}
+.bento{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:18px}.bento h3{display:flex;align-items:center;gap:9px;font-size:19px;margin-bottom:8px}.bento small{display:block;font-size:14px;color:var(--sub)}
+.gta{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.gta svg{width:100%;flex:1;min-height:140px}.gta span{padding:18px 22px 22px}.gta b{font-size:21px;font-weight:700;letter-spacing:-.01em}.gta:hover b{text-decoration:underline;text-underline-offset:4px}
+.golpes,.guias{padding:22px}.golpes li a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;border-bottom:1px solid var(--linha);font-weight:500}.golpes li .ic{color:var(--sub);width:17px;height:17px}.golpes li a:hover,.guias a:hover b{text-decoration:underline;text-underline-offset:3px}.golpes .mais{margin-top:8px}
+.guias a{display:block;padding:9px 0;border-bottom:1px solid var(--linha)}.guias a:last-child{border:0}.guias b{font-weight:600}
+footer{margin-top:80px;padding:44px 0 40px;background:var(--pe);border-top:1px solid var(--linha);color:var(--pe-s)}
+.f-g{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}.f-m b{font-size:20px;font-weight:700;color:var(--pe-t)}.f-m p{max-width:30ch;margin:4px 0 8px}.f-m .redes{margin-left:-12px}.f-m .redes a{color:var(--pe-s)}.f-m .redes a:hover{color:var(--pe-t)}
+footer h2{font-size:15px;letter-spacing:0;color:var(--pe-t);margin-bottom:4px}footer nav a{display:flex;align-items:center;min-height:40px;font-size:15px}footer nav a:hover{color:var(--pe-t);text-decoration:underline;text-underline-offset:4px}
+.afil{margin-top:26px;padding-top:20px;border-top:1px solid var(--pe-l);font-size:13px;max-width:none}
+@media(max-width:1120px){.pcs{grid-template-columns:1fr 1fr}.pc{flex-direction:row}.pc-i{width:38%;flex:none}.bento{grid-template-columns:1fr 1fr}.gta{grid-column:1/3}.gta svg{max-height:150px}.shorts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px 6px;scroll-padding:0 24px;scrollbar-width:none}.shorts::-webkit-scrollbar{display:none}.shorts li{flex:0 0 190px;scroll-snap-align:start}}
+@media(max-width:1060px){
+.abre{display:grid;place-items:center;width:44px;height:44px;margin-left:auto}.abre .ic{width:26px;height:26px}
+.nav{display:none;position:absolute;left:0;right:0;top:64px;flex-direction:column;align-items:stretch;gap:8px;padding:10px 24px 18px;background:var(--topo);border-bottom:1px solid var(--linha)}.nav.on{display:flex}.nav nav{flex-direction:column;margin:0}.nav nav a{min-height:50px;padding:0;font-size:17px;border-bottom:1px solid var(--linha);border-radius:0}.nav .redes{margin-left:-12px}}
+@media(max-width:860px){.of-c{grid-template-columns:1fr}.lojas a{flex:1}.f-g{grid-template-columns:1fr 1fr}.f-m{grid-column:1/3}}
+@media(max-width:760px){
+.larg{padding:0 18px}.sec{padding-top:52px}.sh{grid-template-columns:1fr;margin-bottom:18px}.sh .mais{grid-column:1;grid-row:auto;justify-self:start;margin-top:-4px}
+.pcs{grid-template-columns:1fr;gap:14px}.longos{grid-template-columns:1fr}.cats{grid-template-columns:1fr 1fr;gap:10px}.bento{grid-template-columns:1fr}.gta{grid-column:auto}
+.pc .perfil,.pc .preco,.pc .desemp{min-height:0}.pc-t{padding:16px;min-height:318px}.shorts{margin:0 -18px;padding:0 18px 6px;gap:12px;scroll-padding:0 18px}.shorts li{flex-basis:44vw}
+.tool .b{padding:0 16px}.lojas{flex-direction:column}footer{margin-top:60px}.fim-sec .b{width:100%}.longo h3{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+:root{--bg:#161826;--sup:#25283B;--sup2:#1E2133;--linha:rgba(255,255,255,.09);--linha2:rgba(255,255,255,.22);--txt:#fff;--sub:#BDBFD1;--link:#B7ACF0;--larj:#EF9F27;--foco:#EF9F27;--topo:#12141F;--vazio:#25283B;--orb:#9184D9;--logo:#F0EFF8;--logo-f:#161826;--pred:#161826;--pe:#12141F;--pe-t:#fff;--pe-s:#BDBFD1;--pe-l:rgba(255,255,255,.09)}
+.heroi .larg{position:relative;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;min-height:430px}
+.h-txt{padding:36px 0 56px;position:relative;z-index:1}.h-txt h1{font-size:clamp(40px,5.7vw,80px);line-height:1.02;max-width:9.5em}.h-txt p{margin-top:18px;font-size:clamp(17px,1.5vw,21px);color:var(--sub);max-width:36ch}
+.h-pc{justify-self:end;width:min(88%,440px);margin:26px 24px -12px 0}
+.ferr{position:relative;z-index:2}.ferr .larg{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tool{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:20px;min-height:276px;padding:28px 26px 28px 30px;border-radius:18px;background:var(--sup);overflow:hidden}
+.tool h2{font-size:clamp(26px,2.5vw,34px)}.tool p{margin:10px 0 20px;color:#D5D6E3;max-width:36ch}.shorts .th{box-shadow:inset 0 0 0 1px var(--linha2);border:1px solid var(--linha2)}
+.b1{background:#EF9F27;color:#161826}.b1:hover{background:#FFB547}.b2{background:#9184D9;color:#12141F}.b2:hover{background:#A79BEA}.b2.off{background:transparent;color:var(--sub);border:1px solid var(--linha2)}
+.b3,.b4{border:1px solid var(--linha2)}.b3:hover,.b4:hover{border-color:#fff}
+.pc{background:var(--sup);border-radius:16px}.pc-i{background:var(--sup2);padding:14px 20px 0}.pc-i img{width:74%;margin:0 auto}.pc h3{color:var(--c)}
+.pc[data-pc^=avancado] h3{color:#B7ACF0}
+.cats a{flex-direction:column;border-radius:14px;background:var(--sup);padding:10px 18px 16px}.cats a:hover{background:#2D3148}.cats img{width:100%;height:132px;padding:12px 8px;margin:0 auto}
+.of-c{padding:28px 30px;border-radius:16px;background:var(--sup2);border:1px solid var(--linha)}
+.gta,.golpes,.guias{background:var(--sup);border-radius:16px}.gta svg{background:#4B4285}
+@media(max-width:1120px){.pc-i{display:grid;align-items:center;padding:14px}.pc-i img{width:100%}}
+@media(max-width:980px){.tool{grid-template-columns:1fr;padding:0 24px 26px;align-content:start}.tool img{order:-1;width:70%;margin:22px auto 0}}
+@media(max-width:760px){.heroi .larg{grid-template-columns:1fr;min-height:0}.h-txt{padding:30px 0 0}.h-txt h1{font-size:clamp(36px,10.6vw,60px)}.h-txt p{margin-top:12px}.h-pc{width:56vw;max-width:260px;margin:18px auto -8px}.ferr .larg{grid-template-columns:1fr;gap:14px}.tool{grid-template-columns:1fr 124px;gap:12px;padding:20px 16px 20px 20px;min-height:0;align-items:center}.tool img{order:0;width:100%;margin:0}.tool p{margin:8px 0 16px;font-size:15px}.cats a{padding:8px 12px 14px}.of-c{padding:22px 20px}}
+</style>
+</head>
+<body data-proposta="a">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-yt" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10.2 9.2l4.800 2.800-4.800 2.800z" fill="currentColor"/></symbol>
+<symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.200" cy="6.800" r=".9" fill="currentColor"/></symbol>
+<symbol id="i-tt" viewBox="0 0 24 24"><path d="M14 3v11.500a3.700 3.700 0 1 1-3.700-3.700M14 3c.4 2.700 2.500 4.800 5.200 5"/></symbol>
+<symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-fora" viewBox="0 0 24 24"><path d="M8 16L18 6M10 6h8v8"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l7.500 3v5.500c0 4.600-3.100 7.900-7.500 9.500-4.400-1.600-7.500-4.900-7.500-9.500V6zM12 8.500v4M12 15.800v.1"/></symbol>
+</defs></svg>
+<header class="topo"><div class="larg">
+  <a class="marca" href="/previa/home/a/" aria-label="Giro PC Gamer, início"><svg viewBox="686 22 338 306" aria-hidden="true"><g fill="none" stroke="var(--orb)" stroke-width="15"><g transform="rotate(-15 855 180)"><ellipse cx="855" cy="180" rx="160" ry="48"/></g></g><rect x="788" y="38" width="124" height="274" rx="30" fill="var(--logo-f)" stroke="var(--logo)" stroke-width="17"/><path d="M818 82h64" stroke="var(--logo)" stroke-width="13" stroke-linecap="round" opacity=".75"/><circle cx="850" cy="245" r="27" fill="none" stroke="var(--logo)" stroke-width="11" opacity=".75"/><g transform="rotate(-15 855 180)"><path d="M695 180A160 48 0 0 0 1015 180" fill="none" stroke="var(--orb)" stroke-width="15"/><circle cx="1000" cy="160" r="18" fill="var(--logo)"/></g></svg><span>Giro<small>PC Gamer</small></span></a>
+  <button class="abre" aria-expanded="false" aria-controls="menu" aria-label="Abrir o menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+  <div class="nav" id="menu"><nav aria-label="Principal"><a href="/previa/home/a/" aria-current="page">Início</a><a href="/testa.html?previa=home" data-ev="tool_click" data-v="roda" data-l="menu">Meu PC Roda?</a><a href="/previa/meu-pc-ideal/" data-ideal data-ev="tool_click" data-v="ideal" data-l="menu">Meu PC Ideal</a><a href="/produtos.html" data-ev="products_click" data-v="todos" data-l="menu">Produtos validados</a><a href="/dicas.html">Dicas e vídeos</a><a href="/sobre.html">Sobre</a></nav>
+  <div class="redes"><a href="https://www.youtube.com/@giropcgamer" target="_blank" rel="noopener" aria-label="YouTube" data-ev="channel_click"><svg class="ic"><use href="#i-yt"/></svg></a><a href="https://www.instagram.com/giropcgamer/" target="_blank" rel="noopener" aria-label="Instagram" data-ev="social_click" data-v="instagram"><svg class="ic"><use href="#i-ig"/></svg></a><a href="https://www.tiktok.com/@giropcgamer" target="_blank" rel="noopener" aria-label="TikTok" data-ev="social_click" data-v="tiktok"><svg class="ic"><use href="#i-tt"/></svg></a></div></div>
+</div></header>
+<main id="conteudo" tabindex="-1">
+  <section class="heroi"><div class="larg">
+    <div class="h-txt"><h1>Seu próximo nível começa aqui.</h1><p>Monte, teste e melhore seu PC gamer. Faça a escolha certa antes de gastar.</p></div>
+    <img class="h-pc" src="/previa/home/img/heroi-escuro-660.webp" srcset="/previa/home/img/heroi-escuro-440.webp 440w, /previa/home/img/heroi-escuro-660.webp 660w, /previa/home/img/heroi-escuro-940.webp 940w" sizes="(max-width:760px) 56vw, 440px" width="940" height="981" alt="Ilustração de um PC gamer com a lateral de vidro, placa de vídeo e water cooler à mostra" fetchpriority="high">
+  </div></section>
+
+  <section class="ferr" aria-label="Ferramentas gratuitas"><div class="larg">
+    <article class="tool t-roda"><div><h2>Meu PC Roda?</h2><p>Descubra se seu PC atende aos jogos que você quer jogar e saiba o que melhorar.</p><a class="b b1" href="/testa.html?previa=home" data-ev="tool_click" data-v="roda" data-l="card">Testar meu PC<svg class="ic"><use href="#i-seta"/></svg></a></div><img src="/previa/home/img/roda.webp" width="560" height="480" alt="" decoding="async"></article>
+    <article class="tool t-ideal"><div><h2>Meu PC Ideal</h2><p>Monte seu PC de acordo com seu orçamento, compare configurações e descubra o desempenho estimado nos seus jogos.</p><a class="b b2" href="/previa/meu-pc-ideal/" data-ideal data-ev="tool_click" data-v="ideal" data-l="card">Montar meu PC<svg class="ic"><use href="#i-seta"/></svg></a></div><img src="/previa/home/img/ideal-escuro.webp" width="560" height="455" alt="" decoding="async"></article>
+  </div></section>
+
+  <section class="sec" id="orcamento"><div class="larg">
+    <div class="sh"><h2>Encontre seu próximo PC</h2><p id="pc-nota">O orçamento é a referência da faixa. O total é a soma das peças.</p></div>
+    <div class="pcs"><article class="pc" style="--c:#5DCAA5" data-pc="entrada-2500"><div class="pc-i"><img src="/previa/meu-pc-ideal/img/pc-entrada.webp" width="640" height="700" alt="Ilustração do PC de entrada" loading="lazy" decoding="async"></div><div class="pc-t"><h3>PC de entrada</h3><p class="ref">Orçamento de referência: <b>R$ 2.500</b></p><p class="perfil"></p><p class="preco" aria-live="polite"></p><p class="desemp"></p><a class="b b4" href="/previa/meu-pc-ideal/?pc=entrada-2500" data-ev="budget_select" data-v="entrada-2500">Ver configuração<span class="so"> do PC de entrada</span></a></div></article>
+    <article class="pc" style="--c:#5AA2F0" data-pc="intermediario-4000"><div class="pc-i"><img src="/previa/meu-pc-ideal/img/pc-intermediario.webp" width="640" height="700" alt="Ilustração do PC intermediário" loading="lazy" decoding="async"></div><div class="pc-t"><h3>PC intermediário</h3><p class="ref">Orçamento de referência: <b>R$ 4.000</b></p><p class="perfil"></p><p class="preco" aria-live="polite"></p><p class="desemp"></p><a class="b b4" href="/previa/meu-pc-ideal/?pc=intermediario-4000" data-ev="budget_select" data-v="intermediario-4000">Ver configuração<span class="so"> do PC intermediário</span></a></div></article>
+    <article class="pc" style="--c:#9184D9" data-pc="avancado-7000"><div class="pc-i"><img src="/previa/meu-pc-ideal/img/pc-avancado.webp" width="640" height="700" alt="Ilustração do PC avançado" loading="lazy" decoding="async"></div><div class="pc-t"><h3>PC avançado</h3><p class="ref">Orçamento de referência: <b>R$ 7.000</b></p><p class="perfil"></p><p class="preco" aria-live="polite"></p><p class="desemp"></p><a class="b b4" href="/previa/meu-pc-ideal/?pc=avancado-7000" data-ev="budget_select" data-v="avancado-7000">Ver configuração<span class="so"> do PC avançado</span></a></div></article>
+    <article class="pc" style="--c:#EF9F27" data-pc="extreme-10000"><div class="pc-i"><img src="/previa/meu-pc-ideal/img/pc-extreme.webp" width="640" height="700" alt="Ilustração do PC entusiasta" loading="lazy" decoding="async"></div><div class="pc-t"><h3>PC entusiasta</h3><p class="ref">Orçamento de referência: <b>R$ 10.000</b></p><p class="perfil"></p><p class="preco" aria-live="polite"></p><p class="desemp"></p><a class="b b4" href="/previa/meu-pc-ideal/?pc=extreme-10000" data-ev="budget_select" data-v="extreme-10000">Ver configuração<span class="so"> do PC entusiasta</span></a></div></article></div>
+  </div></section>
+
+  <section class="sec" id="youtube"><div class="larg">
+    <div class="sh"><h2>Giro no YouTube</h2><p>Montagem de PC às segundas. Comparativo, desempenho e dicas às quintas.</p></div>
+    <div class="longos" id="longos"><article class="longo esp"><span class="th"></span></article><article class="longo esp"><span class="th"></span></article></div>
+    <p class="fim-sec"><a class="b b3" href="https://www.youtube.com/@giropcgamer" target="_blank" rel="noopener" data-ev="channel_click"><svg class="ic"><use href="#i-yt"/></svg>Acessar o canal</a></p>
+  </div></section>
+
+  <section class="sec" id="produtos"><div class="larg">
+    <div class="sh"><h2>Produtos validados</h2><p>Peças com análise técnica independente. Nenhuma marca paga para aparecer.</p><a class="mais" href="/produtos.html" data-ev="products_click" data-v="todos" data-l="secao">Ver todos<svg class="ic"><use href="#i-seta"/></svg></a></div>
+    <ul class="cats"><li><a href="/produtos.html#placa" data-ev="products_click" data-v="placa" data-l="categoria"><img src="/previa/home/img/p-placa.webp" width="320" height="120" alt="" loading="lazy" decoding="async"><span>Placas de vídeo</span></a></li>
+    <li><a href="/produtos.html#cpu" data-ev="products_click" data-v="cpu" data-l="categoria"><img src="/previa/home/img/p-cpu.webp" width="320" height="346" alt="" loading="lazy" decoding="async"><span>Processadores</span></a></li>
+    <li><a href="/produtos.html#ram" data-ev="products_click" data-v="ram" data-l="categoria"><img src="/previa/home/img/p-ram.webp" width="320" height="706" alt="" loading="lazy" decoding="async"><span>Memórias RAM</span></a></li>
+    <li><a href="/produtos.html#fonte" data-ev="products_click" data-v="fonte" data-l="categoria"><img src="/previa/home/img/p-fonte.webp" width="320" height="222" alt="" loading="lazy" decoding="async"><span>Fontes</span></a></li>
+    <li><a href="/produtos.html#ssd" data-ev="products_click" data-v="ssd" data-l="categoria"><img src="/previa/home/img/p-ssd.webp" width="320" height="108" alt="" loading="lazy" decoding="async"><span>SSDs</span></a></li>
+    <li><a href="/produtos.html#cooler" data-ev="products_click" data-v="cooler" data-l="categoria"><img src="/previa/home/img/p-cooler.webp" width="320" height="336" alt="" loading="lazy" decoding="async"><span>Coolers</span></a></li>
+    <li><a href="/produtos.html#pasta" data-ev="products_click" data-v="pasta" data-l="categoria"><img src="/previa/home/img/p-pasta.webp" width="320" height="168" alt="" loading="lazy" decoding="async"><span>Pasta térmica</span></a></li>
+    <li><a href="/produtos.html#perifericos" data-ev="products_click" data-v="perifericos" data-l="categoria"><img src="/previa/home/img/p-perifericos.webp" width="320" height="109" alt="" loading="lazy" decoding="async"><span>Periféricos</span></a></li></ul>
+  </div></section>
+
+  <section class="sec" id="shorts"><div class="larg">
+    <div class="sh"><h2>Dicas rápidas do Giro</h2><p>Os Shorts mais recentes do canal.</p><a class="mais" href="https://www.youtube.com/@giropcgamer/shorts" target="_blank" rel="noopener" data-ev="channel_click" data-l="shorts">Ver todos<svg class="ic"><use href="#i-fora"/></svg></a></div>
+    <ul class="shorts" id="lista-shorts" tabindex="0" aria-label="Shorts mais recentes"><li class="esp"><span class="th"></span></li><li class="esp"><span class="th"></span></li><li class="esp"><span class="th"></span></li><li class="esp"><span class="th"></span></li><li class="esp"><span class="th"></span></li><li class="esp"><span class="th"></span></li></ul>
+  </div></section>
+
+  <section class="sec of" id="ofertas"><div class="larg"><div class="of-c">
+    <div><h2>Ofertas de hardware</h2><p>As páginas de ofertas das lojas parceiras. Confira preço, vendedor e estoque antes de comprar.</p></div>
+    <div class="lojas" id="lojas"><a class="l-kabum" href="https://www.awin1.com/cread.php?awinmid=17729&amp;awinaffid=3187047&amp;ued=https%3A%2F%2Fwww.kabum.com.br%2Fhardware" target="_blank" rel="noopener sponsored" data-ev="affiliate_click" data-v="kabum" data-l="ofertas">KaBuM!<svg class="ic"><use href="#i-fora"/></svg></a><a class="l-mercado_livre" href="https://www.mercadolivre.com.br/ofertas" target="_blank" rel="noopener sponsored" data-ev="affiliate_click" data-v="mercado_livre" data-l="ofertas">Mercado Livre<svg class="ic"><use href="#i-fora"/></svg></a><a class="l-amazon" href="https://www.amazon.com.br/deals?tag=giropcgamer-20" target="_blank" rel="noopener sponsored" data-ev="affiliate_click" data-v="amazon" data-l="ofertas">Amazon<svg class="ic"><use href="#i-fora"/></svg></a></div>
+  </div></div></section>
+
+  <section class="sec" id="antes"><div class="larg">
+    <div class="sh"><h2>Antes de comprar</h2></div>
+    <div class="bento">
+      <a class="gta" href="/gta6.html"><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="292" cy="92" r="52" fill="#EF9F27"/><path fill="var(--pred)" d="M0 130V92h26v-22h30v30h22V58h28v44h24V76h34v30h26V64h24v42h34V82h26v-34h28v52h24V70h30v34h24V88h50v42z"/></svg><span><b>PC para GTA 6</b><small>O que é oficial, o golpe do download e as peças para 30 e 60 FPS.</small></span></a>
+      <div class="golpes"><h3><svg class="ic"><use href="#i-escudo"/></svg>Alertas de golpe</h3><ul><li><a href="https://www.youtube.com/shorts/EDsiDYUlQdM" target="_blank" rel="noopener" data-ev="short_click" data-v="EDsiDYUlQdM" data-l="golpes">Placa de vídeo barata demais<svg class="ic"><use href="#i-fora"/></svg></a></li><li><a href="https://www.youtube.com/shorts/BLLvTuSi-4M" target="_blank" rel="noopener" data-ev="short_click" data-v="BLLvTuSi-4M" data-l="golpes">GTA 6 de PC pra baixar<svg class="ic"><use href="#i-fora"/></svg></a></li><li><a href="https://www.youtube.com/shorts/9cDvyb8rT9k" target="_blank" rel="noopener" data-ev="short_click" data-v="9cDvyb8rT9k" data-l="golpes">Fonte barata com número grande<svg class="ic"><use href="#i-fora"/></svg></a></li><li><a href="https://www.youtube.com/shorts/1-FcZ48iq1w" target="_blank" rel="noopener" data-ev="short_click" data-v="1-FcZ48iq1w" data-l="golpes">Placa com o mesmo nome e menos memória<svg class="ic"><use href="#i-fora"/></svg></a></li></ul><a class="mais" href="/dicas.html#golpes">Ver todos os alertas<svg class="ic"><use href="#i-seta"/></svg></a></div>
+      <nav class="guias" aria-label="Guias e promoções"><h3>Guias e promoções</h3><a href="/dicas.html#checklist"><b>Mais FPS sem gastar</b><small>Checklist grátis de configuração</small></a><a href="/dicas.html#dicionario"><b>Dicionário gamer</b><small>VRAM, DLSS, gargalo e outros termos</small></a><a href="/montar.html"><b>PCs explicados peça por peça</b><small>O porquê de cada escolha</small></a><a href="https://store.steampowered.com/specials" target="_blank" rel="noopener sponsored"><b>Promoções da Steam</b><small>Jogos em oferta na loja oficial</small></a></nav>
+    </div>
+  </div></section>
+</main>
+<footer><div class="larg">
+  <div class="f-g"><div class="f-m"><b>Giro PC Gamer</b><p>Montagem, desempenho e compra inteligente de PC gamer.</p><div class="redes"><a href="https://www.youtube.com/@giropcgamer" target="_blank" rel="noopener" aria-label="YouTube" data-ev="channel_click"><svg class="ic"><use href="#i-yt"/></svg></a><a href="https://www.instagram.com/giropcgamer/" target="_blank" rel="noopener" aria-label="Instagram" data-ev="social_click" data-v="instagram"><svg class="ic"><use href="#i-ig"/></svg></a><a href="https://www.tiktok.com/@giropcgamer" target="_blank" rel="noopener" aria-label="TikTok" data-ev="social_click" data-v="tiktok"><svg class="ic"><use href="#i-tt"/></svg></a></div></div>
+  <nav aria-label="Ferramentas"><h2>Ferramentas</h2><a href="/testa.html?previa=home" data-ev="tool_click" data-v="roda" data-l="rodape">Meu PC Roda?</a><a href="/previa/meu-pc-ideal/" data-ideal data-ev="tool_click" data-v="ideal" data-l="rodape">Meu PC Ideal</a><a href="/montar.html">Monte seu PC</a><a href="/produtos.html" data-ev="products_click" data-v="todos" data-l="rodape">Produtos validados</a></nav>
+  <nav aria-label="Conteúdo"><h2>Conteúdo</h2><a href="/dicas.html">Dicas e dúvidas</a><a href="/gta6.html">PC para GTA 6</a><a href="/dicas.html#golpes">Alertas de golpe</a></nav>
+  <nav aria-label="Sobre o site"><h2>O Giro</h2><a href="/sobre.html">Quem sou eu</a><a href="/sobre.html#criterio">Como escolhemos as peças</a><a href="/privacidade.html">Privacidade e contato</a></nav></div>
+  <p class="afil">Alguns links são de afiliado: se você comprar por eles, o canal pode ganhar uma comissão, sem custo extra pra você. Como Associado da Amazon, recebo por compras qualificadas.</p>
+</div></footer>
+<script src="/videos.js" defer></script>
+<script type="module" src="/previa/home/home.mjs?v=1"></script>
+</body>
+</html>
