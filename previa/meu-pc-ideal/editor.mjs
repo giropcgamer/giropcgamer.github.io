@@ -1,17 +1,18 @@
 // Editor: lista de peças, imagem ilustrativa e resumo.
-import { SLOTS, peca, daCategoria, soNaBase } from '../giro-hardware/catalogo.mjs?v=6';
-import { FONTES } from '../giro-hardware/base-fontes.mjs?v=6';
-import { avalia, consumo, obrigatorios, pendente, NIVEL } from './compat.mjs?v=6';
-import { corrige } from './alternativas.mjs?v=6';
-import { limpa, total, ofertasDe, linkDe, salvas, grava, listaTexto, mesmasPecas, orcValido } from './montagem.mjs?v=6';
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=6';
-import { lojasDe, linkOferta, LOJAS } from './lojas.mjs?v=6';
-import { evento, zera } from './eventos.mjs?v=6';
-import { config } from './inicio.mjs?v=6';
-import { $, esc, R$, dia, ATUAL, QUANDO, quando, BASE, nomeSlot, VERSAO_APP, precoTxt, ic, tag, precoDe, nomePeca, fala, copia, abreCaixa, fechaCaixa } from './comum.mjs?v=6';
-import { desenha } from './visual.mjs?v=6';
-import { desenhaPainel, redesenhaTodos, abreTodos, leMeta, J } from './painel.mjs?v=6';
-import { desenhaCarrinho, observa } from './carrinho-tela.mjs?v=6';
+import { SLOTS, peca, daCategoria, soNaBase } from '../giro-hardware/catalogo.mjs?v=7';
+import { FONTES } from '../giro-hardware/base-fontes.mjs?v=7';
+import { avalia, consumo, obrigatorios, pendente, NIVEL } from './compat.mjs?v=7';
+import { corrige } from './alternativas.mjs?v=7';
+import { limpa, total, ofertasDe, linkDe, salvas, grava, listaTexto, mesmasPecas, orcValido } from './montagem.mjs?v=7';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=7';
+import { lojasDe, linkOferta, LOJAS } from './lojas.mjs?v=7';
+import { evento, zera } from './eventos.mjs?v=7';
+import { config } from './inicio.mjs?v=7';
+import { $, esc, R$, dia, datas, emDia, quando, BASE, nomeSlot, VERSAO_APP, precoTxt, ic, tag, precoDe, nomePeca, fala, copia, abreCaixa, fechaCaixa } from './comum.mjs?v=7';
+import { velha } from '../giro-hardware/lojas/contrato.mjs?v=7';
+import { desenha } from './visual.mjs?v=7';
+import { desenhaPainel, redesenhaTodos, abreTodos, leMeta, J } from './painel.mjs?v=7';
+import { desenhaCarrinho, observa } from './carrinho-tela.mjs?v=7';
 const E = { m: limpa({}), preset: null, revisao: null, nome: 'Minha montagem', id: null, orc: null, aviso: '', novaVersao: null, novo: null, saidas: [], visual: null, detalhes: {} };
 const F = { k: null, busca: '', marca: '', max: '', so: false, base: false, ordem: 'preco', extra: '' };
 export const estado = E;
@@ -19,7 +20,7 @@ const largo = () => innerWidth >= 1000, foco = q => { const x = document.querySe
 export function abre(m, o = {}){
   Object.assign(E, { m: limpa(m), preset: null, revisao: null, nome: 'Minha montagem', id: null, orc: null, aviso: '', novaVersao: null, novo: null, detalhes: {} }, o); J.meta = { res: 1080, q: 'medio', fps: 60, ...((config(o.preset) || {}).meta || {}), ...(o.meta || {}) }; if (E.visual === null) E.visual = innerWidth >= 700;
   for (const n of ['build_completed', 'compatibility_warning']) zera(n);
-  evento('build_started', { origem: o.preset || o.origem || 'zero' }); desenhaEditor(); scrollTo(0, 0); const h = $('editor').querySelector('h1'); if (h) h.focus({ preventScroll: true });
+  evento('build_started', { origem: o.preset || o.origem || 'zero' }); if (Object.values(E.m).some(Boolean)) evento('config_viewed', { preset: o.preset || null, tipo: o.preset ? 'pronta' : 'personalizada' }); desenhaEditor(); scrollTo(0, 0); const h = $('editor').querySelector('h1'); if (h) h.focus({ preventScroll: true });
 }
 const presetExato = () => { const c = config(E.preset); if (!c) return null; if (mesmasPecas(c.pecas, E.m)) return { preset: c.id, revisao: c.versao, c }; const v = Object.entries(c.antes || {}).find(([, p]) => mesmasPecas(p, E.m)); return v ? { preset: c.id, revisao: +v[0], c } : null; };
 export const linkAtual = () => { const p = presetExato(); return linkDe(E.m, BASE, total(E.m), { preset: p && p.preset, revisao: p && p.revisao, orc: E.orc }); };
@@ -65,7 +66,7 @@ export function desenhaEditor(){
   <section class="visual"><details class="card" data-d="visual" ${E.visual ? 'open' : ''}><summary>Como vai ficando <span>ilustração</span></summary>${desenha(M, E.novo)}<p class="nota">Imagem ilustrativa: mostra o tipo de peça escolhida, não o produto exato.</p></details></section>
   <section class="card painel" id="painel" aria-label="Desempenho nos jogos">${desenhaPainel(M)}</section>
   <aside class="card resumo" id="resumo" aria-label="Resumo da montagem"><h2 tabindex="-1">Resumo</h2>
-    <p class="preco">${n ? precoTxt(t) : R$(0)}<small>${ATUAL ? 'À vista no Pix' : 'Referência, já pode ter mudado'} · ${QUANDO}</small></p>
+    <p class="preco">${n ? precoTxt(t) : R$(0)}<small>${emDia(t) ? 'À vista no Pix' : 'Referência, já pode ter mudado'} · ${datas(t)}</small></p>
     <div class="prog" role="progressbar" aria-label="Peças escolhidas" aria-valuemin="0" aria-valuemax="${total_}" aria-valuenow="${Math.min(n, total_)}"><i style="width:${Math.min(100, n / total_ * 100)}%"></i></div>
     <div class="kv"><div><span>Peças</span><b>${n} de ${total_}</b></div><div><label for="orc">Orçamento (R$)</label><input id="orc" type="text" inputmode="decimal" autocomplete="off" value="${E.orc || ''}" placeholder="opcional"></div><div id="sobra">${sobra()}</div><div><span>Consumo no pior caso</span><b>${w ? 'cerca de ' + w + ' W' : M.cpu ? 'não comprovado' : 'falta o processador'}</b></div></div>
     <div class="est" aria-live="polite">${tag(st, rot)}</div>
@@ -112,10 +113,10 @@ export function abreOpcoes(k){
 export function filtro(alvo){ const id = alvo.id.slice(2); F[id] = id === 'so' || id === 'base' ? alvo.checked : alvo.value; listaOpcoes(); }
 // ---------- ofertas ----------
 function abreLojas(k){
-  const p = peca(E.m[k]), { ofertas, buscas, faixa } = lojasDe(p);
-  const of = o => `<div class="lj"><p>${o.disp ? `<b class="v">${R$(o.preco)}</b> à vista no Pix${o.qtd > 1 ? `, ${o.qtd} unidades` : ''}` : '<b class="v">Sem estoque</b>'}</p><p class="nota">${o.cobre.length > 1 ? `Kit: ${esc(o.cobre.map(i => peca(i).nome).join(' + '))}. ` : ''}Produto ${o.condicao}, vendido por ${esc(o.vendedor)}. ${o.garantia ? `Garantia de ${esc(o.garantia)}.` : 'O anúncio não informa a garantia: vale a legal, de 90 dias.'} Consulta em ${quando(o.em || OFERTAS.em)}${ATUAL ? '' : ', já pode ter mudado'}.${o.promoAte ? ` Promoção até ${dia(o.promoAte)}, segundo a loja.` : ''}</p><a class="b ${LOJAS[o.loja].cls}" data-loja="${o.loja}" href="${esc(linkOferta(o))}" target="_blank" rel="sponsored noopener">Ver oferta na ${LOJAS[o.loja].nome}</a></div>`;
-  abreCaixa(p.nome, `<div class="lojas">${faixa ? `<p>De ${R$(faixa[0])} a ${R$(faixa[1])} nas lojas consultadas.</p>` : ''}${ofertas.map(of).join('') || `<p>Sem preço confirmado desta peça.${p.soBase ? ' Ela está na nossa base técnica, mas não achamos oferta exata. O total da montagem fica incompleto.' : ''}</p>`}
-    <div class="lj"><p><b>Buscar em outras lojas</b></p><p class="nota">Não consultamos o preço nestas lojas. Os botões abrem uma busca pelo nome da peça.</p><div class="acoes">${buscas.map(b => `<a class="b ${b.cls}" data-loja="${b.loja}" href="${esc(b.url)}" target="_blank" rel="sponsored noopener">Buscar ${b.cls === 'ml' ? 'no' : 'na'} ${b.nome}</a>`).join('')}</div></div>
+  const p = peca(E.m[k]), { ofertas, buscas, faixa } = lojasDe(p), trava = avalia(E.m).geral === 'erro';
+  const of = o => `<div class="lj"><p>${o.disp ? `<b class="v">${R$(o.preco)}</b> à vista no Pix${o.qtd > 1 ? `, ${o.qtd} unidades` : ''}` : '<b class="v">Sem estoque</b>'}</p><p class="nota">${o.cobre.length > 1 ? `Kit: ${esc(o.cobre.map(i => peca(i).nome).join(' + '))}. ` : ''}Produto ${o.condicao}, vendido por ${esc(o.vendedor)}. ${o.garantia ? `Garantia de ${esc(o.garantia)}.` : 'O anúncio não informa a garantia: vale a legal, de 90 dias.'} Consulta em ${quando(o.em)}${velha(o) ? ', preço desatualizado' : ''}.${o.promoAte ? ` Promoção até ${dia(o.promoAte)}, segundo a loja.` : ''}</p>${trava ? '' : `<a class="b ${LOJAS[o.loja].cls}" data-loja="${o.loja}" data-p="${o.cobre.join('+')}" data-t="oferta" href="${esc(linkOferta(o))}" target="_blank" rel="sponsored noopener">Ver oferta ${LOJAS[o.loja].artigo} ${LOJAS[o.loja].nome}</a>`}</div>`;
+  abreCaixa(p.nome, `<div class="lojas">${trava ? `<div class="pare" role="alert">${ic('erro')}<div><b>NÃO COMPRE AINDA</b><p>Há peças que não combinam nesta montagem. Os links voltam quando você resolver.</p></div></div>` : ''}${faixa ? `<p>De ${R$(faixa[0])} a ${R$(faixa[1])} nas lojas consultadas.</p>` : ''}${ofertas.map(of).join('') || `<p>Sem preço confirmado desta peça.${p.soBase ? ' Ela está na nossa base técnica, mas não achamos oferta exata. O total da montagem fica incompleto.' : ''}</p>`}
+    ${trava ? '' : `<div class="lj"><p><b>Pesquisar em outras lojas</b></p><p class="nota">Não consultamos o preço nestas lojas. Os botões abrem uma pesquisa pelo nome da peça e podem mostrar modelos parecidos.</p><div class="acoes">${buscas.map(b => `<a class="b ${b.cls}" data-loja="${b.loja}" data-p="${p.id}" data-t="${b.afiliado ? 'busca' : 'busca_comum'}" href="${esc(b.url)}" target="_blank" rel="${b.afiliado ? 'sponsored ' : ''}noopener">Pesquisar ${LOJAS[b.loja].artigo} ${b.nome}</a>`).join('')}</div></div>`}
     <p class="nota">Frete, cupom e parcelamento não entram. ${p.fonte ? `Ficha técnica: ${(u => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${p.fonte.tipo === 'oficial' ? 'fabricante' : 'loja'}</a>` : 'cadastro do Meu PC Roda?, sem ficha do fabricante')(p.fonte.url || (p.fonte.tipo === 'oficial' ? (FONTES[p.fonte.origem] || [])[1] : null))}, revisada em ${dia(p.fonte.rev)}.` : ''}</p></div>`);
 }
 const novoId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

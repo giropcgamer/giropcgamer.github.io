@@ -1,10 +1,10 @@
 // Ponte PREPARADA para o Meu PC Roda?, sem uso hoje: nenhuma página publicada carrega este arquivo.
 // Ela devolve, a partir da base única, o mesmo formato que a tela do Meu PC Roda? lê hoje (TESTA_SPECS.cpus e TESTA_SPECS.gpus: n, t, ig, vram, tgp) e os mesmos ids do motor.
 // A migração troca a origem da lista, não o motor: as classes, as regras e os links continuam os mesmos. O teste_ghd.mjs compara item por item com o arquivo de produção.
-import { CPUS } from './base-cpus.mjs?v=6';
-import { CHIPS } from './base-gpus.mjs?v=6';
-import { NOTEBOOK } from './base-notebook.mjs?v=6';
-import { IGPUS } from './base-igpus.mjs?v=6';
+import { CPUS } from './base-cpus.mjs?v=7';
+import { CHIPS } from './base-gpus.mjs?v=7';
+import { NOTEBOOK } from './base-notebook.mjs?v=7';
+import { IGPUS } from './base-igpus.mjs?v=7';
 const t = r => r.uso === 'notebook' ? 'n' : 'd', vale = r => r.motor && r.papel !== 'referencia_do_motor';
 export const cpus = () => [...CPUS, ...NOTEBOOK.filter(r => r.id.startsWith('cpu-'))].filter(vale).map(r => ({ n: r.nome, t: t(r), id: r.motor, ig: r.igpu || null }));
 export const gpus = () => [...CHIPS, ...NOTEBOOK.filter(r => r.id.startsWith('chip-'))].filter(vale).map(r => ({ n: r.nome, t: t(r), id: r.motor, vram: r.vram || null, tgp: r.tgp || null }));

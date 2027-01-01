@@ -1,9 +1,9 @@
 // Comparador: duas montagens nas mesmas condições, e a pergunta "vale gastar mais?". Só conta, sem tela.
-import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=6';
-import { avalia } from './compat.mjs?v=6';
-import { total, limpa, mesmasPecas } from './montagem.mjs?v=6';
-import { estima, jogos, bloqueio, homologacao } from './desempenho.mjs?v=6';
-import { degraus } from './orcamento.mjs?v=6';
+import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=7';
+import { avalia } from './compat.mjs?v=7';
+import { total, limpa, mesmasPecas } from './montagem.mjs?v=7';
+import { estima, jogos, bloqueio, homologacao } from './desempenho.mjs?v=7';
+import { degraus } from './orcamento.mjs?v=7';
 const cent = v => Math.round(v * 100) / 100;
 export const MIN_JOGOS = 3; // ganho menor que isto, fora dos jogos escolhidos, não justifica gastar mais
 const NUM = [['cpu', 'nucleos', 'núcleos'], ['gpu', 'vram', 'GB de memória de vídeo'], ['ram', 'gb', 'GB de memória'], ['ssd', 'gb', 'de armazenamento'], ['psu', 'watts', 'W de fonte'], ['case', 'fans', 'ventoinhas no gabinete']];

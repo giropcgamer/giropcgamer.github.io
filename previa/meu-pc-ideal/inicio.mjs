@@ -1,11 +1,11 @@
 // Início: PCs recomendados, comparação e montagens salvas.
-import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=6';
-import { avalia, pendente, NIVEL } from './compat.mjs?v=6';
-import { CONFIGS } from './configs.mjs?v=6';
-import { MINIMOS } from '../giro-hardware/ofertas.mjs?v=6';
-import { total, salvas } from './montagem.mjs?v=6';
-import { VERSAO_APP, $, esc, R$, reais, dia, ATUAL, QUANDO, precoTxt, ic, tag, botaoJogos, listaPecas, nomePeca } from './comum.mjs?v=6';
-import { foto } from './visual.mjs?v=6';
+import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=7';
+import { avalia, pendente, NIVEL } from './compat.mjs?v=7';
+import { CONFIGS } from './configs.mjs?v=7';
+import { MINIMOS } from '../giro-hardware/ofertas.mjs?v=7';
+import { total, salvas } from './montagem.mjs?v=7';
+import { VERSAO_APP, $, esc, R$, reais, dia, ATUAL, QUANDO, datas, emDia, precoTxt, ic, tag, botaoJogos, listaPecas, nomePeca } from './comum.mjs?v=7';
+import { foto } from './visual.mjs?v=7';
 const CMP = new Set();
 export const config = id => CONFIGS.find(c => c.id === id);
 const resumo = m => { const r = peca(m.ram), s = peca(m.ssd), g = nomePeca('gpu', m).replace(/ (Zotac|MSI|Gainward|ASRock|Palit).*/, ''); return [['cpu', peca(m.cpu).nome], ['gpu', g], ['ram', `${r.gb} GB ${r.ddr}`], ['ssd', `SSD ${s.gb >= 1000 ? s.gb / 1000 + ' TB' : s.gb + ' GB'} ${s.tipo}`]]; };
@@ -29,7 +29,7 @@ function cartao(c){
   return `<article class="card pre" style="--c:${c.cor}" id="pc-${c.id}">
     <div class="pre-i"><div class="faixa"><h3>${esc(c.nome)}</h3><span class="nv" role="img" aria-label="Nível ${c.nivel} de 4">${[1, 2, 3, 4].map(n => `<i class="${n <= c.nivel ? 'on' : ''}"></i>`).join('')}</span></div>${foto(c.img, `Ilustração do ${c.nome}`, 'width="640" height="700" loading="lazy" decoding="async"')}<span class="alvo">${esc(c.resolucao.txt)}</span></div>
     <div class="pre-c"><p class="nota">${esc(c.pra)}</p>
-    <p class="preco">${precoTxt(t)}<small>${ATUAL ? 'Total em' : 'Referência de'} ${dia(QUANDO.slice(0, 10).split('/').reverse().join('-'))} · ${passou ? `passou ${R$(t.valor - c.teto)} da meta de ${reais(c.teto)}` : `meta até ${reais(c.teto)}`}</small></p>
+    <p class="preco">${precoTxt(t)}<small>${emDia(t) ? 'Preços de' : 'Preços antigos, de'} ${datas(t)} · ${passou ? `passou ${R$(t.valor - c.teto)} da meta de ${reais(c.teto)}` : `meta até ${reais(c.teto)}`}</small></p>
     ${passou ? acimaDaMeta(c, t) : ''}
     <ul class="mini-l">${resumo(c.pecas).map(([k, n]) => `<li>${ic(k)}<span>${esc(n)}</span></li>`).join('')}</ul>
     <p class="est">${tag(a.geral, a.geral === 'atencao' ? `Compatível, com ${ver} ${ver > 1 ? 'avisos' : 'aviso'}` : NIVEL[a.geral])}</p>

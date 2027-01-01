@@ -1,14 +1,15 @@
 // Montagem: total, link compartilhável, cópia e montagens salvas. Sem tela aqui.
-import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=6';
-import { avalia } from './compat.mjs?v=6';
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=6';
+import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=7';
+import { avalia } from './compat.mjs?v=7';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=7';
+import { vale, velha } from '../giro-hardware/lojas/contrato.mjs?v=7';
+export { vale };
 export const CHAVE = 'giro-pc-ideal';
 const DIA = 864e5;
-export const idadeDias = (agora = Date.now()) => (agora - Date.parse(OFERTAS.em)) / DIA;
-export const precoAtual = (agora = Date.now()) => { const d = idadeDias(agora); return d >= -1 && d <= OFERTAS.validadeDias; };
+// idade da consulta mais nova. Com as linhas de uma montagem, a resposta é só dela: todas as ofertas usadas precisam estar no prazo.
+export const idadeDias = (agora = Date.now()) => (agora - Date.parse(OFERTAS.ate || OFERTAS.em)) / DIA;
+export const precoAtual = (agora = Date.now(), linhas = null) => { if (linhas) return linhas.every(l => !velha(l.oferta, agora, OFERTAS.validadeDias)); const d = idadeDias(agora); return d >= -1 && d <= OFERTAS.validadeDias; };
 export const limpa = m => Object.fromEntries(SLOTS.map(s => { const p = peca((m || {})[s.k]); return [s.k, p && p.cat === s.k ? p.id : null]; }));
-// uma oferta só vale com estoque, preço e dentro do próprio prazo (validoAte é opcional: há loja que exige prazo menor)
-export const vale = (o, agora = Date.now()) => !!o.disp && o.preco > 0 && !(o.validoAte && agora > Date.parse(o.validoAte));
 export const ofertasDe = id => OFERTAS.itens.filter(o => o.cobre.length === 1 && o.cobre[0] === id);
 // Menor conta exata para um conjunto de peças. Primeiro cobre o máximo de peças, depois busca o menor valor.
 // Kit só entra se TODAS as peças dele estão na montagem e nunca cobre a mesma peça duas vezes. Nada é trocado por "parecido".
@@ -38,7 +39,7 @@ export function linkDe(m, base, t, { preset = null, revisao = null, orc = null }
   if (preset) { p.set('pc', preset); if (revisao) p.set('r', String(revisao)); }
   for (const s of SLOTS) if (m[s.k]) p.set(s.k, m[s.k]);
   if (orc) p.set('o', String(orc));
-  if (t && t.linhas.length && !t.falta.length){ p.set('t', t.valor.toFixed(2)); p.set('d', OFERTAS.em.slice(0, 10)); }
+  if (t && t.linhas.length && !t.falta.length){ p.set('t', t.valor.toFixed(2)); p.set('d', (OFERTAS.ate || OFERTAS.em).slice(0, 10)); }
   return base + '?' + p;
 }
 // Tudo que vem do endereço é conferido contra o catálogo; o que não existe é recusado e avisado.
@@ -91,7 +92,7 @@ export function listaTexto(m0, { link, orc = null, agora = Date.now() } = {}){
   if (!out.length && t.falta.length) out.push('NÃO COMPRE AINDA: há peça sem preço confirmado.');
   if (ver.length) out.push('Confira os avisos antes de comprar.', ...ver.map(i => `- ${i.tema}: ${i.texto}`));
   if (out.length) out.push('');
-  out.push(`Meu PC Ideal, preços de ${dia(OFERTAS.em)}${precoAtual(agora) ? '' : ' (já podem ter mudado)'}`);
+  out.push(`Meu PC Ideal, preços de ${[...new Set(t.linhas.map(l => dia(l.oferta.em)))].sort((x, y) => x.slice(6) + x.slice(3, 5) + x.slice(0, 2) < y.slice(6) + y.slice(3, 5) + y.slice(0, 2) ? -1 : 1).join(' e ') || dia(OFERTAS.em)}${precoAtual(agora, t.linhas) ? '' : ' (já podem ter mudado)'}`);
   for (const s of SLOTS){
     const p = peca(m[s.k]); if (!p) continue;
     const l = t.linhas.find(x => x.ids.includes(p.id));

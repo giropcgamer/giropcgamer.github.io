@@ -1,9 +1,10 @@
 // Tela "Monte pelo orçamento" (Fase 3).
-import { avalia, pendente } from './compat.mjs?v=6';
-import { jogos, temMotor, versaoMotor } from './desempenho.mjs?v=6';
-import { PERFIS, RES, QUAL, FPS, TETOS, confere, busca, justifica, ressalvas, foraDaMeta, concessoes, limites, linkBusca, metaTxt, podeCompetitivo } from './orcamento.mjs?v=6';
-import { evento } from './eventos.mjs?v=6';
-import { $, esc, R$, reais, ATUAL, QUANDO, BASE, ic, tag, botaoJogos, listaPecas, fala, copia } from './comum.mjs?v=6';
+import { total } from './montagem.mjs?v=7';
+import { avalia, pendente } from './compat.mjs?v=7';
+import { jogos, temMotor, versaoMotor } from './desempenho.mjs?v=7';
+import { PERFIS, RES, QUAL, FPS, TETOS, confere, busca, justifica, ressalvas, foraDaMeta, concessoes, limites, linkBusca, metaTxt, podeCompetitivo } from './orcamento.mjs?v=7';
+import { evento } from './eventos.mjs?v=7';
+import { $, esc, R$, reais, ATUAL, QUANDO, datas, BASE, ic, tag, botaoJogos, listaPecas, fala, copia } from './comum.mjs?v=7';
 const B = { orc: '4000', perfil: 'variados', jogos: [...PERFIS.variados.jogos], res: 1080, q: 'medio', fps: 60 };
 let R = null, LISTA = [], aberta = false;
 export const pedidoAtual = () => R && R.pedido;
@@ -24,7 +25,7 @@ export function desenhaForm(){
 function opcao(o, i, { titulo, cor, extra = '', aceitar = '' }){
   const p = R.pedido, a = avalia(o.m), sobra = Math.round((p.teto - o.valor) * 100) / 100, j = justifica({ ...o, rotulo: o.rotulo || '' }, p), r = ressalvas(o, p), c = pendente(a);
   LISTA[i] = o;
-  return `<article class="card res" style="--c:${cor}" data-op="${i}"><p class="cat">${esc(titulo)}</p><p class="preco">${R$(o.valor)}<small>${sobra >= 0 ? `Sobram ${R$(sobra)} do seu orçamento` : `Passa ${R$(-sobra)} do seu orçamento`} · preços de ${QUANDO}</small></p>${extra}${j.length ? `<ul class="pts">${j.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${listaPecas(o.m)}${c ? `<div class="condicao">${ic('atencao')}<p><b>Condição para comprar</b> ${esc(c.texto)}</p></div>` : ''}<p class="est">${tag(a.geral)}</p>${r.length ? `<details><summary>Ressalvas (${r.length})</summary><ul class="pts">${r.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+  return `<article class="card res" style="--c:${cor}" data-op="${i}"><p class="cat">${esc(titulo)}</p><p class="preco">${R$(o.valor)}<small>${sobra >= 0 ? `Sobram ${R$(sobra)} do seu orçamento` : `Passa ${R$(-sobra)} do seu orçamento`} · preços de ${datas(total(o.m))}</small></p>${extra}${j.length ? `<ul class="pts">${j.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${listaPecas(o.m)}${c ? `<div class="condicao">${ic('atencao')}<p><b>Condição para comprar</b> ${esc(c.texto)}</p></div>` : ''}<p class="est">${tag(a.geral)}</p>${r.length ? `<details><summary>Ressalvas (${r.length})</summary><ul class="pts">${r.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
     <div class="acoes"><button class="b p" data-a="usar" data-id="${i}">${aceitar || 'Personalizar'}</button>${temMotor() ? botaoJogos('usar-jogos', `data-id="${i}"`) : ''}</div></article>`;
 }
 // até onde cada jogo chega: o que foi pedido, a concessão necessária ou "não atende"
@@ -62,7 +63,7 @@ function desenhaResultado(){
     const l = [opcao(b, 0, { titulo: b.al.n ? 'Melhor dentro do orçamento' : 'O que cabe no orçamento', cor: V, extra: conc(b.al) + (sobra >= p.teto * .15 ? `<p class="nota">Gastar os ${R$(sobra)} que sobram não melhora estes jogos nas ofertas consultadas. Guarde.</p>` : '') })];
     if (R.economica) l.push(opcao(R.economica, 1, { titulo: 'Gasta menos, nos mesmos jogos', cor: X, extra: `<p class="nota">${R$(b.valor - R.economica.valor)} a menos, com ajustes maiores.</p>${conc(R.economica.al)}` }));
     if (R.etapas){ const e = R.etapas; LISTA[2] = { ...e.hoje, rotulo: '', meta: p.meta };
-      l.push(`<article class="card res" style="--c:${A}" data-op="2"><p class="cat">O mesmo PC em duas compras</p><p class="preco">${R$(e.hoje.valor)}<small>Hoje. Depois, mais ${R$(e.depois)}. Total de ${R$(e.valor)}, ${R$(e.valor - p.teto)} acima do orçamento · preços de ${QUANDO}</small></p><p class="nota">Você começa com um pente de 8 GB e compra o segundo, igual, quando puder. O preço do segundo pode mudar.</p><div class="condicao">${ic('atencao')}<p><b>A primeira compra é provisória.</b> Com 8 GB em um pente só, ela não entrega o que você pediu${(l => l.length ? `: ${l.map(x => `${esc(x.jogos.join(', '))}: ${esc(x.txt.replace(/\.$/, '').replace(/^[A-ZÀ-Ú](?=[a-z ])/, c => c.toLowerCase()))}`).join('. ')}` : '')(limites(e.hoje.m, p.jogos, p.meta))}. Se o segundo pente for demorar, é melhor esperar e comprar tudo junto.</p></div><h3>Hoje, com 8 GB</h3>${conc(e.hoje.al)}<h3>Com o segundo pente</h3>${conc(e.al)}${listaPecas(e.hoje.m)}<div class="acoes"><button class="b p" data-a="usar" data-id="2">Ver a primeira compra</button></div></article>`); }
+      l.push(`<article class="card res" style="--c:${A}" data-op="2"><p class="cat">O mesmo PC em duas compras</p><p class="preco">${R$(e.hoje.valor)}<small>Hoje. Depois, mais ${R$(e.depois)}. Total de ${R$(e.valor)}, ${R$(e.valor - p.teto)} acima do orçamento · preços de ${datas(total(e.hoje.m))}</small></p><p class="nota">Você começa com um pente de 8 GB e compra o segundo, igual, quando puder. O preço do segundo pode mudar.</p><div class="condicao">${ic('atencao')}<p><b>A primeira compra é provisória.</b> Com 8 GB em um pente só, ela não entrega o que você pediu${(l => l.length ? `: ${l.map(x => `${esc(x.jogos.join(', '))}: ${esc(x.txt.replace(/\.$/, '').replace(/^[A-ZÀ-Ú](?=[a-z ])/, c => c.toLowerCase()))}`).join('. ')}` : '')(limites(e.hoje.m, p.jogos, p.meta))}. Se o segundo pente for demorar, é melhor esperar e comprar tudo junto.</p></div><h3>Hoje, com 8 GB</h3>${conc(e.hoje.al)}<h3>Com o segundo pente</h3>${conc(e.al)}${listaPecas(e.hoje.m)}<div class="acoes"><button class="b p" data-a="usar" data-id="2">Ver a primeira compra</button></div></article>`); }
     h += `<div class="res-g">${l.join('')}</div>`;
     if (ac || mi){
       const x = ac || mi, c2 = [];

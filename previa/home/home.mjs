@@ -41,9 +41,9 @@ reserva(lg); reserva(ls);
 // ---------- PCs recomendados: peças, preço, meta e jogos vêm do Meu PC Ideal, na hora ----------
 const QUAL = { baixo: 'baixo', medio: 'médio', alto: 'alto', ultra: 'ultra' };
 async function pcs(){
-  const P = '/previa/meu-pc-ideal/', [{ CONFIGS }, M, { avalia }, { OFERTAS }, { peca }] = await Promise.all([import(P + 'configs.mjs?v=6'), import(P + 'montagem.mjs?v=6'), import(P + 'compat.mjs?v=6'), import('/previa/giro-hardware/ofertas.mjs?v=6'), import('/previa/giro-hardware/catalogo.mjs?v=6')]);
-  const dm = d => d.slice(0, 10).split('-').reverse().join('/'), dia = dm(OFERTAS.em) + (OFERTAS.ate && dm(OFERTAS.ate) !== dm(OFERTAS.em) ? ' e ' + dm(OFERTAS.ate) : ''), atual = M.precoAtual();
-  $('#pc-nota').textContent = `Total das peças na KaBuM! em ${dia}, no Pix e sem frete${atual ? '' : '. Já pode ter mudado'}.`;
+  const P = '/previa/meu-pc-ideal/', [{ CONFIGS }, M, { avalia }, { peca }] = await Promise.all([import(P + 'configs.mjs?v=7'), import(P + 'montagem.mjs?v=7'), import(P + 'compat.mjs?v=7'), import('/previa/giro-hardware/catalogo.mjs?v=7')]);
+  const dm = d => d.slice(0, 10).split('-').reverse().join('/'), ds = [...new Set(CONFIGS.flatMap(c => M.total(c.pecas).linhas.map(l => l.oferta.em.slice(0, 10))))].sort(), dia = [...new Set([ds[0], ds.at(-1)])].map(dm).join(' e '), atual = CONFIGS.every(c => M.precoAtual(Date.now(), M.total(c.pecas).linhas));
+  $('#pc-nota').textContent = `Total das peças na KaBuM! em ${dia}, no Pix e sem frete${atual ? '' : '. Alguns já podem ter mudado'}.`;
   for (const c of CONFIGS){
     const d = $(`[data-pc="${c.id}"]`); if (!d) continue;
     const t = M.total(c.pecas), a = avalia(c.pecas), cpu = peca(c.pecas.cpu), gpu = peca(c.pecas.gpu), poe = (k, h) => { $(`[data-f=${k}]`, d).innerHTML = h; };
