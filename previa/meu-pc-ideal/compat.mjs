@@ -1,14 +1,14 @@
 // Motor de compatibilidade (Fase 2). Separado do desempenho e do preço: aqui não há FPS nem R$.
 // Níveis: ok | atencao | erro | info (falta dado) | nota (bom saber; não muda o resultado). Sem dado, nunca sai "ok".
 // Cada regra devolve itens { nivel, grupo, tema, texto, url, pecas }. "pecas" são os encaixes envolvidos: é neles que procuramos alternativas.
-import { SUPORTE, SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=4';
+import { SUPORTE, SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=6';
 const ORDEM = { erro: 4, info: 3, atencao: 2, ok: 1, nota: 0 };
-export const NIVEL = { ok: 'Compatível', atencao: 'Atenção', erro: 'Incompatível', info: 'Informação insuficiente', nota: 'Bom saber' };
+export const NIVEL = { ok: 'Compatível', atencao: 'Atenção', erro: 'Incompatível', info: 'Ainda não comprovada', nota: 'Bom saber' };
 export const FOLGA = 1.25, RESTO_W = 60, RAD_MM = 55; // folga da fonte; placa-mãe, memória, SSD e ventoinhas; radiador + ventoinha
 // pior caso de referência: limite do processador + consumo da placa de vídeo + resto. É estimativa, não medição.
-export function consumo(m){ const c = peca(m.cpu), g = peca(m.gpu); return c ? c.pico + (g ? g.watts : 0) + RESTO_W : null; }
+export function consumo(m){ const c = peca(m.cpu), g = peca(m.gpu); return c && c.pico != null && (!g || g.watts != null) ? c.pico + (g ? g.watts : 0) + RESTO_W : null; }
 export const obrigatorios = m => SLOTS.map(s => s.k).filter(k => k !== 'gpu' || !(peca(m.cpu) || {}).igpu);
-const n = v => Number(v), it = (nivel, grupo, tema, texto, pecas, url) => ({ nivel, grupo, tema, texto, pecas, url });
+const n = v => Number(v), cond = (i, tipo) => ({ ...i, cond: tipo }), it = (nivel, grupo, tema, texto, pecas, url) => ({ nivel, grupo, tema, texto, pecas, url });
 
 function processador({ cpu, mobo, gpu }){
   const G = 'Processador', T = 'Processador e placa-mãe', r = [];
@@ -18,10 +18,12 @@ function processador({ cpu, mobo, gpu }){
     else if (s && s.ok === false) r.push(it('erro', G, T, s.nota, P, s.url));
     else if (mobo.cpu_w && cpu.tdp > mobo.cpu_w) r.push(it('erro', G, T, `A placa alimenta processadores de até ${mobo.cpu_w} W e este é de ${cpu.tdp} W.`, P));
     else if (!s || s.ok !== true) r.push(it('info', G, T, `O encaixe é o mesmo (${cpu.soquete}, chipset ${mobo.chipset}), mas não achamos este processador numa lista oficial desta placa. Só o encaixe não garante.`, P));
+    else if (s.bios === null && cpu.tdp > 65) r.push(it('info', G, T, `${s.nota} Também não diz até quantos watts a placa alimenta, e este processador é de ${cpu.tdp} W: falta confirmar.`, P, s.url));
     else if (s.bios === 'all') r.push(it('ok', G, T, 'Está na lista oficial da placa, em qualquer versão de BIOS.', P, s.url));
-    else if (s.atualiza) r.push(it('atencao', G, 'BIOS da placa-mãe', `${s.nota} Para atualizar, pode ser preciso outro processador: peça à loja a placa já atualizada.`, P, s.url));
-    else r.push(it('atencao', G, 'BIOS da placa-mãe', s.bios ? `O processador está na lista oficial, a partir da BIOS ${s.bios}. Peça à loja que confirme a versão antes do envio.` : `${s.nota} Peça à loja que confirme.`, P, s.url));
+    else if (s.atualiza) r.push(cond(it('atencao', G, 'BIOS da placa-mãe', `${s.nota} Sem ela, o PC não liga, e para atualizar pode ser preciso outro processador. Só compre se a loja confirmar, por escrito, que a placa sai com a BIOS atualizada.`, P, s.url), 'atualiza'));
+    else r.push(cond(it('atencao', G, 'BIOS da placa-mãe', s.bios ? `O processador está na lista oficial, a partir da BIOS ${s.bios}. Com versão anterior, o PC pode não ligar: peça à loja que confirme antes do envio.${mobo.flashback ? ' Esta placa também atualiza a BIOS por um botão, sem processador.' : ''}` : `${s.nota} Peça à loja que confirme.`, P, s.url), 'versao'));
   }
+  if (cpu && mobo && cpu.soquete === mobo.soquete && !mobo.cpu_w && cpu.pico >= 150) r.push(it('atencao', G, 'Energia do processador', `O processador vai até ${cpu.pico} W e o fabricante não informa quantos watts esta placa ${mobo.chipset} sustenta em carga longa. Confirme antes de comprar.`, ['mobo', 'cpu']));
   if (cpu && !gpu) r.push(cpu.igpu ? it('ok', G, 'Vídeo', `A imagem sai pelo vídeo integrado (${cpu.igpu}).`, ['cpu']) : it('info', G, 'Vídeo', `O ${cpu.nome} não tem vídeo integrado: falta escolher a placa de vídeo, senão o PC não dá imagem.`, ['gpu', 'cpu']));
   return r;
 }
@@ -35,10 +37,12 @@ function memoria({ cpu, mobo, ram }){
     r.push(mobo.ram_max ? it('ok', G, 'Tipo e capacidade', `${ram.ddr} nos dois, ${ram.pentes} de ${mobo.slots} slots e ${ram.gb} GB de até ${mobo.ram_max} GB.`, P) : it('info', G, 'Tipo e capacidade', `${ram.ddr} nos dois e há slots para os pentes, mas a ficha da placa não diz a capacidade máxima.`, P));
   }
   if (cpu){
+    if (!cpu.ddr) return [...r, it('info', G, G, `A ficha do ${cpu.nome} não diz que memória ele usa.`, ['ram', 'cpu'])];
     if (!cpu.ddr.includes(ram.ddr)) return [...r, it('erro', G, G, `O ${cpu.nome} não usa memória ${ram.ddr}.`, ['ram', 'cpu'])];
     if (cpu.ram_max && ram.gb > cpu.ram_max) return [...r, it('erro', G, G, `São ${ram.gb} GB e o processador aceita até ${cpu.ram_max} GB.`, ['ram', 'cpu'])];
-    const lim = typeof cpu.ram_mhz === 'object' ? cpu.ram_mhz[ram.ddr] : cpu.ram_mhz;
-    if (ram.mhz > lim) r.push(it('atencao', G, 'Velocidade', `Funciona, mas o limite oficial do processador é ${lim} MT/s. Chegar aos ${ram.mhz} do pente ${ram.perfil ? `depende de ligar o perfil ${ram.perfil} na BIOS e ` : ''}não é garantido.`, ['ram']));
+    const lim = cpu.ram_mhz && typeof cpu.ram_mhz === 'object' ? cpu.ram_mhz[ram.ddr] : cpu.ram_mhz;
+    if (!lim) r.push(it('info', G, 'Velocidade', 'O tipo de memória é o certo, mas não confirmamos a velocidade máxima oficial deste processador.', ['ram', 'cpu']));
+    else if (ram.mhz > lim) r.push(it('atencao', G, 'Velocidade', `Funciona, mas o limite oficial do processador é ${lim} MT/s. Chegar aos ${ram.mhz} do pente ${ram.perfil ? `depende de ligar o perfil ${ram.perfil} na BIOS e ` : ''}não é garantido.`, ['ram']));
     else if (ram.base && ram.base < ram.mhz) r.push(it('atencao', G, 'Velocidade', `De fábrica o pente roda a ${ram.base}. Para usar os ${ram.mhz} MT/s, ligue o perfil ${ram.perfil} na BIOS.`, ['ram']));
     else r.push(it('ok', G, 'Velocidade', `Os ${ram.mhz} MT/s estão no limite oficial do processador.`, ['ram']));
   }
@@ -50,15 +54,18 @@ function video({ mobo, gpu, gab, psu, cooler }){
   if (mobo) r.push(it('ok', G, 'Slot', `A placa-mãe tem slot PCIe ${mobo.pcie} x16.${n(gpu.pcie) > n(mobo.pcie) ? ` A placa de vídeo é PCIe ${gpu.pcie}: funciona, na velocidade do slot.` : ''}`, ['gpu', 'mobo']));
   if (gab){
     const T = 'Espaço no gabinete', P = ['case', 'gpu'], sobra = gab.gpu - gpu.comp;
-    if (sobra < 0) r.push(it('erro', G, T, `A placa tem ${gpu.comp} mm e o gabinete aceita até ${gab.gpu} mm.`, P));
+    if (gpu.comp == null) r.push(it('info', G, T, `O tamanho muda de marca para marca. O gabinete aceita placa de até ${gab.gpu} mm: confira a medida da sua.`, P));
+    else if (sobra < 0) r.push(it('erro', G, T, `A placa tem ${gpu.comp} mm e o gabinete aceita até ${gab.gpu} mm.`, P));
     else r.push(it(sobra < 15 ? 'atencao' : 'ok', G, T, `A placa tem ${gpu.comp} mm e o gabinete aceita até ${gab.gpu} mm.${sobra < 15 ? ' Vai entrar justo.' : ''}`, P));
     if (sobra >= 0 && cooler && cooler.radiador && (gab.rad_frente || []).includes(cooler.radiador) && gab.gpu - RAD_MM < gpu.comp) r.push((gab.rad_topo || []).includes(cooler.radiador) ? it('atencao', G, 'Radiador e placa de vídeo', 'Monte o radiador no topo: na frente, ele tira o espaço da placa de vídeo.', ['case', 'cooler', 'gpu']) : it('erro', G, 'Radiador e placa de vídeo', 'O radiador só cabe na frente, e ali ele tira o espaço da placa de vídeo.', ['case', 'cooler', 'gpu']));
   }
   if (psu){
     const T = 'Cabo de energia', P = ['psu', 'gpu'], q = gpu.conector === '16' || gpu.conector === '8+8' ? 2 : gpu.conector === 'nenhum' ? 0 : 1;
-    if (!q) r.push(it('ok', G, T, 'A placa não precisa de cabo: a energia vem do slot.', ['gpu']));
+    if (gpu.conector == null) r.push(it('info', G, T, `O conector muda de marca para marca. ${psu.pcie === null ? 'A ficha da fonte também não diz quantos ela traz.' : `A fonte tem ${psu.pcie || 'nenhum'} de 6+2 pinos.`} Confira o que a sua placa pede.`, P));
+    else if (!q) r.push(it('ok', G, T, 'A placa não precisa de cabo: a energia vem do slot.', ['gpu']));
     else if (psu.pcie === null) r.push(it('info', G, T, 'A ficha da fonte não diz quantos conectores de vídeo ela traz.', P));
-    else if (psu.pcie < q) r.push(it('erro', G, T, `A placa pede ${gpu.conector === '8+8' ? 'dois conectores de 8 pinos' : q === 2 ? 'um conector de 16 pinos, ou dois de 8 com adaptador' : 'um conector de 8 pinos'}, e a fonte tem ${psu.pcie || 'nenhum'}.`, P));
+    else if (psu.pcie < q && !(gpu.conector === '16' && psu.p16)) r.push(it('erro', G, T, `A placa pede ${gpu.conector === '8+8' ? 'dois conectores de 8 pinos' : q === 2 ? 'um conector de 16 pinos, ou dois de 8 com adaptador' : 'um conector de 8 pinos'}, e a fonte tem ${psu.pcie || 'nenhum'}.`, P));
+    else if (gpu.conector === '16' && psu.p16) r.push(it('ok', G, T, 'A placa usa conector de 16 pinos e a fonte tem esse cabo. Empurre até o fim.', P));
     else r.push(q === 2 && gpu.conector !== '8+8' ? it('atencao', G, T, 'A placa usa conector de 16 pinos. Nesta fonte, só com adaptador para dois de 8: confirme se ele vem na caixa e empurre o conector até o fim.', P) : it('ok', G, T, `A fonte tem ${psu.pcie} conector${psu.pcie > 1 ? 'es' : ''} de 6+2 pinos e a placa usa ${q === 2 ? 'dois' : 'um'}.`, P));
   }
   return r;
@@ -67,7 +74,8 @@ function fonte(p, m){
   const { cpu, gpu, mobo, psu, gab } = p, G = 'Fonte', r = []; if (!psu) return r;
   if (cpu){
     const w = consumo(m), rec = gpu ? gpu.fonteW : null, P = ['psu', 'gpu'], precisa = Math.ceil(w * FOLGA), carga = Math.round(w / psu.watts * 100);
-    if (psu.watts < precisa || (rec && psu.watts < rec)) r.push(it('erro', G, 'Potência', `A fonte tem ${psu.watts} W. ${rec && psu.watts < rec ? `O fabricante da placa de vídeo pede ${rec} W.` : `O conjunto chega a cerca de ${w} W e, com folga, pede ${precisa} W.`}`, P));
+    if (w === null){ r.push(rec && psu.watts < rec ? it('erro', G, 'Potência', `A fonte tem ${psu.watts} W. O fabricante da placa de vídeo pede ${rec} W.`, P) : it('info', G, 'Potência', `Não temos o consumo máximo ${cpu.pico == null ? 'deste processador' : 'desta placa de vídeo'}, então não fechamos a conta da fonte.${rec ? ` O fabricante da placa de vídeo pede ${rec} W, e a fonte tem ${psu.watts} W.` : ''}`, P)); }
+    else if (psu.watts < precisa || (rec && psu.watts < rec)) r.push(it('erro', G, 'Potência', `A fonte tem ${psu.watts} W. ${rec && psu.watts < rec ? `O fabricante da placa de vídeo pede ${rec} W.` : `O conjunto chega a cerca de ${w} W e, com folga, pede ${precisa} W.`}`, P));
     else if (psu.w12 && psu.w12 < precisa) r.push(it('erro', G, 'Potência', `Em +12 V, que alimenta processador e placa de vídeo, a fonte entrega ${psu.w12} W. O conjunto pede ${precisa} W com folga.`, P));
     else if (gpu && !rec) r.push(it('info', G, 'Potência', `Pela nossa conta sobra (cerca de ${w} W de ${psu.watts} W), mas o fabricante da placa de vídeo não informa a fonte recomendada.`, P));
     else r.push(it('ok', G, 'Potência', `No pior caso, cerca de ${w} W: ${carga}% da fonte de ${psu.watts} W.${rec ? ` O fabricante da placa de vídeo pede ${rec} W.` : ''}`, P));
@@ -95,9 +103,9 @@ function armazenamento({ mobo, ssd }){
 }
 function refrigeracao({ cpu, cooler, gab, ram }){
   const G = 'Cooler', r = []; if (!cooler || !cpu) return r;
-  if (cooler.daCaixa) return [cpu.cooler ? it('ok', G, 'Cooler', `O processador vem com o cooler ${cpu.cooler} na caixa.`, ['cooler', 'cpu']) : it('erro', G, 'Cooler', `O ${cpu.nome} não vem com cooler garantido na caixa.`, ['cooler'])];
+  if (cooler.daCaixa) return [cpu.cooler == null ? it('info', G, 'Cooler', `Não confirmamos se o ${cpu.nome} vem com cooler na caixa.`, ['cooler', 'cpu']) : cpu.cooler ? it('ok', G, 'Cooler', `O processador vem com o cooler ${cpu.cooler} na caixa.`, ['cooler', 'cpu']) : it('erro', G, 'Cooler', `O ${cpu.nome} não vem com cooler garantido na caixa.`, ['cooler'])];
   if (!cooler.soquetes.includes(cpu.soquete)) return [it('erro', G, 'Encaixe', `A ficha do cooler não cita o soquete ${cpu.soquete}.`, ['cooler'])];
-  r.push(!cooler.tdp ? it('info', G, 'Capacidade', 'Encaixa, mas a ficha não diz quantos watts ele aguenta.', ['cooler']) : cooler.tdp < cpu.tdp ? it('erro', G, 'Capacidade', `O cooler aguenta ${cooler.tdp} W e o processador é de ${cpu.tdp} W.`, ['cooler'])
+  r.push(cpu.tdp == null ? it('info', G, 'Capacidade', `Encaixa, mas não temos o consumo do ${cpu.nome} para conferir se o cooler aguenta.`, ['cooler', 'cpu']) : cooler.tdp && cooler.tdp >= cpu.tdp && cpu.pico == null ? it('info', G, 'Capacidade', `Encaixa e atende os ${cpu.tdp} W de base, mas não temos o consumo máximo do processador.`, ['cooler', 'cpu']) : !cooler.tdp ? it('info', G, 'Capacidade', 'Encaixa, mas a ficha não diz quantos watts ele aguenta.', ['cooler']) : cooler.tdp < cpu.tdp ? it('erro', G, 'Capacidade', `O cooler aguenta ${cooler.tdp} W e o processador é de ${cpu.tdp} W.`, ['cooler'])
     : cooler.tdp < cpu.pico ? it('atencao', G, 'Capacidade', `Encaixa e atende os ${cpu.tdp} W de base, mas o processador pode passar disso (até ${cpu.pico} W). Pode esquentar e fazer mais barulho.`, ['cooler']) : it('ok', G, 'Capacidade', `Encaixa e aguenta ${cooler.tdp} W. O processador vai até ${cpu.pico} W.`, ['cooler', 'cpu']));
   if (gab){
     const P = ['case', 'cooler'], T = 'Espaço no gabinete';
@@ -119,3 +127,5 @@ export function avalia(m){
   const geral = vale.length ? vale[0].nivel : 'info';
   return { itens, geral, faltam, pronta: !faltam.length && geral !== 'erro' };
 }
+// O que ainda falta confirmar para a compra ser segura: BIOS que precisa ser atualizada, ou processador que o fabricante da placa não confirma.
+export const pendente = a => a.itens.find(i => i.cond === 'atualiza') || a.itens.find(i => i.nivel === 'info' && i.tema === 'Processador e placa-mãe') || null;

@@ -1,6 +1,6 @@
 // Imagem central do editor: camadas próprias que acompanham as peças escolhidas. É ilustrativa, não é foto nem 3D do produto.
-import { peca } from '../giro-hardware/catalogo.mjs?v=4';
-import { PASTA, esc } from './comum.mjs?v=4';
+import { peca } from '../giro-hardware/catalogo.mjs?v=6';
+import { PASTA, esc } from './comum.mjs?v=6';
 const IMG = PASTA + 'img/';
 export function camadas(m){
   const P = k => peca(m[k]), l = [], b = P('case'), g = P('gpu'), c = P('cooler'), r = P('ram'), s = P('ssd');
@@ -11,7 +11,7 @@ export function camadas(m){
   if (s && s.tipo === 'NVMe') l.push({ k: 'ssd', f: 'ssd-m2' });
   if (c) l.push({ k: 'cooler', f: c.radiador ? 'cooler-agua' : c.torre ? 'cooler-torre' : 'cooler-caixa' });
   if (r) l.push({ k: 'ram', f: r.pentes > 1 ? 'ram-2' : 'ram-1' });
-  if (g) l.push({ k: 'gpu', f: g.comp < 230 ? 'gpu-curta' : g.comp < 280 ? 'gpu-media' : 'gpu-longa' });
+  if (g) l.push({ k: 'gpu', f: g.comp == null ? 'gpu-media' : g.comp < 230 ? 'gpu-curta' : g.comp < 280 ? 'gpu-media' : 'gpu-longa' });
   if (s && s.tipo !== 'NVMe') l.push({ k: 'ssd', f: 'ssd-sata' });
   return l;
 }

@@ -1,7 +1,7 @@
 // Lojas. Para incluir outra, acrescente aqui: a tela usa "oferta" quando há preço consultado e "busca" quando não há.
 // Nenhuma destas funções decide ordem ou recomendação de peça.
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=4';
-import { ofertasDe } from './montagem.mjs?v=4';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=6';
+import { ofertasDe } from './montagem.mjs?v=6';
 const termo = p => ((p.cat === 'mobo' ? 'Placa-mãe ' : '') + p.nome.replace(/\((?:só em kit|\d x \d+ GB)\)/g, '')).trim();
 export const LOJAS = {
   kabum: { nome: 'KaBuM!', cls: 'kb', semPreco: 'Sem consulta de preços nesta loja agora.', oferta: o => 'https://www.awin1.com/cread.php?awinmid=17729&awinaffid=3187047&ued=' + encodeURIComponent('https://www.kabum.com.br/produto/' + o.cod) },

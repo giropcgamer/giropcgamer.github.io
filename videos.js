@@ -1,6 +1,24 @@
 // Gerado por atualizar_videos_site.py: não edite à mão.
 window.GIRO_VIDEOS = [
  {
+  "yt": "NVbRXbbyats",
+  "titulo": "Sua placa de vídeo precisa mesmo ser trocada?",
+  "data": "2027-01-01",
+  "tipo": "short"
+ },
+ {
+  "yt": "hX7LQGkmy7I",
+  "titulo": "Montar um PC Gamer em 2027 virou LUXO?",
+  "data": "2026-12-31",
+  "tipo": "longo"
+ },
+ {
+  "yt": "36onGCCg2p4",
+  "titulo": "3 upgrades que eu NÃO faria em 2027",
+  "data": "2026-12-31",
+  "tipo": "short"
+ },
+ {
   "yt": "IPwaSDKI2RA",
   "titulo": "PC de 5, 8 ou 16 mil: qual roda melhor?",
   "data": "2026-12-30",

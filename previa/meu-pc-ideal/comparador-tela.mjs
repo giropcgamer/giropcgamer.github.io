@@ -1,17 +1,17 @@
 // Tela "Comparar PCs": A contra B nas mesmas condições.
-import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=4';
-import { NIVEL } from './compat.mjs?v=4';
-import { CONFIGS } from './configs.mjs?v=4';
-import { limpa, salvas, mesmasPecas } from './montagem.mjs?v=4';
-import { compara, gastarMais, codifica, decodifica } from './comparador.mjs?v=4';
-import { jogos, jogo, temMotor } from './desempenho.mjs?v=4';
-import { metaTxt } from './orcamento.mjs?v=4';
-import { controles, marca, J } from './painel.mjs?v=4';
-import { evento } from './eventos.mjs?v=4';
-import { $, esc, R$, BASE, QUANDO, ATUAL, precoTxt, nomePeca, fala, copia, ic } from './comum.mjs?v=4';
+import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=6';
+import { NIVEL } from './compat.mjs?v=6';
+import { CONFIGS } from './configs.mjs?v=6';
+import { limpa, salvas, mesmasPecas } from './montagem.mjs?v=6';
+import { compara, gastarMais, codifica, decodifica } from './comparador.mjs?v=6';
+import { jogos, jogo, temMotor } from './desempenho.mjs?v=6';
+import { metaTxt } from './orcamento.mjs?v=6';
+import { controles, marca, J } from './painel.mjs?v=6';
+import { evento } from './eventos.mjs?v=6';
+import { $, esc, R$, BASE, QUANDO, ATUAL, precoTxt, nomePeca, fala, copia, ic } from './comum.mjs?v=6';
 const K = { a: null, b: null, na: '', nb: '', meta: { res: 1080, q: 'medio', fps: 60 }, ids: [], extra: '1000', aviso: '', jogosAbertos: false, trocaAberta: false };
 export const lado = k => ({ m: K[k], nome: K['n' + k] });
-const fontes = () => [...CONFIGS.map(c => ({ id: c.id, nome: 'PC ' + c.cat, m: c.pecas })), ...salvas().map(s => ({ id: 's:' + s.id, nome: s.nome, m: s.m }))];
+const fontes = () => [...CONFIGS.map(c => ({ id: c.id, nome: c.nome, m: c.pecas })), ...salvas().map(s => ({ id: 's:' + s.id, nome: s.nome, m: s.m }))];
 const acha = m => m && fontes().find(f => mesmasPecas(f.m, m));
 const nomeDe = m => (acha(m) || { nome: 'Montagem personalizada' }).nome;
 export const linkComparacao = () => BASE + '?' + new URLSearchParams({ modo: 'comparar', a: codifica(K.a || {}), b: codifica(K.b || {}), res: K.meta.res, q: K.meta.q, fps: K.meta.fps, j: K.ids.join(',') });
@@ -20,30 +20,33 @@ export function abreComparador(o = {}){
   const a = o.a || CONFIGS[2].pecas; Object.assign(K, { a: limpa(a), b: limpa(o.b || a), na: o.na || nomeDe(a), nb: o.nb || (o.b ? nomeDe(o.b) : 'Cópia para mudar'), meta: { ...(o.meta || J.meta) }, aviso: '', trocaAberta: !o.b });
   K.ids = (o.ids && o.ids.length ? o.ids : Object.values(J.ids)).filter(i => !temMotor() || jogo(i)); evento('comparison_started', { origem: o.origem || 'menu' }); desenhaComparador(); scrollTo(0, 0); $('cmp-t').focus({ preventScroll: true });
 }
-const escolha = (k, rot) => { const f = acha(K[k]); return `<label class="campo">${rot}<select data-lado="${k}"><optgroup label="Recomendados">${CONFIGS.map(c => `<option value="${c.id}" ${f && f.id === c.id ? 'selected' : ''}>PC ${esc(c.cat)}</option>`).join('')}</optgroup>${salvas().length ? `<optgroup label="Suas montagens">${salvas().map(s => `<option value="s:${esc(s.id)}" ${f && f.id === 's:' + s.id ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}</optgroup>` : ''}${f ? '' : `<option value="" selected>${esc(K['n' + k])}</option>`}</select></label>`; };
+const escolha = (k, rot) => { const f = acha(K[k]); return `<label class="campo">${rot}<select data-lado="${k}"><optgroup label="Recomendados">${CONFIGS.map(c => `<option value="${c.id}" ${f && f.id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</optgroup>${salvas().length ? `<optgroup label="Suas montagens">${salvas().map(s => `<option value="s:${esc(s.id)}" ${f && f.id === 's:' + s.id ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}</optgroup>` : ''}${f ? '' : `<option value="" selected>${esc(K['n' + k])}</option>`}</select></label>`; };
 function frase(r){
-  const op = k => `a opção ${k.toUpperCase()} (${K['n' + k]})`, nomeB = op(r.barata || 'a'), nomeC = op(r.cara || 'b'), l = (x, n = 6) => x.slice(0, n).map(j => j.nome).join(', ') + (x.length > n ? ` e mais ${x.length - n}` : ''), ex = R$(r.extra || 0), perde = r.desce && r.desce.length ? ` Em troca, deixa de atender ${l(r.desce)}.` : '';
+  const op = k => `a opção ${k.toUpperCase()} (${K['n' + k]})`, nomeB = op(r.barata || 'a'), nomeC = op(r.cara || 'b'), l = (x, n = 6) => x.slice(0, n).map(j => j.nome).join(', ') + (x.length > n ? ` e mais ${x.length - n}` : ''), ex = R$(r.extra || 0), perde = r.desce && r.desce.length ? ` Em troca, deixa de atender ${l(r.desce)}.` : r.selPiora && r.selPiora.length ? ` Em troca, piora em ${l(r.selPiora)}.` : '', leve = r.leve ? ` Antes de gastar: ${nomeB} já atende ${r.sel.length > 1 ? 'todos eles' : 'esse jogo'} em ${metaTxt(r.leve)}.` : '', perto = r.selPerto && r.selPerto.length ? ` ${l(r.selPerto)} ${r.selPerto.length > 1 ? 'melhoram' : 'melhora'}, sem chegar à meta.` : '';
   switch (r.tipo){
     case 'iguais': return ['As duas listas são iguais', 'Troque uma peça da opção B para ver a diferença.', 'info'];
     case 'sem_dado': return ['Ainda não dá para comparar o desempenho', r.A.jogos ? `Opção A: ${r.A.jogos}` : `Opção B: ${r.B.jogos}`, 'info'];
     case 'sem_preco': return ['Ainda não dá para comparar o preço', `A opção ${r.A.trava ? 'A ' + r.A.trava : 'B ' + r.B.trava}. O desempenho abaixo continua valendo.`, 'info'];
-    case 'mesmo_preco': return ['Mesmo preço', r.sobe.length || r.desce.length ? 'Escolha pelos jogos que mudam, listados abaixo.' : 'Nenhum jogo muda de resultado nesta meta. Escolha pelas peças.', 'info'];
+    case 'mesmo_preco': return ['Mesmo preço', r.linhas.some(x => x.a.cor !== x.b.cor) ? 'Escolha pelos jogos que mudam, listados abaixo.' : 'Nenhum jogo muda de resultado nesta meta. Escolha pelas peças.', 'info'];
     case 'economize': return [`Economize ${ex}: fique com ${nomeB}`, `Ela já atende ${r.sel.length > 1 ? `os ${r.sel.length} jogos que você escolheu` : 'o jogo que você escolheu'} nesta meta.${r.sobe.length ? ` Pagar mais só muda outros jogos: ${l(r.sobe)}.` : ' A mais cara não passa a atender nenhum jogo a mais.'}`, 'ok'];
-    case 'vale': return [`Vale, se estes jogos importam para você`, `Por ${ex} a mais, ${nomeC} passa a atender ${l(r.selSobe)}.${perde}`, 'ok'];
-    case 'duvida': return [`Antes de pagar ${ex} a mais, teste o mais barato`, `${l(r.selSobe)} ${r.selSobe.length > 1 ? 'ficam' : 'fica'} na divisa na opção mais barata: pode já rodar bem. A mais cara só tira a dúvida.${perde}`, 'atencao'];
-    case 'talvez': return ['Nos jogos escolhidos, nada muda', `Por ${ex} a mais, ${nomeC} atende ${r.sobe.length} jogos a mais da lista completa: ${l(r.sobe)}.${perde} Só vale se algum deles for o seu.`, 'atencao'];
-    default: return [`Pelo desempenho, não vale os ${ex} a mais`, `${r.sobe.length ? `Só muda ${l(r.sobe)}.` : `Nenhum dos ${r.linhas.length} jogos passa a atender esta meta.`}${perde} Guarde o dinheiro ou espere uma promoção.`, 'atencao'];
+    case 'vale': return [`Vale, se estes jogos importam para você`, `Por ${ex} a mais, ${nomeC} passa a atender ${l(r.selSobe)}.${perto}${perde}`, 'ok'];
+    case 'melhora': return ['Melhora, mas ainda não chega à meta', `Há melhora no desempenho estimado, mas a meta desejada ainda não é atingida em todos os jogos selecionados. ${l(r.selPerto)} ${r.selPerto.length > 1 ? 'sobem' : 'sobe'} de "Não atende" para "Quase lá", por ${ex} a mais.${perde}${leve || ' Se você não aceita jogar um pouco abaixo da meta, este gasto não resolve.'}`, 'atencao'];
+    case 'duvida': return [r.selSobe.length ? `Antes de pagar ${ex} a mais, teste o mais barato` : 'Não dá para afirmar se melhora', r.selSobe.length ? `${l(r.selSobe)} ${r.selSobe.length > 1 ? 'ficam' : 'fica'} na divisa na opção mais barata: pode já rodar bem. A mais cara só tira a dúvida.${perde}` : `Resultado inconclusivo em ${l(r.selIncerto)}: uma das opções fica bem na divisa desta meta. Não recomendamos pagar ${ex} a mais por uma dúvida.${perde}${leve}`, 'info'];
+    case 'talvez': return ['Seus jogos não mudam de resultado', `Por ${ex} a mais, ${nomeC} atende ${r.sobe.length} jogos a mais da lista completa: ${l(r.sobe)}.${perde} Só vale se algum deles for o seu.${leve}`, 'atencao'];
+    default: return [`Pelo desempenho, não vale os ${ex} a mais`, `${r.sobe.length || r.perto.length ? `Seus jogos não mudam. Fora deles, só muda ${l([...r.sobe, ...r.perto])}.` : `Nenhum dos ${r.linhas.length} jogos melhora o bastante para mudar de resultado nesta meta.`}${perde} Guarde o dinheiro ou espere uma promoção.${leve}`, 'atencao'];
   }
 }
+const EFEITO = { atende: 'Atende novos jogos', melhora: 'Melhora estimada, meta não atingida', nada: 'Sem ganho relevante', outros: 'Ganho só em outros jogos', inconclusivo: 'Inconclusivo' };
 function resultado(r){
   const [tit, txt, n] = frase(r), t = (m, x) => x.trava === 'está incompleta' ? 'Incompleta' : NIVEL[x.geral];
   const dif = r.dif === null ? '-' : Math.abs(r.dif) < .01 ? 'Mesmo preço' : `${r.dif > 0 ? 'B custa' : 'A custa'} ${R$(Math.abs(r.dif))} a mais`;
-  const seus = r.linhas ? r.linhas.filter(l => r.ids.includes(l.id)) : [], outros = r.linhas ? r.linhas.filter(l => !r.ids.includes(l.id) && l.a.cor !== l.b.cor) : [], duelo = x => `<ul class="duelo">${x.map(l => `<li><b>${esc(l.nome)}</b><span>A ${marca(l.a.cor)}</span><span>B ${marca(l.b.cor)}</span></li>`).join('')}</ul>`;
+  const quase = k => r.linhas.filter(l => l[k].cor === 'amarelo').length, seus = r.linhas ? r.linhas.filter(l => r.ids.includes(l.id)) : [], outros = r.linhas ? r.linhas.filter(l => !r.ids.includes(l.id) && l.a.cor !== l.b.cor) : [], duelo = x => `<ul class="duelo">${x.map(l => `<li><b>${esc(l.nome)}</b><span>A ${marca(l.a.cor)}</span><span>B ${marca(l.b.cor)}</span></li>`).join('')}</ul>`;
   if (r.linhas && !r.iguais) evento('comparison_completed', { tipo: r.tipo }, codifica(K.a) + codifica(K.b) + JSON.stringify(K.meta));
-  return `<div class="card vered v-${n}">${ic(n)}<div><h2>${esc(tit)}</h2><p>${esc(txt)}</p>${r.homologacao ? `<p class="nota">${esc(r.homologacao.aviso)}</p>` : ''}</div></div>
+  return `<div class="card vered v-${n}">${ic(n)}<div>${EFEITO[r.efeito] ? `<span class="efeito">${EFEITO[r.efeito]}</span>` : ''}<h2>${esc(tit)}</h2><p>${esc(txt)}</p>${r.homologacao ? `<p class="nota">${esc(r.homologacao.aviso)}</p>` : ''}</div></div>
   <div class="cmp" tabindex="0" role="region" aria-label="Tabela de comparação"><table><thead><tr><td></td><th scope="col">A: ${esc(K.na)}</th><th scope="col">B: ${esc(K.nb)}</th></tr></thead><tbody>
   <tr><th scope="row">Total</th><td><b>${precoTxt(r.A.t)}</b></td><td><b>${precoTxt(r.B.t)}</b><small class="bl">${dif}</small></td></tr>
-  ${r.linhas ? `<tr class="${r.na !== r.nb ? 'dif' : ''}"><th scope="row">Jogos que atendem</th><td><b>${r.na}</b> de ${r.linhas.length}</td><td><b>${r.nb}</b> de ${r.linhas.length}</td></tr>` : ''}
+  ${r.linhas ? `<tr class="${r.na !== r.nb ? 'dif' : ''}"><th scope="row">Jogos que atendem</th><td><b>${r.na}</b> de ${r.linhas.length}</td><td><b>${r.nb}</b> de ${r.linhas.length}</td></tr>
+  <tr class="${quase('a') !== quase('b') ? 'dif' : ''}"><th scope="row">Quase lá</th><td>${quase('a')}</td><td>${quase('b')}</td></tr>` : ''}
   <tr><th scope="row">Compatibilidade</th><td>${t(r.A.m, r.A)}</td><td>${t(r.B.m, r.B)}</td></tr>
   ${SLOTS.map(s => `<tr class="${r.mudou.includes(s.k) ? 'dif' : ''}"><th scope="row">${s.nome}</th><td>${esc(nomePeca(s.k, r.A.m) || '-')}</td><td>${esc(nomePeca(s.k, r.B.m) || '-')}</td></tr>`).join('')}</tbody></table></div>
   ${r.tec && r.tec.length ? `<div class="card bloco"><h3>O que a opção mais cara traz a mais</h3><ul class="pts">${r.tec.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
