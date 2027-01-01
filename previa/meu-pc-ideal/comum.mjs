@@ -1,8 +1,9 @@
 // Pedaços de tela usados por todas as partes do Meu PC Ideal.
-import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=4';
-import { NIVEL } from './compat.mjs?v=4';
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=4';
-import { precoAtual, total } from './montagem.mjs?v=4';
+import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=5';
+import { NIVEL } from './compat.mjs?v=5';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=5';
+import { precoAtual, total } from './montagem.mjs?v=5';
+export const VERSAO_APP = 'V3.1';
 export const PASTA = '/previa/meu-pc-ideal/', BASE = location.origin + PASTA;
 export const $ = id => document.getElementById(id);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

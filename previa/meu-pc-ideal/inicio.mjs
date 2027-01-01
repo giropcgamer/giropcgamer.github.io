@@ -1,17 +1,18 @@
 // Início: PCs recomendados, comparação e montagens salvas.
-import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=4';
-import { avalia, NIVEL } from './compat.mjs?v=4';
-import { CONFIGS } from './configs.mjs?v=4';
-import { MINIMOS } from '../giro-hardware/ofertas.mjs?v=4';
-import { total, salvas } from './montagem.mjs?v=4';
-import { $, esc, R$, reais, dia, ATUAL, QUANDO, precoTxt, ic, tag, botaoJogos, listaPecas, nomePeca } from './comum.mjs?v=4';
-import { foto } from './visual.mjs?v=4';
+import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=5';
+import { avalia, pendente, NIVEL } from './compat.mjs?v=5';
+import { CONFIGS } from './configs.mjs?v=5';
+import { MINIMOS } from '../giro-hardware/ofertas.mjs?v=5';
+import { total, salvas } from './montagem.mjs?v=5';
+import { VERSAO_APP, $, esc, R$, reais, dia, ATUAL, QUANDO, precoTxt, ic, tag, botaoJogos, listaPecas, nomePeca } from './comum.mjs?v=5';
+import { foto } from './visual.mjs?v=5';
 const CMP = new Set();
 export const config = id => CONFIGS.find(c => c.id === id);
 const resumo = m => { const r = peca(m.ram), s = peca(m.ssd), g = nomePeca('gpu', m).replace(/ (Zotac|MSI|Gainward|ASRock|Palit).*/, ''); return [['cpu', peca(m.cpu).nome], ['gpu', g], ['ram', `${r.gb} GB ${r.ddr}`], ['ssd', `SSD ${s.gb >= 1000 ? s.gb / 1000 + ' TB' : s.gb + ' GB'} ${s.tipo}`]]; };
 export function desenhaInicio(){
   $('data-precos').textContent = `Preços à vista na KaBuM!, consultados em ${QUANDO}, sem frete. As imagens são ilustrativas.${ATUAL ? '' : ' Já podem ter mudado: use como referência.'}`;
   $('presets').innerHTML = CONFIGS.map(cartao).join('');
+  const v = document.querySelector('.prod span'); if (v) v.textContent = `Prévia de teste · ${VERSAO_APP}`;
   desenhaSalvas(); comparacao();
 }
 export function desenhaSalvas(){
@@ -24,7 +25,7 @@ function acimaDaMeta(c, t){
     <details><summary>Ver critérios e diferença</summary><p>Critérios: ${esc(c.minimo ? c.minimo.txt : 'as peças desta lista')}. ${min ? `Menor total encontrado: ${R$(min.valor)}.` : ''} Esta lista custa ${R$(t.valor)}, ${R$(t.valor - c.teto)} acima da meta.</p></details></div>`;
 }
 function cartao(c){
-  const t = total(c.pecas), a = avalia(c.pecas), passou = !t.falta.length && t.valor > c.teto, ver = a.itens.filter(i => i.nivel === 'atencao' || i.nivel === 'info').length;
+  const t = total(c.pecas), a = avalia(c.pecas), bios = pendente(a) || a.itens.find(i => i.cond), passou = !t.falta.length && t.valor > c.teto, ver = a.itens.filter(i => i.nivel === 'atencao' || i.nivel === 'info').length;
   return `<article class="card pre" style="--c:${c.cor}" id="pc-${c.id}">
     <div class="pre-i"><div class="faixa"><h3>${esc(c.cat)}</h3><span class="nv" role="img" aria-label="Nível ${c.nivel} de 4">${[1, 2, 3, 4].map(n => `<i class="${n <= c.nivel ? 'on' : ''}"></i>`).join('')}</span></div>${foto(c.img, `Ilustração do PC ${c.cat}`, 'width="640" height="700" loading="lazy" decoding="async"')}<span class="alvo">${esc(c.resolucao.txt)}</span></div>
     <div class="pre-c"><p class="nota">${esc(c.pra)}</p>
@@ -32,10 +33,11 @@ function cartao(c){
     ${passou ? acimaDaMeta(c, t) : ''}
     <ul class="mini-l">${resumo(c.pecas).map(([k, n]) => `<li>${ic(k)}<span>${esc(n)}</span></li>`).join('')}</ul>
     <p class="est">${tag(a.geral, a.geral === 'atencao' ? `Compatível, com ${ver} ${ver > 1 ? 'avisos' : 'aviso'}` : NIVEL[a.geral])}</p>
+    ${bios ? `<p class="nota bios">${ic('atencao')}<span><b>Antes de comprar:</b> ${esc(bios.texto)}</span></p>` : ''}
     <details class="mais"><summary>Ver todas as peças e detalhes</summary>${listaPecas(c.pecas)}
       <dl><dt>Resolução indicada: ${esc(c.resolucao.txt)}</dt><dd>${esc(c.resolucao.base)} Meta de 60 FPS, estimativa do Meu PC Roda?, não é medição.</dd><dt>Por que estas peças</dt><dd><ul class="pts">${c.pontos.map(p => `<li>${esc(p)}</li>`).join('')}</ul></dd><dt>Próximo upgrade</dt><dd>${esc(c.evolui)}</dd></dl>
       ${c.opcoes.length ? `<p class="sub">Outras opções que avaliamos</p>${c.opcoes.map((o, i) => `<button class="b larga" data-a="opcao" data-id="${c.id}" data-n="${i}"><span>${esc(o.txt)}<small>${precoTxt(total({ ...c.pecas, ...o.pecas }))}${total({ ...c.pecas, ...o.pecas }).valor > c.teto ? ', acima da meta' : ''}</small></span></button>`).join('')}` : ''}
-      <p class="nota">Versão ${c.versao}, revisada em ${dia(c.revisao)}.${c.mudou ? ' O que mudou: ' + esc(c.mudou) : ''}</p></details>
+      <p class="nota">Lista revisada em ${dia(c.revisao)}.${c.mudou ? ' O que mudou: ' + esc(c.mudou) : ''}</p></details>
     <div class="acoes"><button class="b p" data-a="ver" data-id="${c.id}">Ver e personalizar</button><button class="b" data-a="cmp" data-id="${c.id}" aria-pressed="${CMP.has(c.id)}">Comparar</button>${botaoJogos('pc-jogos', `data-id="${c.id}"`)}</div></div></article>`;
 }
 // marcar dois PCs leva direto para a tela de comparação

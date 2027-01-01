@@ -1,8 +1,9 @@
 // Comparador: duas montagens nas mesmas condições, e a pergunta "vale gastar mais?". Só conta, sem tela.
-import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=4';
-import { avalia } from './compat.mjs?v=4';
-import { total, limpa, mesmasPecas } from './montagem.mjs?v=4';
-import { estima, jogos, bloqueio, homologacao } from './desempenho.mjs?v=4';
+import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=5';
+import { avalia } from './compat.mjs?v=5';
+import { total, limpa, mesmasPecas } from './montagem.mjs?v=5';
+import { estima, jogos, bloqueio, homologacao } from './desempenho.mjs?v=5';
+import { degraus } from './orcamento.mjs?v=5';
 const cent = v => Math.round(v * 100) / 100;
 export const MIN_JOGOS = 3; // ganho menor que isto, fora dos jogos escolhidos, não justifica gastar mais
 const NUM = [['cpu', 'nucleos', 'núcleos'], ['gpu', 'vram', 'GB de memória de vídeo'], ['ram', 'gb', 'GB de memória'], ['ssd', 'gb', 'de armazenamento'], ['psu', 'watts', 'W de fonte'], ['case', 'fans', 'ventoinhas no gabinete']];
@@ -16,9 +17,14 @@ export function compara(a0, b0, ids, meta){
   if (r.iguais) return { ...r, tipo: 'iguais' }; if (r.dif === null) return { ...r, tipo: 'sem_preco' };
   // "barata" e "cara" pelo preço; em empate, a comparação é só técnica
   const inv = r.dif < 0, bar = inv ? 'b' : 'a', car = inv ? 'a' : 'b', sobe = linhas.filter(l => l[car].ok && !l[bar].ok), desce = linhas.filter(l => l[bar].ok && !l[car].ok), selSobe = sobe.filter(l => ids.includes(l.id)), barOk = sel.length > 0 && sel.every(l => l[bar].ok), extra = Math.abs(r.dif), tec = beneficios(inv ? b : a, inv ? a : b);
-  const saldo = sobe.length - desce.length;
-  const tipo = extra < .01 ? 'mesmo_preco' : barOk ? 'economize' : selSobe.some(l => l[bar].cor !== 'cinza') ? 'vale' : selSobe.length ? 'duvida' : saldo >= MIN_JOGOS ? 'talvez' : 'nao_vale';
-  return { ...r, tipo, barata: bar, cara: car, extra, sobe, desce, selSobe, tec };
+  const saldo = sobe.length - desce.length, P = { vermelho: 0, amarelo: 1, verde: 2 }, anda = (l, s) => P[l[bar].cor] !== undefined && P[l[car].cor] !== undefined && (P[l[car].cor] - P[l[bar].cor]) * s > 0;
+  // quatro situações que não se confundem: atender jogo novo, melhorar sem chegar à meta, não mudar nada e não dar para afirmar
+  const perto = linhas.filter(l => anda(l, 1) && !l[car].ok), selPerto = perto.filter(l => ids.includes(l.id)), selPiora = sel.filter(l => anda(l, -1)), selIncerto = sel.filter(l => l[bar].cor !== l[car].cor && (l[bar].cor === 'cinza' || l[car].cor === 'cinza'));
+  const tipo = extra < .01 ? 'mesmo_preco' : barOk ? 'economize' : selSobe.some(l => l[bar].cor !== 'cinza') ? 'vale' : selPerto.length ? 'melhora' : selIncerto.length ? 'duvida' : saldo >= MIN_JOGOS ? 'talvez' : 'nao_vale';
+  const efeito = tipo === 'mesmo_preco' ? (selSobe.length || selPerto.length || selPiora.length ? 'muda' : selIncerto.length ? 'inconclusivo' : 'nada') : { economize: 'nada', vale: 'atende', melhora: 'melhora', duvida: 'inconclusivo', talvez: 'outros', nao_vale: 'nada' }[tipo];
+  // antes de gastar: a mais barata já atende os jogos escolhidos numa meta mais leve?
+  const leve = ['melhora', 'duvida', 'nao_vale', 'talvez'].includes(tipo) && sel.length ? degraus(meta).slice(1).find(x => sel.every(l => estima(inv ? b : a, l.id, x).ok)) || null : null;
+  return { ...r, tipo, efeito, barata: bar, cara: car, extra, sobe, desce, selSobe, selPerto, selPiora, selIncerto, perto, leve, tec };
 }
 // Melhor uso de um dinheiro a mais NESTE PC: só trocas que funcionam, sem perder núcleo, memória, espaço nem jogo que já atende.
 export function gastarMais(m0, extra, ids, meta){
