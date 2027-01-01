@@ -1,16 +1,16 @@
 // Pedaços de tela usados por todas as partes do Meu PC Ideal.
-import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=5';
-import { NIVEL } from './compat.mjs?v=5';
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=5';
-import { precoAtual, total } from './montagem.mjs?v=5';
-export const VERSAO_APP = 'V3.1';
+import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=6';
+import { NIVEL } from './compat.mjs?v=6';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=6';
+import { precoAtual, total } from './montagem.mjs?v=6';
+export const VERSAO_APP = 'V3.2';
 export const PASTA = '/previa/meu-pc-ideal/', BASE = location.origin + PASTA;
 export const $ = id => document.getElementById(id);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const R$ = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const reais = v => R$(v).replace(',00', '');
 export const dia = d => d.slice(0, 10).split('-').reverse().join('/');
-export const ATUAL = precoAtual(), QUANDO = `${dia(OFERTAS.em)} às ${OFERTAS.em.slice(11, 16).replace(':', 'h')}`;
+export const ATUAL = precoAtual(), quando = em => `${dia(em)} às ${em.slice(11, 16).replace(':', 'h')}`, QUANDO = OFERTAS.ate && OFERTAS.ate.slice(0, 10) !== OFERTAS.em.slice(0, 10) ? `${dia(OFERTAS.em)} e ${dia(OFERTAS.ate)}` : quando(OFERTAS.em);
 export const nomeSlot = k => SLOTS.find(s => s.k === k).nome;
 export const precoTxt = t => t.falta.length ? `${R$(t.valor)} + ${t.falta.length} sem preço` : R$(t.valor);
 const IC = {

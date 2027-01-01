@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Giro Hardware Database (prévia de conferência)</title>
+<meta name="description" content="Página de conferência da base técnica de peças do Giro PC Gamer.">
+<link rel="stylesheet" href="/previa/meu-pc-ideal/estilo.css?v=6">
+<style>
+main{padding-bottom:60px}h1{font-size:clamp(28px,4vw,42px);margin-top:28px}h2{font-size:22px;margin:36px 0 12px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}.nums .card{padding:16px}.nums b{display:block;font-size:34px;letter-spacing:-.03em}.nums span{color:var(--t2);font-size:14.5px}
+.rol{overflow-x:auto}.rol table{width:100%;border-collapse:collapse;font-size:15px;min-width:620px}.rol th,.rol td{padding:10px 14px;text-align:right;border-top:1px solid var(--bd);font-variant-numeric:tabular-nums}.rol th:first-child,.rol td:first-child{text-align:left}.rol thead th{border-top:0;color:var(--t2);font-weight:500}
+.mapa{display:grid;gap:10px}.mapa>div{display:grid;grid-template-columns:170px 1fr;gap:10px 16px;align-items:center}.mapa h3{font-size:15px;color:var(--t2);font-weight:500}.cx{display:flex;flex-wrap:wrap;gap:8px}.cx span{background:var(--c2);border:1px solid var(--bd);border-radius:10px;padding:9px 13px;font-size:14.5px}.cx .hoje{border-color:var(--ok)}.cx .prep{border-style:dashed}.seta{padding-left:186px;color:var(--t2);font-size:14px}
+.busca{display:grid;grid-template-columns:1fr 240px;gap:12px}.busca label{display:grid;gap:5px;font-size:14px;color:var(--t2)}.busca input,.busca select{color:var(--tx);font-size:16px}
+.fx{margin-top:12px;display:grid;gap:8px}.fx details{padding:0 14px}.fx dl{display:grid;grid-template-columns:200px 1fr;gap:6px 14px;padding-bottom:14px;font-size:14.5px}.fx dt{color:var(--t2)}.fx dd{overflow-wrap:anywhere}
+@media(max-width:700px){.nums{grid-template-columns:1fr 1fr}.busca,.mapa>div{grid-template-columns:1fr}.seta{padding-left:0}.fx dl{grid-template-columns:1fr;gap:2px}.fx dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Giro Hardware Database</h1>
+  <p class="lead">Página de conferência da base de peças. Ela não faz parte do site: serve para validar as fichas antes da migração.</p>
+  <div class="nums" id="nums"></div>
+  <h2>Quantas peças por categoria</h2>
+  <div class="card rol"><table><thead><tr><th scope="col">Categoria</th><th scope="col">Cadastradas</th><th scope="col">De mesa</th><th scope="col">De notebook</th><th scope="col">Com ficha oficial</th><th scope="col">Aptas para análise</th><th scope="col">Com oferta</th></tr></thead><tbody id="cats"></tbody></table></div>
+  <p class="nota" id="obs" style="margin-top:10px"></p>
+  <h2>Como as camadas se ligam</h2>
+  <div class="mapa">
+    <div><h3>Fontes</h3><p class="cx"><span>Cadastro do Meu PC Roda?</span><span>AMD</span><span>Intel</span><span>NVIDIA</span><span>Ficha do fabricante ou da loja</span></p></div><p class="seta">cada ficha guarda fonte, data e confiança</p>
+    <div><h3>Base técnica</h3><p class="cx"><span>Processadores</span><span>Placas de vídeo</span><span>Vídeo integrado</span><span>Placas-mãe</span><span>Memórias</span><span>SSDs</span><span>Fontes</span><span>Coolers</span><span>Gabinetes</span></p></div><p class="seta">ligadas só pelo id permanente</p>
+    <div><h3>Ao lado da base</h3><p class="cx"><span>Ofertas: loja, preço, estoque, kit, data</span><span>Desempenho: classe do motor</span><span class="prep">Medições próprias, vazio</span><span>Produtos validados</span></p></div><p class="seta">verde já usa a base na prévia, tracejado está só preparado</p>
+    <div><h3>Ferramentas</h3><p class="cx"><span class="hoje">Meu PC Ideal</span><span class="hoje">Home</span><span class="prep">Meu PC Roda?</span><span class="prep">Giro Benchmark</span></p></div>
+  </div>
+  <h2>Consultar uma peça</h2>
+  <div class="busca"><label>Nome da peça<input id="q" type="search" autocomplete="off" placeholder="Ex.: i5-10400F"></label><label>Categoria<select id="k"></select></label></div>
+  <p class="nota" id="n" role="status" style="margin-top:10px"></p><div class="fx" id="l"></div>
+</main>
+<script type="module">
+import * as G from './ghd.mjs?v=6';
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), t = G.totais(), dia = d => d.slice(0, 10).split('-').reverse().join('/');
+$('nums').innerHTML = [[t.soma.cadastrados, 'peças cadastradas'], [t.soma.ficha, 'com ficha oficial'], [t.soma.aptos, 'aptas para análise'], [t.soma.oferta, 'com oferta em estoque']].map(([n, x]) => `<div class="card"><b>${n}</b><span>${x}</span></div>`).join('');
+$('cats').innerHTML = Object.entries(t.categorias).map(([k, x]) => `<tr><th scope="row">${G.CATEGORIAS[k]}</th><td>${x.cadastrados}</td><td>${x.mesa}</td><td>${x.notebook || ''}</td><td>${x.ficha}</td><td>${x.aptos}</td><td>${x.oferta}</td></tr>`).join('');
+$('obs').textContent = `Placa de vídeo conta por chip: ${t.placasDeMarca} placas de marca do catálogo apontam para ${t.categorias.gpu.oferta} chips. Dos 323 processadores, 319 são os do Meu PC Roda?, 3 são só referência de requisito de jogo e 1, o Ryzen 5 5500F, está em homologação. São ${t.ofertas} ofertas, ${t.kits} delas em kit.`;
+$('k').innerHTML = '<option value="">Todas</option>' + Object.entries(G.CATEGORIAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+const CAMPO = { marca: 'Fabricante', uso: 'Uso', arq: 'Arquitetura', serie: 'Geração ou série', soquete: 'Soquete', nucleos: 'Núcleos', threads: 'Threads', base: 'Frequência base (GHz)', turbo: 'Frequência máxima (GHz)', l3: 'Cache L3 (MB)', tdp: 'TDP (W)', ctdp: 'TDP configurável (W)', pico: 'Limite de consumo (W)', igpu: 'Vídeo integrado', mem: 'Memória aceita', memMax: 'Memória máxima (GB)', pcie: 'PCIe', cooler: 'Cooler na caixa', vram: 'Memória de vídeo (GB)', memoria: 'Tipo de memória', watts: 'Consumo ou potência (W)', fonteW: 'Fonte recomendada (W)', recursos: 'Recursos', tgp: 'Faixa de potência (W)', chipset: 'Chipset', formato: 'Formato', slots: 'Slots de memória', ram_max: 'Memória máxima (GB)', ddr: 'Tipo de memória', gb: 'Capacidade (GB)', pentes: 'Pentes', mhz: 'Velocidade (MT/s)', tipo: 'Tipo', formatos: 'Aceita placa-mãe', gpu: 'Placa de vídeo até (mm)', altura: 'Altura (mm)', soquetes: 'Soquetes', placas: 'Placas de marca no catálogo', falta: 'Falta na ficha' };
+const val = v => v === false ? 'não' : v === true ? 'sim' : Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? Object.entries(v).map(([a, b]) => b ? `${a} até ${b}` : a).join(', ') : v;
+function ficha(r){
+  const d = G.desempenho(r.id), o = G.ofertas(r.id), p = G.validado(r.id), F = r.fontes.map(f => G.FONTES[f] ? `<a href="${esc(r.url && f !== 'roda' ? r.url : G.FONTES[f][1])}" target="_blank" rel="noopener">${esc(G.FONTES[f][0])}</a>` : r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(f)}</a>` : esc(f)).join(', ');
+  const l = [['Id permanente', esc(r.id)], ...Object.entries(CAMPO).filter(([k]) => r[k] !== undefined && r[k] !== null && r[k] !== '' && !(Array.isArray(r[k]) && !r[k].length)).map(([k, n]) => [n, esc(val(r[k]))]), ['Situação', `${G.SITUACAO[r.situacao]}, confiança ${r.confianca === 'media' ? 'média' : r.confianca}`], ['Fonte', F + (r.revisao ? `, revisada em ${dia(r.revisao)}` : '')], ...(d ? [['Desempenho', G.TIPOS[d.tipo]]] : []), ['Ofertas em estoque', o.length ? `${o.length}, a partir de ${Math.min(...o.filter(x => x.cobre.length === 1).map(x => x.preco), ...(o.every(x => x.cobre.length > 1) ? [Math.min(...o.map(x => x.preco))] : [])).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${o.every(x => x.cobre.length > 1) ? ' em kit' : ''}` : 'nenhuma consultada'], ...(p ? [['Produto validado', esc(p.nome)]] : [])];
+  return `<dl>${l.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+}
+function lista(){ const q = $('q').value.trim(), k = $('k').value, l = q || k ? G.procura(q, k) : []; $('n').textContent = q || k ? `${l.length} ${l.length === 1 ? 'peça' : 'peças'}${l.length > 40 ? ', mostrando 40' : ''}.` : 'Digite um nome ou escolha uma categoria.'; $('l').innerHTML = l.slice(0, 40).map(r => `<details class="card" ${l.length === 1 ? 'open' : ''}><summary>${esc(r.nome)} <span>${r.uso === 'notebook' ? 'notebook' : esc(G.CATEGORIAS[r.cat].toLowerCase())}</span></summary>${ficha(r)}</details>`).join(''); }
+$('q').addEventListener('input', lista); $('k').addEventListener('change', lista); $('q').value = new URLSearchParams(location.search).get('q') || ''; lista();
+</script>
+</body>
+</html>

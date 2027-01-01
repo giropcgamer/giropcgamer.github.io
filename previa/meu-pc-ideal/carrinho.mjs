@@ -1,10 +1,10 @@
 // Carrinho Inteligente: quanto custa esta montagem em cada loja e na melhor combinação entre elas. Só conta, sem tela.
 // Regras: produto exato, com estoque e preço consultado; quantidade e kit entram uma vez só; nada é estimado nem trocado. Comissão não entra na conta.
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=5';
-import { peca } from '../giro-hardware/catalogo.mjs?v=5';
-import { avalia } from './compat.mjs?v=5';
-import { cobre, aComprar } from './montagem.mjs?v=5';
-import { LOJAS } from './lojas.mjs?v=5';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=6';
+import { peca } from '../giro-hardware/catalogo.mjs?v=6';
+import { avalia } from './compat.mjs?v=6';
+import { cobre, aComprar } from './montagem.mjs?v=6';
+import { LOJAS } from './lojas.mjs?v=6';
 const soma = l => Math.round(l.reduce((s, x) => s + x.oferta.preco * 100, 0)) / 100;
 export function carrinho(m, itens = OFERTAS.itens){
   const ids = aComprar(m), n = ids.length, a = avalia(m);

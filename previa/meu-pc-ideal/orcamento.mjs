@@ -1,11 +1,11 @@
 // Fase 3: busca de PC pelo orçamento. Determinística: mesma entrada, mesmos preços, mesmo resultado. Sem sorteio e sem comissão.
 // Regras duras (nunca cedem): compatibilidade sem erro, montagem completa, todos os preços conhecidos e teto real.
 // Preferências (só ordenam): estimativa nos jogos escolhidos, economia, metas mais altas pelo dinheiro a mais.
-import { daCategoria, peca } from '../giro-hardware/catalogo.mjs?v=5';
-import { avalia, pendente } from './compat.mjs?v=5';
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=5';
-import { total, ofertasDe, orcValido } from './montagem.mjs?v=5';
-import { estima, mapeado, temMotor, jogos, homologacao } from './desempenho.mjs?v=5';
+import { daCategoria, peca } from '../giro-hardware/catalogo.mjs?v=6';
+import { avalia, pendente } from './compat.mjs?v=6';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=6';
+import { total, ofertasDe, orcValido } from './montagem.mjs?v=6';
+import { estima, mapeado, temMotor, jogos, homologacao } from './desempenho.mjs?v=6';
 
 export const PERFIS = {
   competitivos: { nome: 'Competitivos', curto: 'jogos competitivos', txt: 'Valorant, CS2, LoL e parecidos', jogos: ['valorant', 'cs2', 'lol', 'fortnite', 'r6'], meta: { res: 1080, q: 'medio', fps: 120 }, ssd: 240, nucleos: 4 },
@@ -113,8 +113,10 @@ export function alcance(c, ids, niveis){
   // antes de testar um degrau pesado, confere os mais leves que ele exige: se um deles falha, o pesado também falha (teste_v31 compara com a varredura completa)
   const q0 = niveis.some(x => x.q === 'baixo') ? 'baixo' : niveis[0].q, f0 = Math.min(...niveis.map(x => x.fps));
   const da = (id, x) => { const e = (q, fps) => estima(c.m, id, { res: x.res, q, fps }).ok; return e(q0, f0) && e(x.q, f0) && e(q0, x.fps) && e(x.q, x.fps); };
-  const por = ids.map(id => { const n = c.mapa ? niveis.find(x => da(id, x)) : null; return { id, meta: n ? { res: n.res, q: n.q, fps: n.fps } : null, d: n ? n.d : null }; }), ok = por.filter(x => x.meta);
-  return { por, n: ok.length, cheios: ok.filter(x => !x.d).length, d: ok.reduce((s, x) => s + x.d, 0) };
+  // sem nenhum ajuste que atenda por completo: até onde vai com a ressalva de um pente só (ver desempenho.mjs)
+  const um = c.mapa && peca(c.m.ram).pentes === 1, res = id => { const x = um && niveis.find(x => { const e = estima(c.m, id, x); return e.ok || e.pente; }); return x ? { res: x.res, q: x.q, fps: x.fps } : null; };
+  const por = ids.map(id => { const n = c.mapa ? niveis.find(x => da(id, x)) : null, p = n ? null : res(id); return { id, meta: n ? { res: n.res, q: n.q, fps: n.fps } : null, d: n ? n.d : null, ...(p ? { pente: p } : {}) }; }), ok = por.filter(x => x.meta);
+  return { por, pentes: por.filter(x => x.pente).length, n: ok.length, cheios: ok.filter(x => !x.d).length, d: ok.reduce((s, x) => s + x.d, 0) };
 }
 // mais jogos atendidos; depois, menos concessões; depois, menor preço
 const ordem = (a, b) => b.al.n - a.al.n || a.al.d - b.al.d || a.valor - b.valor;
@@ -148,7 +150,7 @@ export function busca(pedido){
   // mesmo PC em duas compras: primeiro um pente, depois o outro. Só quando o PC pronto é melhor que o que cabe hoje
   let etapas = null;
   const partes = caras.flatMap(c => { const r = peca(c.m.ram), v2 = c.m.gpu && r.metade && avulsa(r.metade); if (!v2) return []; const hoje = { ...c.m, ram: r.metade }, t = total(hoje); return t.falta.length || t.valor > teto || !avalia(hoje).pronta ? [] : [{ ...c, hoje, v1: t.valor, peca2: r.metade }]; });
-  const e1 = com(partes).filter(c => c.al.n > melhor.al.n && alcance({ m: c.hoje, mapa: mapeado(c.hoje) }, ids, nv).n).sort(ordem)[0];
+  const e1 = com(partes).filter(c => c.al.n > melhor.al.n && (h => h.n || h.pentes)(alcance({ m: c.hoje, mapa: mapeado(c.hoje) }, ids, nv))).sort(ordem)[0];
   if (e1){ const { hoje, v1, ...c } = e1, h = { m: hoje, mapa: mapeado(hoje) }; etapas = { ...comMeta(c), hoje: { ...h, valor: v1, al: alcance(h, ids, nv) }, depois: cent(c.valor - v1) }; }
   const minimo = unicas(todos).find(c => atende(c, ids, meta)) || null, passa = c => c && { ...comMeta(c.al ? c : { ...c, al: alcance(c, ids, nv) }), falta: cent(c.valor - teto) };
   return { ...base, tipo: 'fora', opcoes: [], melhor, economica: eco ? comMeta(eco) : null, etapas, acima: passa(ate) || null, minimo: passa(minimo), falta: minimo ? cent(minimo.valor - teto) : null };
@@ -156,8 +158,14 @@ export function busca(pedido){
 // Concessões agrupadas por ajuste, na ordem do pedido: [{ meta, d, jogos: [nomes] }], e por último os que não atendem nem no mínimo.
 export function concessoes(al){
   const nome = id => (jogos().find(j => j.id === id) || { nome: id }).nome, g = new Map();
-  for (const x of al.por){ const k = x.meta ? metaTxt(x.meta) : ''; if (!g.has(k)) g.set(k, { txt: k, meta: x.meta, d: x.d, jogos: [] }); g.get(k).jogos.push(nome(x.id)); }
+  for (const x of al.por){ const k = x.meta ? metaTxt(x.meta) : x.pente ? '1:' + metaTxt(x.pente) : ''; if (!g.has(k)) g.set(k, { txt: x.pente && !x.meta ? metaTxt(x.pente) : k, meta: x.meta, pente: x.pente || null, d: x.meta ? x.d : x.pente ? 1e8 : null, jogos: [] }); g.get(k).jogos.push(nome(x.id)); }
   return [...g.values()].sort((a, b) => (a.d ?? 1e9) - (b.d ?? 1e9));
+}
+// Limites da primeira compra (um pente), jogo a jogo, na meta que a pessoa pediu. Os motivos são os do motor, sem reescrever o resultado.
+export function limites(m, ids, meta){
+  const nome = id => (jogos().find(j => j.id === id) || { nome: id }).nome, g = new Map();
+  for (const id of ids) for (const i of estima(m, id, meta).motivos) if (i.peca === 'ram' && i.txt){ if (!g.has(i.txt)) g.set(i.txt, []); g.get(i.txt).push(nome(id)); }
+  return [...g].map(([txt, jogos]) => ({ txt, jogos }));
 }
 // ---------- textos ----------
 export function justifica(o, pedido){

@@ -1,10 +1,10 @@
 // Seção "Onde comprar seu PC?" e a lista de compra por loja.
-import { peca } from '../giro-hardware/catalogo.mjs?v=5';
-import { carrinho, chaveItem, compradas, marcaCompra, nomes } from './carrinho.mjs?v=5';
-import { LOJAS, linkOferta } from './lojas.mjs?v=5';
-import { avalia, pendente } from './compat.mjs?v=5';
-import { evento } from './eventos.mjs?v=5';
-import { $, esc, R$, ATUAL, QUANDO, ic, abreCaixa, nomeSlot, fala } from './comum.mjs?v=5';
+import { peca } from '../giro-hardware/catalogo.mjs?v=6';
+import { carrinho, chaveItem, compradas, marcaCompra, nomes } from './carrinho.mjs?v=6';
+import { LOJAS, linkOferta } from './lojas.mjs?v=6';
+import { avalia, pendente } from './compat.mjs?v=6';
+import { evento } from './eventos.mjs?v=6';
+import { $, esc, R$, ATUAL, QUANDO, ic, abreCaixa, nomeSlot, fala } from './comum.mjs?v=6';
 const na = k => (k === 'ml' ? 'no ' : 'na ') + LOJAS[k].nome;
 const frete = c => c.freteTotal === null ? 'Valor sem frete' : `Frete: ${R$(c.freteTotal)}`;
 let C = null, M = null, MODO = null, PEND = null, ACEITO = false, DE = '';
