@@ -1,11 +1,11 @@
 // Desempenho nos jogos dentro da montagem: três jogos sempre à vista (leve, médio e pesado) e a lista completa.
 // A classificação leve, médio e pesado é a oficial do catálogo de jogos do Meu PC Roda?.
-import { peca } from '../giro-hardware/catalogo.mjs?v=4';
-import { estima, jogos, jogo, temMotor, versaoMotor, bloqueio, homologacao, CONF } from './desempenho.mjs?v=4';
-import { RES, QUAL, FPS, metaTxt } from './orcamento.mjs?v=4';
-import { podeTestar } from './montagem.mjs?v=4';
-import { evento } from './eventos.mjs?v=4';
-import { $, esc, ic, abreCaixa } from './comum.mjs?v=4';
+import { peca } from '../giro-hardware/catalogo.mjs?v=5';
+import { estima, jogos, jogo, temMotor, versaoMotor, bloqueio, homologacao, CONF } from './desempenho.mjs?v=5';
+import { RES, QUAL, FPS, metaTxt } from './orcamento.mjs?v=5';
+import { podeTestar } from './montagem.mjs?v=5';
+import { evento } from './eventos.mjs?v=5';
+import { $, esc, ic, abreCaixa } from './comum.mjs?v=5';
 export const PESOS = [['leve', 'leve', 'Jogos leves'], ['moderado', 'médio', 'Jogos médios'], ['pesado', 'pesado', 'Jogos pesados']];
 export const COR = { verde: ['Atende', 'ok'], amarelo: ['Quase lá', 'atencao'], vermelho: ['Não atende', 'erro'], cinza: ['Inconclusivo', 'info'] };
 const PECA = { cpu: 'Processador', gpu: 'Placa de vídeo', ram: 'Memória', vram: 'Memória de vídeo', storage: 'Armazenamento', channel: 'Memória' };
@@ -15,7 +15,7 @@ const sigla = n => { const l = n.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filt
 export const resTxt = r => r === 2160 ? '4K' : r + 'p';
 export const controles = (pre, meta) => { const s = (k, rot, l) => `<label class="campo">${rot}<select data-m="${k}" data-onde="${pre}">${l.map(([v, t]) => `<option value="${v}" ${String(meta[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`; return `<div class="ctl">${s('res', 'Resolução', RES.map(r => [r, resTxt(r)]))}${s('q', 'Qualidade', Object.entries(QUAL))}${s('fps', 'Meta', FPS.map(f => [f, f + ' FPS']))}</div>`; };
 export const leMeta = (meta, x) => ({ ...meta, [x.dataset.m]: x.dataset.m === 'q' ? x.value : +x.value });
-const frase = (e, meta) => e.cor === 'cinza' ? e.motivos[0] ? e.motivos[0].txt : 'Fica bem na divisa desta meta. Não quer dizer que não roda: só testando no jogo.' : e.limite && e.limite < meta.fps ? (e.ok ? `Chega a ${e.limite} FPS, limite do próprio jogo.` : `O jogo vai só até ${e.limite} FPS. ${porque(e)}`) : e.cor === 'verde' ? 'As peças parecem suficientes para esta meta.' : porque(e);
+const frase = (e, meta) => e.cor === 'cinza' ? e.motivos[0] ? e.motivos[0].txt : 'Na divisa do que o jogo pede nesta meta: sem folga para afirmar que atende. Só testando.' : e.limite && e.limite < meta.fps ? (e.ok ? `Chega a ${e.limite} FPS, limite do próprio jogo.` : `O jogo vai só até ${e.limite} FPS. ${porque(e)}`) : e.cor === 'verde' ? 'As peças parecem suficientes para esta meta.' : porque(e);
 const porque = e => e.motivos.length ? `O que segura: ${[...new Set(e.motivos.map(i => (PECA[i.peca] || i.peca).toLowerCase()))].join(' e ')}.` : '';
 const conf = e => e.conf ? `Confiança ${CONF[e.conf]}` : 'Sem confiança suficiente';
 export function desenhaPainel(m){
@@ -35,7 +35,7 @@ function corpo(m){
   return `${controles('todos', J.meta)}<p class="placar" role="status"><b>${n.verde} de ${l.length}</b> jogos atendem à meta de ${metaTxt(J.meta)}.</p>
   <ul class="leg">${ordem.map(k => `<li>${marca(k)} <b>${n[k]}</b></li>`).join('')}</ul>
   <div class="colunas">${PESOS.map(([p, , tit]) => { const d = l.filter(x => x.peso === p).sort((a, b) => ordem.indexOf(a.e.cor) - ordem.indexOf(b.e.cor) || a.nome.localeCompare(b.nome)); return `<section><h3>${tit} <span>${d.filter(x => x.e.ok).length} de ${d.length}</span></h3>${d.map(x => `<details class="jg" data-g="${x.id}" ${abertos.has(x.id) ? 'open' : ''}><summary><span class="nm">${esc(x.nome)}</span>${marca(x.e.cor)}</summary><div><p>${esc(frase(x.e, J.meta))}</p>${x.e.motivos.filter(i => i.peca).map(i => `<p>${esc(PECA[i.peca] || i.peca)}: ${esc(i.txt)}</p>`).join('')}<p>${conf(x.e)}.${x.e.sensivel ? ' A resposta pode mudar quando o processador tiver mais testes.' : ''}</p><p>Condições: ${metaTxt(J.meta)}, ${peca(m.ram).gb} GB de memória, resolução nativa, sem geração de quadros.</p></div></details>`).join('')}</section>`; }).join('')}</div>
-  <p class="nota">Inconclusivo não quer dizer que não roda: quer dizer que não dá para afirmar sem testar. Motor do Meu PC Roda? ${esc(versaoMotor())}, com ${esc(c.nome)} e ${esc(g ? g.nome : 'vídeo integrado')}. É estimativa, não medição.${h ? ' ' + esc(h.aviso) : ''}</p>`;
+  <p class="nota">Inconclusivo fica entre "Não atende" e "Atende": a peça está na divisa da meta, e não dá para afirmar sem testar. Por isso, baixar a qualidade pode levar um jogo de "Não atende" para "Inconclusivo": é melhora, não piora. Motor do Meu PC Roda? ${esc(versaoMotor())}, com ${esc(c.nome)} e ${esc(g ? g.nome : 'vídeo integrado')}. É estimativa, não medição.${h ? ' ' + esc(h.aviso) : ''}</p>`;
 }
 export function abreTodos(m){ if (bloqueio(m)) return; abertos.clear(); evento('all_games_viewed', { res: J.meta.res, q: J.meta.q, fps: J.meta.fps }); abreCaixa('Desempenho em todos os jogos', `<div id="todos">${corpo(m)}</div>`, 'larga'); }
 export const redesenhaTodos = m => { const x = $('todos'); if (x) x.innerHTML = corpo(m); };

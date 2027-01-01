@@ -1,11 +1,11 @@
 // Giro Hardware: catálogo único de peças, para o Meu PC Ideal hoje e outras ferramentas do site depois.
 // Camadas separadas, ligadas só pelo id: especificacoes, compatibilidade, desempenho e ofertas. Peça nova = uma linha em cada camada que se aplica.
-import { ESPEC } from './especificacoes.mjs?v=4';
-import { COMPAT, SUPORTE } from './compatibilidade.mjs?v=4';
-import { DESEMPENHO, ORIGEM } from './desempenho.mjs?v=4';
-import { OFERTAS } from './ofertas.mjs?v=4';
+import { ESPEC } from './especificacoes.mjs?v=5';
+import { COMPAT, SUPORTE } from './compatibilidade.mjs?v=5';
+import { DESEMPENHO, ORIGEM } from './desempenho.mjs?v=5';
+import { OFERTAS } from './ofertas.mjs?v=5';
 export { SUPORTE };
-export const VERSAO = '2026-12-31.4';
+export const VERSAO = '2026-12-31.5';
 export const SLOTS = [
   { k: 'cpu', nome: 'Processador' }, { k: 'mobo', nome: 'Placa-mãe' }, { k: 'cooler', nome: 'Cooler' }, { k: 'ram', nome: 'Memória' },
   { k: 'gpu', nome: 'Placa de vídeo' }, { k: 'ssd', nome: 'SSD' }, { k: 'psu', nome: 'Fonte' }, { k: 'case', nome: 'Gabinete' }

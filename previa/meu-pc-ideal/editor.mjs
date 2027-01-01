@@ -1,16 +1,16 @@
 // Editor: lista de peças, imagem ilustrativa e resumo.
-import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=4';
-import { avalia, consumo, obrigatorios, NIVEL } from './compat.mjs?v=4';
-import { corrige } from './alternativas.mjs?v=4';
-import { limpa, total, ofertasDe, linkDe, salvas, grava, listaTexto, mesmasPecas, orcValido } from './montagem.mjs?v=4';
-import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=4';
-import { lojasDe, linkOferta, LOJAS } from './lojas.mjs?v=4';
-import { evento, zera } from './eventos.mjs?v=4';
-import { config } from './inicio.mjs?v=4';
-import { $, esc, R$, dia, ATUAL, QUANDO, BASE, nomeSlot, precoTxt, ic, tag, precoDe, nomePeca, fala, copia, abreCaixa, fechaCaixa } from './comum.mjs?v=4';
-import { desenha } from './visual.mjs?v=4';
-import { desenhaPainel, redesenhaTodos, abreTodos, leMeta, J } from './painel.mjs?v=4';
-import { desenhaCarrinho, observa } from './carrinho-tela.mjs?v=4';
+import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=5';
+import { avalia, consumo, obrigatorios, pendente, NIVEL } from './compat.mjs?v=5';
+import { corrige } from './alternativas.mjs?v=5';
+import { limpa, total, ofertasDe, linkDe, salvas, grava, listaTexto, mesmasPecas, orcValido } from './montagem.mjs?v=5';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=5';
+import { lojasDe, linkOferta, LOJAS } from './lojas.mjs?v=5';
+import { evento, zera } from './eventos.mjs?v=5';
+import { config } from './inicio.mjs?v=5';
+import { $, esc, R$, dia, ATUAL, QUANDO, BASE, nomeSlot, VERSAO_APP, precoTxt, ic, tag, precoDe, nomePeca, fala, copia, abreCaixa, fechaCaixa } from './comum.mjs?v=5';
+import { desenha } from './visual.mjs?v=5';
+import { desenhaPainel, redesenhaTodos, abreTodos, leMeta, J } from './painel.mjs?v=5';
+import { desenhaCarrinho, observa } from './carrinho-tela.mjs?v=5';
 const E = { m: limpa({}), preset: null, revisao: null, nome: 'Minha montagem', id: null, orc: null, aviso: '', novaVersao: null, novo: null, saidas: [], visual: null, detalhes: {} };
 const F = { k: null, busca: '', marca: '', max: '', so: false, ordem: 'preco', extra: '' };
 export const estado = E;
@@ -27,11 +27,12 @@ const texto = () => listaTexto(E.m, { link: linkAtual(), orc: E.orc });
 // ---------- compatibilidade ----------
 const nomeTema = i => i.tema === i.grupo ? i.grupo : `${i.grupo}: ${i.tema.toLowerCase().replace('bios', 'BIOS').replace('sata', 'SATA')}`;
 const item = i => `<li class="i-${i.nivel}">${ic(i.nivel)}<div><b>${esc(nomeTema(i))}</b><span class="so-leitor"> (${NIVEL[i.nivel]})</span> ${esc(i.texto)}${i.url ? ` <a href="${esc(i.url)}" target="_blank" rel="noopener">Fonte</a>` : ''}</div></li>`;
+const ESTADO = { resolvida: ['Incompatibilidade resolvida', 'ok'], a_confirmar: ['Encaixa, mas a compatibilidade ainda não está confirmada', 'info'], parcial: ['Resolve só uma parte', 'atencao'] };
 // cada botão aplica uma troca já conferida pelo motor de compatibilidade
 function saidas(){
   E.saidas = corrige(E.m);
   if (!E.saidas.length) return '<p class="nota">Não achamos uma troca que resolva com as peças do catálogo.</p>';
-  return `<div class="saidas"><h3>Como resolver</h3>${E.saidas.map((x, i) => `<button class="b larga" data-a="corrige" data-id="${i}"><span>${x.trocas.map(([k, id]) => `Trocar ${nomeSlot(k).toLowerCase()} por <b>${esc(peca(id).nome)}</b>`).join('<br>')}<small>${Math.abs(x.dif) < .01 ? 'Mesmo total' : `${x.dif > 0 ? '+' : '-'} ${R$(Math.abs(x.dif))} no total`}. ${x.resta.length ? `Ainda sobra: ${esc(x.resta.join(', ').toLowerCase())}.` : 'Resolve todas as incompatibilidades.'}${x.confira.length ? ` Depois, confira: ${esc(x.confira.join(', '))}.` : ''}</small></span></button>`).join('')}</div>`;
+  return `<div class="saidas"><h3>Como resolver</h3>${E.saidas.map((x, i) => `<button class="b larga" data-a="corrige" data-id="${i}"><span>${x.trocas.map(([k, id]) => `Trocar ${nomeSlot(k).toLowerCase()} por <b>${esc(peca(id).nome)}</b>`).join('<br>')}<small>${Math.abs(x.dif) < .01 ? 'Mesmo total' : `${x.dif > 0 ? '+' : '-'} ${R$(Math.abs(x.dif))} no total`}. ${x.resta.length ? `Ainda sobra: ${esc(x.resta.join(', ').toLowerCase())}.` : ''}${x.confira.length ? ` Depois, confira: ${esc(x.confira.join(', '))}.` : ''}</small><span class="estado e-${x.estado}">${ic(ESTADO[x.estado][1])}${ESTADO[x.estado][0]}</span>${x.semConfirmar.map(c => `<small>${esc(c.tema)}: ${esc(c.texto)}</small>`).join('')}</span></button>`).join('')}</div>`;
 }
 function compatibilidade(a){
   if (!a.itens.length) return '';
@@ -53,8 +54,8 @@ export function desenhaEditor(){
   if (erro) evento('compatibility_warning', { temas: a.itens.filter(i => i.nivel === 'erro').map(i => i.tema).join() }, SLOTS.map(s => M[s.k]).join());
   if (pronta) evento('build_completed', { preset: pre ? pre.preset : null }, SLOTS.map(s => M[s.k]).join());
   const y = scrollY, sum = document.querySelector('.resumo'), ys = sum ? sum.scrollTop : 0;
-  $('editor').innerHTML = `<div class="ed-h"><button class="b mini" data-a="volta">${ic('seta')}Início</button><div><h1 tabindex="-1">${esc(pre ? 'PC ' + pre.c.cat : E.nome)}</h1>${pre ? `<p class="nota">Versão ${pre.revisao}${pre.revisao === pre.c.versao ? `, revisada em ${dia(pre.c.revisao)}` : ', anterior'}</p>` : ''}</div></div>
-  ${E.novaVersao ? `<div class="aviso2"><p>Você abriu a versão ${E.revisao} deste PC. Mantivemos as peças dela. ${esc(config(E.preset).mudou || '')}</p><button class="b mini" data-a="nova-versao">Ver a versão atual</button></div>` : ''}${E.aviso ? `<p class="aviso2">${esc(E.aviso)}</p>` : ''}
+  $('editor').innerHTML = `<div class="ed-h"><button class="b mini" data-a="volta">${ic('seta')}Início</button><div><h1 tabindex="-1">${esc(pre ? 'PC ' + pre.c.cat : E.nome)}</h1>${pre ? `<p class="nota">${VERSAO_APP} · Lista ${pre.revisao === pre.c.versao ? `revisada em ${dia(pre.c.revisao)}` : `anterior (nº ${pre.revisao})`}</p>` : ''}</div></div>
+  ${E.novaVersao ? `<div class="aviso2"><p>Você abriu uma lista anterior (nº ${E.revisao}) deste PC. Mantivemos as peças dela. ${esc(config(E.preset).mudou || '')}</p><button class="b mini" data-a="nova-versao">Ver a versão atual</button></div>` : ''}${E.aviso ? `<p class="aviso2">${esc(E.aviso)}</p>` : ''}
   <div class="ed"><section class="slots" aria-label="Peças">${SLOTS.map(s => {
     const p = peca(M[s.k]), v = precoDe(s.k, M, t), nome = nomePeca(s.k, M), x = p && ruim.has(s.k), igpu = !p && nome;
     return `<div class="card slot${x ? ' ruim' : ''}${E.novo === s.k ? ' novo' : ''}${!p && !igpu ? ' vago' : ''}" id="s-${s.k}"><i>${ic(s.k)}</i><div class="s-n"><small>${s.nome}</small><b>${esc(nome || 'Nada escolhido')}</b>${x ? '<span class="nao">Não combina com outra peça</span>' : ''}</div>
@@ -68,7 +69,8 @@ export function desenhaEditor(){
     <div class="kv"><div><span>Peças</span><b>${n} de ${total_}</b></div><div><label for="orc">Orçamento (R$)</label><input id="orc" type="text" inputmode="decimal" autocomplete="off" value="${E.orc || ''}" placeholder="opcional"></div><div id="sobra">${sobra()}</div><div><span>Consumo no pior caso</span><b>${w ? 'cerca de ' + w + ' W' : 'falta o processador'}</b></div></div>
     <div class="est" aria-live="polite">${tag(st, rot)}</div>
     ${falta ? `<p class="nota">Falta escolher: ${a.faltam.map(k => nomeSlot(k).toLowerCase().replace('ssd', 'SSD')).join(', ')}.</p>` : ''}${t.falta.length ? `<p class="nota">Sem preço confirmado: ${t.falta.map(i => esc(peca(i).nome)).join(', ')}. O total está incompleto.</p>` : ''}
-    <p class="veredito ${pronta ? '' : 'nao'}">${pronta ? (a.geral === 'ok' ? 'Lista completa.' : 'Lista completa. Confira os avisos antes de comprar.') : 'Ainda não compre esta lista.'}</p>
+    <p class="veredito ${pronta && !pendente(a) ? '' : 'nao'}">${pronta ? (pendente(a) ? 'Lista completa, mas não compre antes de cumprir a condição abaixo.' : a.geral === 'ok' ? 'Lista completa.' : 'Lista completa. Confira os avisos antes de comprar.') : 'Ainda não compre esta lista.'}</p>
+    ${!erro && pendente(a) ? `<div class="condicao">${ic('atencao')}<p><b>Condição para comprar</b> ${esc(pendente(a).texto)}${pendente(a).url ? ` <a href="${esc(pendente(a).url)}" target="_blank" rel="noopener">Fonte</a>` : ''}</p></div>` : ''}
     ${a.pronta ? '<button class="b p grande" data-a="onde">Ver onde comprar</button>' : ''}
     ${compatibilidade(a)}
     <div class="acoes sec"><button class="b" data-a="salva">${E.id ? 'Salvar mudanças' : 'Salvar'}</button><button class="b" data-a="link">Copiar link</button><button class="b" data-a="lista">Copiar lista</button><button class="b" data-a="zap">WhatsApp</button><button class="b" data-a="cmp-esta">Comparar este PC</button></div>

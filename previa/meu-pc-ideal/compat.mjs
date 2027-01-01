@@ -1,14 +1,14 @@
 // Motor de compatibilidade (Fase 2). Separado do desempenho e do preço: aqui não há FPS nem R$.
 // Níveis: ok | atencao | erro | info (falta dado) | nota (bom saber; não muda o resultado). Sem dado, nunca sai "ok".
 // Cada regra devolve itens { nivel, grupo, tema, texto, url, pecas }. "pecas" são os encaixes envolvidos: é neles que procuramos alternativas.
-import { SUPORTE, SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=4';
+import { SUPORTE, SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=5';
 const ORDEM = { erro: 4, info: 3, atencao: 2, ok: 1, nota: 0 };
 export const NIVEL = { ok: 'Compatível', atencao: 'Atenção', erro: 'Incompatível', info: 'Informação insuficiente', nota: 'Bom saber' };
 export const FOLGA = 1.25, RESTO_W = 60, RAD_MM = 55; // folga da fonte; placa-mãe, memória, SSD e ventoinhas; radiador + ventoinha
 // pior caso de referência: limite do processador + consumo da placa de vídeo + resto. É estimativa, não medição.
 export function consumo(m){ const c = peca(m.cpu), g = peca(m.gpu); return c ? c.pico + (g ? g.watts : 0) + RESTO_W : null; }
 export const obrigatorios = m => SLOTS.map(s => s.k).filter(k => k !== 'gpu' || !(peca(m.cpu) || {}).igpu);
-const n = v => Number(v), it = (nivel, grupo, tema, texto, pecas, url) => ({ nivel, grupo, tema, texto, pecas, url });
+const n = v => Number(v), cond = (i, tipo) => ({ ...i, cond: tipo }), it = (nivel, grupo, tema, texto, pecas, url) => ({ nivel, grupo, tema, texto, pecas, url });
 
 function processador({ cpu, mobo, gpu }){
   const G = 'Processador', T = 'Processador e placa-mãe', r = [];
@@ -18,10 +18,12 @@ function processador({ cpu, mobo, gpu }){
     else if (s && s.ok === false) r.push(it('erro', G, T, s.nota, P, s.url));
     else if (mobo.cpu_w && cpu.tdp > mobo.cpu_w) r.push(it('erro', G, T, `A placa alimenta processadores de até ${mobo.cpu_w} W e este é de ${cpu.tdp} W.`, P));
     else if (!s || s.ok !== true) r.push(it('info', G, T, `O encaixe é o mesmo (${cpu.soquete}, chipset ${mobo.chipset}), mas não achamos este processador numa lista oficial desta placa. Só o encaixe não garante.`, P));
+    else if (s.bios === null && cpu.tdp > 65) r.push(it('info', G, T, `${s.nota} Também não diz até quantos watts a placa alimenta, e este processador é de ${cpu.tdp} W: falta confirmar.`, P, s.url));
     else if (s.bios === 'all') r.push(it('ok', G, T, 'Está na lista oficial da placa, em qualquer versão de BIOS.', P, s.url));
-    else if (s.atualiza) r.push(it('atencao', G, 'BIOS da placa-mãe', `${s.nota} Para atualizar, pode ser preciso outro processador: peça à loja a placa já atualizada.`, P, s.url));
-    else r.push(it('atencao', G, 'BIOS da placa-mãe', s.bios ? `O processador está na lista oficial, a partir da BIOS ${s.bios}. Peça à loja que confirme a versão antes do envio.` : `${s.nota} Peça à loja que confirme.`, P, s.url));
+    else if (s.atualiza) r.push(cond(it('atencao', G, 'BIOS da placa-mãe', `${s.nota} Sem ela, o PC não liga, e para atualizar pode ser preciso outro processador. Só compre se a loja confirmar, por escrito, que a placa sai com a BIOS atualizada.`, P, s.url), 'atualiza'));
+    else r.push(cond(it('atencao', G, 'BIOS da placa-mãe', s.bios ? `O processador está na lista oficial, a partir da BIOS ${s.bios}. Com versão anterior, o PC pode não ligar: peça à loja que confirme antes do envio.${mobo.flashback ? ' Esta placa também atualiza a BIOS por um botão, sem processador.' : ''}` : `${s.nota} Peça à loja que confirme.`, P, s.url), 'versao'));
   }
+  if (cpu && mobo && cpu.soquete === mobo.soquete && !mobo.cpu_w && cpu.pico >= 150) r.push(it('atencao', G, 'Energia do processador', `O processador vai até ${cpu.pico} W e o fabricante não informa quantos watts esta placa ${mobo.chipset} sustenta em carga longa. Confirme antes de comprar.`, ['mobo', 'cpu']));
   if (cpu && !gpu) r.push(cpu.igpu ? it('ok', G, 'Vídeo', `A imagem sai pelo vídeo integrado (${cpu.igpu}).`, ['cpu']) : it('info', G, 'Vídeo', `O ${cpu.nome} não tem vídeo integrado: falta escolher a placa de vídeo, senão o PC não dá imagem.`, ['gpu', 'cpu']));
   return r;
 }
@@ -58,7 +60,8 @@ function video({ mobo, gpu, gab, psu, cooler }){
     const T = 'Cabo de energia', P = ['psu', 'gpu'], q = gpu.conector === '16' || gpu.conector === '8+8' ? 2 : gpu.conector === 'nenhum' ? 0 : 1;
     if (!q) r.push(it('ok', G, T, 'A placa não precisa de cabo: a energia vem do slot.', ['gpu']));
     else if (psu.pcie === null) r.push(it('info', G, T, 'A ficha da fonte não diz quantos conectores de vídeo ela traz.', P));
-    else if (psu.pcie < q) r.push(it('erro', G, T, `A placa pede ${gpu.conector === '8+8' ? 'dois conectores de 8 pinos' : q === 2 ? 'um conector de 16 pinos, ou dois de 8 com adaptador' : 'um conector de 8 pinos'}, e a fonte tem ${psu.pcie || 'nenhum'}.`, P));
+    else if (psu.pcie < q && !(gpu.conector === '16' && psu.p16)) r.push(it('erro', G, T, `A placa pede ${gpu.conector === '8+8' ? 'dois conectores de 8 pinos' : q === 2 ? 'um conector de 16 pinos, ou dois de 8 com adaptador' : 'um conector de 8 pinos'}, e a fonte tem ${psu.pcie || 'nenhum'}.`, P));
+    else if (gpu.conector === '16' && psu.p16) r.push(it('ok', G, T, 'A placa usa conector de 16 pinos e a fonte tem esse cabo. Empurre até o fim.', P));
     else r.push(q === 2 && gpu.conector !== '8+8' ? it('atencao', G, T, 'A placa usa conector de 16 pinos. Nesta fonte, só com adaptador para dois de 8: confirme se ele vem na caixa e empurre o conector até o fim.', P) : it('ok', G, T, `A fonte tem ${psu.pcie} conector${psu.pcie > 1 ? 'es' : ''} de 6+2 pinos e a placa usa ${q === 2 ? 'dois' : 'um'}.`, P));
   }
   return r;
@@ -119,3 +122,5 @@ export function avalia(m){
   const geral = vale.length ? vale[0].nivel : 'info';
   return { itens, geral, faltam, pronta: !faltam.length && geral !== 'erro' };
 }
+// O que ainda falta confirmar para a compra ser segura: BIOS que precisa ser atualizada, ou processador que o fabricante da placa não confirma.
+export const pendente = a => a.itens.find(i => i.cond === 'atualiza') || a.itens.find(i => i.nivel === 'info' && i.tema === 'Processador e placa-mãe') || null;

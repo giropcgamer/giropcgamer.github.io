@@ -2,7 +2,7 @@
 // preco = valor da linha inteira (já multiplicado por qtd), à vista no Pix, produto novo vendido pela própria loja. "em" vale para todas as linhas; outra loja pode trazer "em" próprio.
 // pagamento e frete: "pix" e null (não consultado). disp = tinha estoque na consulta. Loja sem consulta autorizada não entra aqui.
 export const OFERTAS = {
- "em": "2026-12-31T21:49-03:00",
+ "em": "2026-12-31T23:42-03:00",
  "validadeDias": 3,
  "itens": [
   {
@@ -879,6 +879,484 @@ export const OFERTAS = {
    "condicao": "novo",
    "garantia": null,
    "anuncio": "Placa-Mãe MSI B550M-A PRO + Processador AMD Ryzen 7 5700X + Water Cooler MACH1 Logic, RGB, 240mm"
+  },
+  {
+   "loja": "kabum",
+   "cod": "937012",
+   "cobre": [
+    "cpu-ryzen-5-5600xt"
+   ],
+   "qtd": 1,
+   "preco": 1299.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "3 anos",
+   "anuncio": "Processador AMD Ryzen 5 5600XT, 3.7GHz (4.7GHz Max Turbo), Cache 32MB, 6 Núcleos, 12 Threads, AM4, Sem Vídeo I"
+  },
+  {
+   "loja": "kabum",
+   "cod": "1070046",
+   "cobre": [
+    "cpu-ryzen-7-5800xt"
+   ],
+   "qtd": 1,
+   "preco": 1859.25,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": null,
+   "anuncio": "Processador AMD Ryzen 7 5800XT, 3.8 GHz (4.8 GHz Max Turbo), Cache 32MB, 8 Núcleos, 16 Threads, AM4, Sem Vídeo"
+  },
+  {
+   "loja": "kabum",
+   "cod": "283719",
+   "cobre": [
+    "cpu-core-i3-12100f"
+   ],
+   "qtd": 1,
+   "preco": 499.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-12-31",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "3 anos",
+   "anuncio": "Processador Intel Core i3-12100F, 3.3GHz (4.3GHz Max Turbo), Cache 12MB, 4 Núcleos, 8 Threads, LGA 1700, Sem V"
+  },
+  {
+   "loja": "kabum",
+   "cod": "283713",
+   "cobre": [
+    "cpu-core-i5-12400"
+   ],
+   "qtd": 1,
+   "preco": 999.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-18",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "3 anos",
+   "anuncio": "Processador Intel Core i5-12400, 2.5GHz (4.4GHz Max Turbo), Cache 18MB, 6 Núcleos, 12 Threads, LGA 1700, Com V"
+  },
+  {
+   "loja": "kabum",
+   "cod": "241047",
+   "cobre": [
+    "cpu-core-i5-12600kf"
+   ],
+   "qtd": 1,
+   "preco": 979.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-18",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "Processador Intel Core i5-12600KF, 3.7GHz (4.9Ghz Max Turbo), Cache 20MB, 10 Núcleos, 16 Threads, LGA 1700, Se"
+  },
+  {
+   "loja": "kabum",
+   "cod": "497579",
+   "cobre": [
+    "cpu-core-i5-14600kf"
+   ],
+   "qtd": 1,
+   "preco": 1599.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "3 anos",
+   "anuncio": "Processador Intel Core i5-14600KF, 3.5GHz (5.3 GHz Max Turbo), Cache 24MB, 14 Núcleos, 20 Threads, LGA 1700, S"
+  },
+  {
+   "loja": "kabum",
+   "cod": "448251",
+   "cobre": [
+    "mobo-gigabyte-a520m-k-v2"
+   ],
+   "qtd": 1,
+   "preco": 389.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-04",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "Placa-Mãe Gigabyte A520M K V2 Rev. 1.0, AMD, Micro ATX, DDR4, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "165133",
+   "cobre": [
+    "mobo-asus-tuf-a520m-plus-ii"
+   ],
+   "qtd": 1,
+   "preco": 669.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "Placa-Mãe ASUS TUF GAMING A520M-PLUS II, AMD AM4, mATX, DDR4, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "952750",
+   "cobre": [
+    "mobo-asus-prime-b550m-a"
+   ],
+   "qtd": 1,
+   "preco": 666.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "Placa-Mãe ASUS PRIME B550M-A, AMD AM4, mATX, DDR4, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "692458",
+   "cobre": [
+    "mobo-husky-nexus-h610"
+   ],
+   "qtd": 1,
+   "preco": 399.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-04",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "Placa-Mãe Husky Nexus H610, LGA 1700, 12ª/13ª Gen, M.2 NVMe/SATA, DDR4 3200MHz, Micro-ATX, HDMI/VGA"
+  },
+  {
+   "loja": "kabum",
+   "cod": "276263",
+   "cobre": [
+    "mobo-asus-prime-h610m-a-d4"
+   ],
+   "qtd": 1,
+   "preco": 699.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-04",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "Placa-Mãe ASUS Prime H610M-A D4, LGA 1700 H610, mATX, DDR4, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "943844",
+   "cobre": [
+    "ram-ddr4-16-xpg-2x8"
+   ],
+   "qtd": 2,
+   "preco": 1177.98,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-04",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "10 anos",
+   "anuncio": "Memória XPG Spectrix D35G, 8GB, RGB, DDR4, 3200 Mhz, CL16, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "172365",
+   "cobre": [
+    "ram-ddr4-16-kingston-2x8"
+   ],
+   "qtd": 2,
+   "preco": 1339.98,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-04",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "10 anos",
+   "anuncio": "Memória RAM Kingston Fury Beast, 8GB, 3200MHz, DDR4, CL16, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "922166",
+   "cobre": [
+    "ram-ddr4-32-husky-2x16"
+   ],
+   "qtd": 2,
+   "preco": 2399.98,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "3 anos",
+   "anuncio": "Memória RAM Husky Impulse, 16GB, 3200MHz, DDR4, CL22, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "525561",
+   "cobre": [
+    "gpu-rtx-3050-6gb-inno3d"
+   ],
+   "qtd": 1,
+   "preco": 1999.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-12-31",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "3 anos",
+   "anuncio": "Placa de Vídeo Inno3D Twin X2 RTX 3050 NVIDIA GeForce, 6GB, GDDR6"
+  },
+  {
+   "loja": "kabum",
+   "cod": "1080040",
+   "cobre": [
+    "gpu-rtx-5060-8gb-palit"
+   ],
+   "qtd": 1,
+   "preco": 3999.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-12-31",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "Placa de Vídeo Palit Infinity 2 OC NVIDIA GeForce RTX 5060, 8GB, GDDR7"
+  },
+  {
+   "loja": "kabum",
+   "cod": "1070734",
+   "cobre": [
+    "gpu-rtx-5060-ti-8gb-gigabyte"
+   ],
+   "qtd": 1,
+   "preco": 4309.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "Placa de Vídeo Gigabyte GeForce RTX 5060 Ti Eagle Max OC, 8GB, GDDR7, 128-Bits, Triple Fan"
+  },
+  {
+   "loja": "kabum",
+   "cod": "1078274",
+   "cobre": [
+    "gpu-rtx-5060-ti-16gb-zotac"
+   ],
+   "qtd": 1,
+   "preco": 6499.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-04",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "Placa de Vídeo Zotac RTX 5060TI 16GB TWIN EDGE OC NVIDIA GeforceGDDR7 128BITS ZOTAC ZT-B50620H-10M"
+  },
+  {
+   "loja": "kabum",
+   "cod": "714572",
+   "cobre": [
+    "gpu-rtx-5070-12gb-gigabyte"
+   ],
+   "qtd": 1,
+   "preco": 7109.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "3 anos",
+   "anuncio": "Placa de Vídeo Gigabyte RTX 5070 EAGLE OC ICE SFF 12G NVIDIA GeForce, 12GB GDDR7, 192bits, RGB, DLSS, Ray Trac"
+  },
+  {
+   "loja": "kabum",
+   "cod": "1067429",
+   "cobre": [
+    "ssd-husky-240-sata"
+   ],
+   "qtd": 1,
+   "preco": 249.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "1 ano",
+   "anuncio": "SSD Husky, 240GB, SATA III, Leitura: 500MB/s, Gravação: 400MB/s, para PC e Notebook"
+  },
+  {
+   "loja": "kabum",
+   "cod": "95217",
+   "cobre": [
+    "ssd-kingston-a400-960-sata"
+   ],
+   "qtd": 1,
+   "preco": 999.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-12-31",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "3 anos",
+   "anuncio": "SSD Kingston A400, 960GB, 2.5\", SATA III, Leitura: 500 MB/s, Gravação: 450 MB/s, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "626785",
+   "cobre": [
+    "ssd-husky-thunderboost-512"
+   ],
+   "qtd": 1,
+   "preco": 649.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-12-31",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "3 anos",
+   "anuncio": "SSD Husky ThunderBoost, 512GB, M.2 2280, PCIe 3.0 x4, NVMe, Leitura: 2200 MB/s, Gravação: 1600 MB/s, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "703112",
+   "cobre": [
+    "ssd-adata-legend-860-1tb"
+   ],
+   "qtd": 1,
+   "preco": 1299.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "5 anos",
+   "anuncio": "SSD Adata Legend 860, 1TB, M.2 2280, PCIe 4.0 x4, NVMe, Leitura: 6000 MB/s, Gravação: 4000 MB/s, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "993318",
+   "cobre": [
+    "psu-montech-beta-2-650"
+   ],
+   "qtd": 1,
+   "preco": 329.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-31",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "5 anos",
+   "anuncio": "Fonte Montech Beta 2, 650W, 80 PLUS, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "691266",
+   "cobre": [
+    "psu-corsair-rm750e"
+   ],
+   "qtd": 1,
+   "preco": 686.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "7 anos",
+   "anuncio": "Fonte Corsair RM750e RMe Series 2025, 750W, ATX 3.1, PCIe 5.1, Cybenetics Gold Certified, Full Modular, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "1051919",
+   "cobre": [
+    "psu-msi-gn85a-850"
+   ],
+   "qtd": 1,
+   "preco": 489.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-04",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "5 anos",
+   "anuncio": "Fonte MSI MAG GN85A, 850W, 80 Plus Gold, PFC Ativo, Com Cabo,N-Modular, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "514896",
+   "cobre": [
+    "psu-xpg-core-reactor-2-850"
+   ],
+   "qtd": 1,
+   "preco": 539.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": "2027-01-04",
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": "7 anos",
+   "anuncio": "Fonte XPG Core Reactor II VE, 850W, 80 Plus Gold, Modular, PFC Ativo, Preto"
+  },
+  {
+   "loja": "kabum",
+   "cod": "1075432",
+   "cobre": [
+    "mobo-asus-tuf-a520m-plus-ii",
+    "cpu-ryzen-5-5500f",
+    "cooler-brazil-pc-cl-823"
+   ],
+   "qtd": 1,
+   "preco": 1010.99,
+   "disp": true,
+   "pagamento": "pix",
+   "frete": null,
+   "promoAte": null,
+   "vendedor": "KaBuM!",
+   "condicao": "novo",
+   "garantia": null,
+   "anuncio": "Placa-Mãe ASUS TUF GAMING A520M-PLUS II + Processador AMD Ryzen 5 5500F + Air Cooler Brazil PC CL-823"
   }
  ]
 };
