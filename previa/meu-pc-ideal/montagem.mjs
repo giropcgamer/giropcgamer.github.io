@@ -1,27 +1,34 @@
 // Montagem: total, link compartilhável, cópia e montagens salvas. Sem tela aqui.
-import { SLOTS, peca } from './catalogo.mjs?v=3';
-import { avalia } from './compat.mjs?v=3';
-import { OFERTAS } from './ofertas.mjs?v=3';
+import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=4';
+import { avalia } from './compat.mjs?v=4';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=4';
 export const CHAVE = 'giro-pc-ideal';
 const DIA = 864e5;
 export const idadeDias = (agora = Date.now()) => (agora - Date.parse(OFERTAS.em)) / DIA;
 export const precoAtual = (agora = Date.now()) => { const d = idadeDias(agora); return d >= -1 && d <= OFERTAS.validadeDias; };
 export const limpa = m => Object.fromEntries(SLOTS.map(s => { const p = peca((m || {})[s.k]); return [s.k, p && p.cat === s.k ? p.id : null]; }));
-const vale = o => o.disp && o.preco > 0;
+// uma oferta só vale com estoque, preço e dentro do próprio prazo (validoAte é opcional: há loja que exige prazo menor)
+export const vale = (o, agora = Date.now()) => !!o.disp && o.preco > 0 && !(o.validoAte && agora > Date.parse(o.validoAte));
 export const ofertasDe = id => OFERTAS.itens.filter(o => o.cobre.length === 1 && o.cobre[0] === id);
-const melhor = id => ofertasDe(id).filter(vale).sort((a, b) => a.preco - b.preco)[0] || null;
-// soma só ofertas válidas; kit entra quando todas as peças dele estão na montagem e o total cai (ou evita peça sem preço)
-export function total(m0){
-  const m = limpa(m0), ids = SLOTS.map(s => m[s.k]).filter(id => id && !peca(id).daCaixa);
-  const conta = kit => {
-    const linhas = [], falta = [];
-    if (kit) linhas.push({ ids: kit.cobre, oferta: kit });
-    for (const id of ids){ if (kit && kit.cobre.includes(id)) continue; const o = melhor(id); o ? linhas.push({ ids: [id], oferta: o }) : falta.push(id); }
-    return { linhas, falta, valor: Math.round(linhas.reduce((s, l) => s + l.oferta.preco * 100, 0)) / 100 };
+// Menor conta exata para um conjunto de peças. Primeiro cobre o máximo de peças, depois busca o menor valor.
+// Kit só entra se TODAS as peças dele estão na montagem e nunca cobre a mesma peça duas vezes. Nada é trocado por "parecido".
+export function cobre(ids, itens = OFERTAS.itens){
+  const bit = new Map(ids.map((x, i) => [x, 1 << i])), tudo = (1 << ids.length) - 1, memo = new Map();
+  const L = itens.filter(o => vale(o) && o.cobre.every(x => bit.has(x))).map(o => ({ o, m: o.cobre.reduce((s, x) => s | bit.get(x), 0), c: Math.round(o.preco * 100) })).sort((a, b) => a.c - b.c || b.o.cobre.length - a.o.cobre.length || (a.o.loja + a.o.cod).localeCompare(b.o.loja + b.o.cod));
+  const f = feito => {
+    if (feito === tudo) return { falta: 0, c: 0, l: null };
+    if (memo.has(feito)) return memo.get(feito);
+    let i = 0; while (feito & (1 << i)) i++;
+    const r0 = f(feito | (1 << i)); let best = { falta: r0.falta + 1, c: r0.c, l: r0.l };
+    for (const x of L) if ((x.m & (1 << i)) && !(x.m & feito)){ const r = f(feito | x.m); if (r.falta < best.falta || (r.falta === best.falta && r.c + x.c < best.c)) best = { falta: r.falta, c: r.c + x.c, l: { x: x.o, prox: r.l } }; }
+    memo.set(feito, best); return best;
   };
-  const kits = OFERTAS.itens.filter(o => o.cobre.length > 1 && vale(o) && o.cobre.every(id => ids.includes(id)));
-  return [null, ...kits].map(conta).sort((a, b) => a.falta.length - b.falta.length || a.valor - b.valor)[0];
+  const r = f(0), linhas = []; for (let n = r.l; n; n = n.prox) linhas.push({ ids: n.x.cobre, oferta: n.x });
+  const tem = new Set(linhas.flatMap(l => l.ids)); return { linhas, falta: ids.filter(x => !tem.has(x)), valor: r.c / 100 };
 }
+// peças que precisam ser compradas: o cooler que vem na caixa do processador não é um produto à parte
+export const aComprar = m0 => { const m = limpa(m0); return SLOTS.map(s => m[s.k]).filter(id => id && !peca(id).daCaixa); };
+export const total = m => cobre(aComprar(m));
 const iguais = (a, b) => SLOTS.every(s => limpa(a)[s.k] === limpa(b)[s.k]);
 export const mesmasPecas = iguais;
 export const orcValido = v => { const n = Number(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) && n >= 500 && n <= 100000 ? Math.round(n * 100) / 100 : null; };
@@ -62,7 +69,7 @@ export function grava(l, ls = localStorage){ try { ls.setItem(CHAVE, JSON.string
 // abre o Meu PC Roda? já preenchido. null = o processador ou a placa ainda não existem lá
 export function linkRoda(m, meta = {}){
   const c = peca(m.cpu), g = peca(m.gpu), r = peca(m.ram);
-  if (!c || !r || !c.motor || (g && !g.motor) || (!g && !c.igpu)) return null;
+  if (!c || !r || !c.motor || c.origem !== 'producao' || (g && g.origem !== 'producao') || (!g && !c.igpu)) return null;
   return '/testa.html?' + new URLSearchParams({ cpu: c.motor, gpu: g ? g.motor : 'Vídeo integrado (sem placa de vídeo)', ram: String(r.gb), pentes: String(r.pentes), disco: 'ssd', ver: 'todos', ...meta });
 }
 
@@ -72,7 +79,7 @@ export function podeTestar(m, meta){
   if (a.geral === 'erro') return { url: null, motivo: 'Corrija as incompatibilidades antes de testar este PC.' };
   if (a.faltam.length) return { url: null, motivo: 'Complete a montagem para testar o desempenho.' };
   const url = linkRoda(m, meta);
-  return url ? { url, motivo: '' } : { url: null, motivo: 'Desempenho ainda não disponível para este componente.' };
+  return url ? { url, motivo: '' } : { url: null, motivo: 'O Meu PC Roda? ainda não tem este processador. Aqui na montagem, a estimativa aparece com confiança baixa.' };
 }
 const BRL = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), dia = d => d.slice(0, 10).split('-').reverse().join('/');
 // Lista de compra em texto (copiar e WhatsApp). O que impede a compra vem sempre na primeira linha.

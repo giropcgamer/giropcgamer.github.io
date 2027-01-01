@@ -1,11 +1,11 @@
 // Fase 3: busca de PC pelo orçamento. Determinística: mesma entrada, mesmos preços, mesmo resultado. Sem sorteio e sem comissão.
 // Regras duras (nunca cedem): compatibilidade sem erro, montagem completa, todos os preços conhecidos e teto real.
 // Preferências (só ordenam): estimativa nos jogos escolhidos, economia, metas mais altas pelo dinheiro a mais.
-import { daCategoria, peca } from './catalogo.mjs?v=3';
-import { avalia } from './compat.mjs?v=3';
-import { OFERTAS } from './ofertas.mjs?v=3';
-import { total, ofertasDe, orcValido } from './montagem.mjs?v=3';
-import { estima, mapeado, temMotor, jogos } from './desempenho.mjs?v=3';
+import { daCategoria, peca } from '../giro-hardware/catalogo.mjs?v=4';
+import { avalia } from './compat.mjs?v=4';
+import { OFERTAS } from '../giro-hardware/ofertas.mjs?v=4';
+import { total, ofertasDe, orcValido } from './montagem.mjs?v=4';
+import { estima, mapeado, temMotor, jogos, homologacao } from './desempenho.mjs?v=4';
 
 export const PERFIS = {
   competitivos: { nome: 'Competitivos', curto: 'jogos competitivos', txt: 'Valorant, CS2, LoL e parecidos', jogos: ['valorant', 'cs2', 'lol', 'fortnite', 'r6'], meta: { res: 1080, q: 'medio', fps: 120 }, ssd: 240, nucleos: 4 },
@@ -123,13 +123,14 @@ export function justifica(o, pedido){
   const { jogos: ids, meta } = pedido, g = peca(o.m.gpu), out = [];
   if (o.rotulo === 'Menor investimento') out.push(ids.length ? `É a lista mais barata que encontramos com estimativa favorável ${ids.length > 1 ? `nos ${ids.length} jogos escolhidos` : 'no jogo escolhido'}, em ${metaTxt(o.meta || meta)}.` : 'É a lista mais barata que encontramos com 6 núcleos ou mais, 16 GB em dois pentes e SSD de 480 GB ou mais.');
   if (o.ganho){ for (const x of o.ganho.l) out.push(`Em ${x.txt}, atende ${x.b} ${x.b > 1 ? 'jogos' : 'jogo'}. A mais barata atende ${x.a || 'nenhum'}.`); for (const x of o.ganho.extra) out.push(`Traz ${x}.`); }
-  if (!g) out.push('Usa o vídeo integrado do processador: para estes jogos, a placa de vídeo pode esperar.');
+  if (!g && ids.length && ids.every(id => estima(o.m, id, o.meta || meta).ok)) out.push('Usa o vídeo integrado do processador: para estes jogos, a placa de vídeo pode esperar.');
   return out;
 }
 export function ressalvas(o, pedido){
   const a = avalia(o.m), l = a.itens.filter(i => i.nivel === 'atencao' || i.nivel === 'info').map(i => `${i.tema}: ${i.texto}`), g = peca(o.m.gpu), meta = o.meta || pedido.meta;
   for (const id of pedido.jogos){ const e = estima(o.m, id, meta); if (e.limite && e.limite < meta.fps) l.unshift(`${(jogos().find(j => j.id === id) || {}).nome} vai só até ${e.limite} FPS, limite do próprio jogo.`); }
   if (g && g.vram <= 8 && meta && meta.res > 1080) l.push(`A placa tem ${g.vram} GB: acima de 1080p, alguns jogos pedem textura menor.`);
+  const h = homologacao(o.m); if (h && pedido.jogos.length) l.unshift(h.aviso);
   if (pedido.perfil === 'streaming' || pedido.perfil === 'produtividade') l.push('A estimativa é só dos jogos. Não calculamos o desempenho em programas nem o peso da transmissão.');
   return l;
 }

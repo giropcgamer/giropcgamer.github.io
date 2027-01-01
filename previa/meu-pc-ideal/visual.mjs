@@ -1,6 +1,6 @@
 // Imagem central do editor: camadas próprias que acompanham as peças escolhidas. É ilustrativa, não é foto nem 3D do produto.
-import { peca } from './catalogo.mjs?v=3';
-import { PASTA, esc } from './comum.mjs?v=3';
+import { peca } from '../giro-hardware/catalogo.mjs?v=4';
+import { PASTA, esc } from './comum.mjs?v=4';
 const IMG = PASTA + 'img/';
 export function camadas(m){
   const P = k => peca(m[k]), l = [], b = P('case'), g = P('gpu'), c = P('cooler'), r = P('ram'), s = P('ssd');

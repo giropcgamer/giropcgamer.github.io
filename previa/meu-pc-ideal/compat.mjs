@@ -1,7 +1,7 @@
 // Motor de compatibilidade (Fase 2). Separado do desempenho e do preço: aqui não há FPS nem R$.
 // Níveis: ok | atencao | erro | info (falta dado) | nota (bom saber; não muda o resultado). Sem dado, nunca sai "ok".
 // Cada regra devolve itens { nivel, grupo, tema, texto, url, pecas }. "pecas" são os encaixes envolvidos: é neles que procuramos alternativas.
-import { SUPORTE, SLOTS, peca } from './catalogo.mjs?v=3';
+import { SUPORTE, SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=4';
 const ORDEM = { erro: 4, info: 3, atencao: 2, ok: 1, nota: 0 };
 export const NIVEL = { ok: 'Compatível', atencao: 'Atenção', erro: 'Incompatível', info: 'Informação insuficiente', nota: 'Bom saber' };
 export const FOLGA = 1.25, RESTO_W = 60, RAD_MM = 55; // folga da fonte; placa-mãe, memória, SSD e ventoinhas; radiador + ventoinha

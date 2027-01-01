@@ -1,8 +1,8 @@
 // Alternativas para corrigir a montagem: primeiro as que resolvem TODOS os erros, com a menor troca possível e, entre elas, a que menos muda o preço.
 // Comissão e loja não entram na escolha. Só sugere peça com preço válido e montagem sem nenhuma incompatibilidade nova.
-import { SLOTS, daCategoria } from './catalogo.mjs?v=3';
-import { avalia } from './compat.mjs?v=3';
-import { total, limpa } from './montagem.mjs?v=3';
+import { SLOTS, daCategoria } from '../giro-hardware/catalogo.mjs?v=4';
+import { avalia } from './compat.mjs?v=4';
+import { total, limpa } from './montagem.mjs?v=4';
 const chave = i => i.grupo + '|' + i.tema;
 export const errosDe = m => avalia(m).itens.filter(i => i.nivel === 'erro');
 export function corrige(m0, max = 3){
