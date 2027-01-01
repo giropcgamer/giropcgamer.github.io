@@ -2,7 +2,7 @@
 // Para atualizar: edite só este arquivo. Cada seção é uma peça; cada produto tem os links de afiliado.
 // Link vazio ("") = botão aparece como "link em breve".
 window.GIRO = {
-  atualizado: "26/12/2026",
+  atualizado: "01/01/2027",
   autor: {
     nome: "Júlio César",
     titulo: "Engenheiro da Computação · Santos - SP",
@@ -32,7 +32,8 @@ window.GIRO = {
         { titulo: "O presente de Natal que mais dá FPS", yt: "Ve2bE-Vgk6c" },
         { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" },
         { titulo: "Qual peça trocar primeiro? Seu PC já mostra", yt: "gYIHLRV2SsY" },
-        { titulo: "PC de 5, 8 ou 16 mil: qual roda melhor?", yt: "IPwaSDKI2RA" }
+        { titulo: "PC de 5, 8 ou 16 mil: qual roda melhor?", yt: "IPwaSDKI2RA" },
+        { titulo: "Montar um PC Gamer em 2027 virou LUXO? (vídeo completo)", yt: "hX7LQGkmy7I" }
       ],
       dicas: [
         "1080p: 8 GB ainda roda, mas já aperta nos jogos novos",
@@ -75,7 +76,9 @@ window.GIRO = {
         { titulo: "DDR4 x DDR5 no GTA e no Marvel Rivals (vídeo completo)", yt: "h2TIzue91zA" },
         { titulo: "O presente de Natal que mais dá FPS", yt: "Ve2bE-Vgk6c" },
         { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" },
-        { titulo: "Qual peça trocar primeiro? Seu PC já mostra", yt: "gYIHLRV2SsY" }
+        { titulo: "Qual peça trocar primeiro? Seu PC já mostra", yt: "gYIHLRV2SsY" },
+        { titulo: "Montar um PC Gamer em 2027 virou LUXO? (vídeo completo)", yt: "hX7LQGkmy7I" },
+        { titulo: "3 upgrades que eu NÃO faria em 2027", yt: "36onGCCg2p4" }
       ],
       dicas: [
         "Sempre dois pentes, nos slots que o manual da placa-mãe indica",
@@ -126,7 +129,9 @@ window.GIRO = {
         { titulo: "Trocar o SSD SATA por NVMe dá FPS?", yt: "41sqgjNvKAI" },
         { titulo: "Seu SSD M.2 pode estar preso no SATA", yt: "uedNJ0ZkaI0" },
         { titulo: "O presente de Natal que mais dá FPS", yt: "Ve2bE-Vgk6c" },
-        { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" }
+        { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" },
+        { titulo: "Montar um PC Gamer em 2027 virou LUXO? (vídeo completo)", yt: "hX7LQGkmy7I" },
+        { titulo: "3 upgrades que eu NÃO faria em 2027", yt: "36onGCCg2p4" }
       ],
       dicas: [
         "Sempre SSD NVMe para jogos",
@@ -183,7 +188,8 @@ window.GIRO = {
       videos: [
         { titulo: "Seu monitor de 144 Hz pode estar rodando a 60", yt: "UpMoeP7TfUY" },
         { titulo: "OLED, IPS ou VA: qual monitor vale a pena?", yt: "VNMzEXclHqQ" },
-        { titulo: "1080p, 1440p ou 4K: quanto FPS você perde?", yt: "xlU5-98qzYs" }
+        { titulo: "1080p, 1440p ou 4K: quanto FPS você perde?", yt: "xlU5-98qzYs" },
+        { titulo: "3 upgrades que eu NÃO faria em 2027", yt: "36onGCCg2p4" }
       ],
       dicas: [
         "Monitor: compre pelo FPS que o seu PC faz. Roda uns 100 FPS? 144 Hz já sobra; 240 Hz para cima é para jogo competitivo",
