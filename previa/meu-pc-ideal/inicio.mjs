@@ -1,11 +1,11 @@
 // Início: PCs recomendados, comparação e montagens salvas.
-import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=5';
-import { avalia, pendente, NIVEL } from './compat.mjs?v=5';
-import { CONFIGS } from './configs.mjs?v=5';
-import { MINIMOS } from '../giro-hardware/ofertas.mjs?v=5';
-import { total, salvas } from './montagem.mjs?v=5';
-import { VERSAO_APP, $, esc, R$, reais, dia, ATUAL, QUANDO, precoTxt, ic, tag, botaoJogos, listaPecas, nomePeca } from './comum.mjs?v=5';
-import { foto } from './visual.mjs?v=5';
+import { SLOTS, peca } from '../giro-hardware/catalogo.mjs?v=6';
+import { avalia, pendente, NIVEL } from './compat.mjs?v=6';
+import { CONFIGS } from './configs.mjs?v=6';
+import { MINIMOS } from '../giro-hardware/ofertas.mjs?v=6';
+import { total, salvas } from './montagem.mjs?v=6';
+import { VERSAO_APP, $, esc, R$, reais, dia, ATUAL, QUANDO, precoTxt, ic, tag, botaoJogos, listaPecas, nomePeca } from './comum.mjs?v=6';
+import { foto } from './visual.mjs?v=6';
 const CMP = new Set();
 export const config = id => CONFIGS.find(c => c.id === id);
 const resumo = m => { const r = peca(m.ram), s = peca(m.ssd), g = nomePeca('gpu', m).replace(/ (Zotac|MSI|Gainward|ASRock|Palit).*/, ''); return [['cpu', peca(m.cpu).nome], ['gpu', g], ['ram', `${r.gb} GB ${r.ddr}`], ['ssd', `SSD ${s.gb >= 1000 ? s.gb / 1000 + ' TB' : s.gb + ' GB'} ${s.tipo}`]]; };
@@ -27,7 +27,7 @@ function acimaDaMeta(c, t){
 function cartao(c){
   const t = total(c.pecas), a = avalia(c.pecas), bios = pendente(a) || a.itens.find(i => i.cond), passou = !t.falta.length && t.valor > c.teto, ver = a.itens.filter(i => i.nivel === 'atencao' || i.nivel === 'info').length;
   return `<article class="card pre" style="--c:${c.cor}" id="pc-${c.id}">
-    <div class="pre-i"><div class="faixa"><h3>${esc(c.cat)}</h3><span class="nv" role="img" aria-label="Nível ${c.nivel} de 4">${[1, 2, 3, 4].map(n => `<i class="${n <= c.nivel ? 'on' : ''}"></i>`).join('')}</span></div>${foto(c.img, `Ilustração do PC ${c.cat}`, 'width="640" height="700" loading="lazy" decoding="async"')}<span class="alvo">${esc(c.resolucao.txt)}</span></div>
+    <div class="pre-i"><div class="faixa"><h3>${esc(c.nome)}</h3><span class="nv" role="img" aria-label="Nível ${c.nivel} de 4">${[1, 2, 3, 4].map(n => `<i class="${n <= c.nivel ? 'on' : ''}"></i>`).join('')}</span></div>${foto(c.img, `Ilustração do ${c.nome}`, 'width="640" height="700" loading="lazy" decoding="async"')}<span class="alvo">${esc(c.resolucao.txt)}</span></div>
     <div class="pre-c"><p class="nota">${esc(c.pra)}</p>
     <p class="preco">${precoTxt(t)}<small>${ATUAL ? 'Total em' : 'Referência de'} ${dia(QUANDO.slice(0, 10).split('/').reverse().join('-'))} · ${passou ? `passou ${R$(t.valor - c.teto)} da meta de ${reais(c.teto)}` : `meta até ${reais(c.teto)}`}</small></p>
     ${passou ? acimaDaMeta(c, t) : ''}
@@ -44,7 +44,7 @@ function cartao(c){
 function comparacao(){ $('comparar').innerHTML = CMP.size === 1 ? '<p class="aviso2">Marque mais um PC em "Comparar" para abrir os dois lado a lado. <button class="lk" data-a="cmp-limpa">Desmarcar</button></p>' : ''; }
 export function compara(id, b){
   CMP.has(id) ? CMP.delete(id) : CMP.add(id); if (b) b.setAttribute('aria-pressed', CMP.has(id)); comparacao(); if (CMP.size < 2) return null;
-  const par = [...CMP].map(i => { const c = config(i), v = salvas().find(x => x.id === i); return c ? { m: c.pecas, nome: 'PC ' + c.cat, meta: c.meta } : v && { m: v.m, nome: v.nome }; }); CMP.clear(); return par.every(Boolean) ? par : null;
+  const par = [...CMP].map(i => { const c = config(i), v = salvas().find(x => x.id === i); return c ? { m: c.pecas, nome: c.nome, meta: c.meta } : v && { m: v.m, nome: v.nome }; }); CMP.clear(); return par.every(Boolean) ? par : null;
 }
 export const limpaComparacao = () => { CMP.clear(); document.querySelectorAll('[data-a=cmp]').forEach(b => b.setAttribute('aria-pressed', 'false')); comparacao(); };
 export const esqueceComparacao = id => CMP.delete(id);

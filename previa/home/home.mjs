@@ -1,4 +1,4 @@
-// Home nova (homologação): vídeos, preço das montagens, menu e eventos. Vale para as duas propostas.
+// Home nova (homologação): vídeos, preço das montagens, menu e eventos. Gamer Premium V2.
 // Não guarda regra nem preço: lê videos.js do site e o Meu PC Ideal, sem alterar nada neles.
 const $$ = (s, d = document) => [...d.querySelectorAll(s)], $ = (s, d = document) => d.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,8 +24,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.conta
 document.addEventListener('click', e => { if (nav.classList.contains('on') && !e.target.closest('.topo')) menu(false); });
 
 // ---------- Vídeos ----------
-// Duração lida no YouTube em 31/12/2026. Vídeo fora desta lista aparece sem duração, nunca com número inventado.
-const DUR = { 'xrR-pscrnVo': 444, 'qq-zvdAehKQ': 1350, 'MWFKQFBLIEM': 667, 'Y_pVwqX4LsM': 229, 'gAH9650yLHg': 208, 'h2TIzue91zA': 297 };
+// Duração: vem da rotina diária (atualizar_videos_site.py), lida na API do YouTube. Vídeo sem duração gravada aparece sem ela, nunca com número inventado.
+const DUR = window.GIRO_DURACOES || {};
 const tempo = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
 export const ehMontagem = t => /\bmont(ar|agem|ando|ei|amos|e)\b|\bPC( gamer)? (de|por|at[eé]) (R\$ ?)?[\d.]+( mil)?\b/i.test(t);
 const V = window.GIRO_VIDEOS || [], longos = V.filter(v => v.tipo === 'longo'), shorts = V.filter(v => v.tipo === 'short').slice(0, 6);
@@ -38,25 +38,28 @@ lg.innerHTML = longo(mont, 'Montagem') + longo(dica, 'Comparativos e dicas') || 
 ls.innerHTML = shorts.map(v => `<li><a href="https://www.youtube.com/shorts/${esc(v.yt)}" target="_blank" rel="noopener" data-ev="short_click" data-v="${esc(v.yt)}" data-l="secao"><span class="th">${min(v.yt, 'oar2', 'width="405" height="720"')}</span><b>${esc(v.titulo)}</b></a></li>`).join('') || '<li class="vazio">Os Shorts não carregaram agora. Veja todos no canal.</li>';
 reserva(lg); reserva(ls);
 
-// ---------- PCs por orçamento: tudo vem do Meu PC Ideal, na hora ----------
+// ---------- PCs recomendados: peças, preço, meta e jogos vêm do Meu PC Ideal, na hora ----------
+const QUAL = { baixo: 'baixo', medio: 'médio', alto: 'alto', ultra: 'ultra' };
 async function pcs(){
-  const P = '/previa/meu-pc-ideal/', [{ CONFIGS }, M, { avalia }, { OFERTAS }] = await Promise.all([import(P + 'configs.mjs?v=4'), import(P + 'montagem.mjs?v=4'), import(P + 'compat.mjs?v=4'), import('/previa/giro-hardware/ofertas.mjs?v=4')]);
-  const dia = OFERTAS.em.slice(0, 10).split('-').reverse().join('/'), atual = M.precoAtual();
-  $('#pc-nota').textContent = `O orçamento é a referência da faixa. O total é a soma das peças na KaBuM! em ${dia}, no Pix e sem frete${atual ? '' : ', e já pode ter mudado'}.`;
+  const P = '/previa/meu-pc-ideal/', [{ CONFIGS }, M, { avalia }, { OFERTAS }, { peca }] = await Promise.all([import(P + 'configs.mjs?v=6'), import(P + 'montagem.mjs?v=6'), import(P + 'compat.mjs?v=6'), import('/previa/giro-hardware/ofertas.mjs?v=6'), import('/previa/giro-hardware/catalogo.mjs?v=6')]);
+  const dm = d => d.slice(0, 10).split('-').reverse().join('/'), dia = dm(OFERTAS.em) + (OFERTAS.ate && dm(OFERTAS.ate) !== dm(OFERTAS.em) ? ' e ' + dm(OFERTAS.ate) : ''), atual = M.precoAtual();
+  $('#pc-nota').textContent = `Total das peças na KaBuM! em ${dia}, no Pix e sem frete${atual ? '' : '. Já pode ter mudado'}.`;
   for (const c of CONFIGS){
     const d = $(`[data-pc="${c.id}"]`); if (!d) continue;
-    const t = M.total(c.pecas), a = avalia(c.pecas), j = c.resolucao.base.match(/(\d+) dos (\d+)/);
-    $('.perfil', d).textContent = c.pra;
-    if (a.pronta && !t.falta.length) $('.preco', d).innerHTML = `<b>${R$(t.valor)}</b><small>${atual ? 'Total em' : 'Referência de'} ${dia}${t.valor > c.teto ? `, ${R$(t.valor - c.teto)} acima da referência` : ''}</small>`;
+    const t = M.total(c.pecas), a = avalia(c.pecas), cpu = peca(c.pecas.cpu), gpu = peca(c.pecas.gpu), poe = (k, h) => { $(`[data-f=${k}]`, d).innerHTML = h; };
+    if (a.pronta && !t.falta.length) $('.preco', d).innerHTML = `<b>${R$(t.valor)}</b><small>${t.valor > c.teto ? `${R$(t.valor - c.teto)} acima da referência` : 'dentro da referência'}</small>`;
     else $('.preco', d).innerHTML = '<small>Sem total: alguma peça está sem oferta agora.</small>';
-    if (j) $('.desemp', d).innerHTML = `<b>${esc(c.resolucao.txt)}</b><small>Atende ${j[1]} de ${j[2]} jogos a 60 FPS, estimativa</small>`;
+    poe('cpu', esc(cpu.nome)); poe('gpu', esc(gpu ? gpu.motor || gpu.nome : `Integrado (${cpu.igpu})`));
+    poe('meta', `${c.meta.res}p, no ${QUAL[c.meta.q]}, a ${c.meta.fps} FPS`);
+    poe('jogos', `<b>${c.atende.meta} de ${c.atende.de}</b> nessa meta${/homologação/.test(c.resolucao.base) ? '<small>Confiança baixa: processador em homologação</small>' : ''}`);
+    poe('comum', `${c.atende.comum} de ${c.atende.de}`);
   }
 }
 if (!IDEAL_LIBERADO){
   $$('[data-ideal]').forEach(a => { if (a.closest('.tool')){ const s = document.createElement('span'); s.className = 'b b2 off'; s.textContent = 'Em breve'; a.replaceWith(s); } else a.remove(); });
   $$('.pc .b').forEach(a => { a.href = '/montar.html'; a.textContent = 'Ver PCs explicados'; });
-  $$('.perfil,.preco,.desemp').forEach(x => x.remove()); $('#pc-nota').textContent = 'Orçamento de referência de cada faixa, não é preço.';
+  $$('.preco,.ficha,.cond').forEach(x => x.remove()); $('#pc-nota').textContent = 'Orçamento de referência de cada faixa, não é preço.';
 } else {
-  const sec = $('#orcamento'), falha = () => $$('.preco').forEach(x => x.innerHTML = '<small>O total não carregou. Veja na configuração.</small>');
+  const sec = $('#orcamento'), falha = () => { $$('.preco').forEach(x => x.innerHTML = '<small>O total não carregou. Veja na configuração.</small>'); $$('.ficha,.cond').forEach(x => x.remove()); };
   const io = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)){ io.disconnect(); pcs().catch(falha); } }, { rootMargin: '500px' }); io.observe(sec);
 }

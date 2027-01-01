@@ -1,17 +1,17 @@
 // Tela "Comparar PCs": A contra B nas mesmas condições.
-import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=5';
-import { NIVEL } from './compat.mjs?v=5';
-import { CONFIGS } from './configs.mjs?v=5';
-import { limpa, salvas, mesmasPecas } from './montagem.mjs?v=5';
-import { compara, gastarMais, codifica, decodifica } from './comparador.mjs?v=5';
-import { jogos, jogo, temMotor } from './desempenho.mjs?v=5';
-import { metaTxt } from './orcamento.mjs?v=5';
-import { controles, marca, J } from './painel.mjs?v=5';
-import { evento } from './eventos.mjs?v=5';
-import { $, esc, R$, BASE, QUANDO, ATUAL, precoTxt, nomePeca, fala, copia, ic } from './comum.mjs?v=5';
+import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=6';
+import { NIVEL } from './compat.mjs?v=6';
+import { CONFIGS } from './configs.mjs?v=6';
+import { limpa, salvas, mesmasPecas } from './montagem.mjs?v=6';
+import { compara, gastarMais, codifica, decodifica } from './comparador.mjs?v=6';
+import { jogos, jogo, temMotor } from './desempenho.mjs?v=6';
+import { metaTxt } from './orcamento.mjs?v=6';
+import { controles, marca, J } from './painel.mjs?v=6';
+import { evento } from './eventos.mjs?v=6';
+import { $, esc, R$, BASE, QUANDO, ATUAL, precoTxt, nomePeca, fala, copia, ic } from './comum.mjs?v=6';
 const K = { a: null, b: null, na: '', nb: '', meta: { res: 1080, q: 'medio', fps: 60 }, ids: [], extra: '1000', aviso: '', jogosAbertos: false, trocaAberta: false };
 export const lado = k => ({ m: K[k], nome: K['n' + k] });
-const fontes = () => [...CONFIGS.map(c => ({ id: c.id, nome: 'PC ' + c.cat, m: c.pecas })), ...salvas().map(s => ({ id: 's:' + s.id, nome: s.nome, m: s.m }))];
+const fontes = () => [...CONFIGS.map(c => ({ id: c.id, nome: c.nome, m: c.pecas })), ...salvas().map(s => ({ id: 's:' + s.id, nome: s.nome, m: s.m }))];
 const acha = m => m && fontes().find(f => mesmasPecas(f.m, m));
 const nomeDe = m => (acha(m) || { nome: 'Montagem personalizada' }).nome;
 export const linkComparacao = () => BASE + '?' + new URLSearchParams({ modo: 'comparar', a: codifica(K.a || {}), b: codifica(K.b || {}), res: K.meta.res, q: K.meta.q, fps: K.meta.fps, j: K.ids.join(',') });
@@ -20,7 +20,7 @@ export function abreComparador(o = {}){
   const a = o.a || CONFIGS[2].pecas; Object.assign(K, { a: limpa(a), b: limpa(o.b || a), na: o.na || nomeDe(a), nb: o.nb || (o.b ? nomeDe(o.b) : 'Cópia para mudar'), meta: { ...(o.meta || J.meta) }, aviso: '', trocaAberta: !o.b });
   K.ids = (o.ids && o.ids.length ? o.ids : Object.values(J.ids)).filter(i => !temMotor() || jogo(i)); evento('comparison_started', { origem: o.origem || 'menu' }); desenhaComparador(); scrollTo(0, 0); $('cmp-t').focus({ preventScroll: true });
 }
-const escolha = (k, rot) => { const f = acha(K[k]); return `<label class="campo">${rot}<select data-lado="${k}"><optgroup label="Recomendados">${CONFIGS.map(c => `<option value="${c.id}" ${f && f.id === c.id ? 'selected' : ''}>PC ${esc(c.cat)}</option>`).join('')}</optgroup>${salvas().length ? `<optgroup label="Suas montagens">${salvas().map(s => `<option value="s:${esc(s.id)}" ${f && f.id === 's:' + s.id ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}</optgroup>` : ''}${f ? '' : `<option value="" selected>${esc(K['n' + k])}</option>`}</select></label>`; };
+const escolha = (k, rot) => { const f = acha(K[k]); return `<label class="campo">${rot}<select data-lado="${k}"><optgroup label="Recomendados">${CONFIGS.map(c => `<option value="${c.id}" ${f && f.id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</optgroup>${salvas().length ? `<optgroup label="Suas montagens">${salvas().map(s => `<option value="s:${esc(s.id)}" ${f && f.id === 's:' + s.id ? 'selected' : ''}>${esc(s.nome)}</option>`).join('')}</optgroup>` : ''}${f ? '' : `<option value="" selected>${esc(K['n' + k])}</option>`}</select></label>`; };
 function frase(r){
   const op = k => `a opção ${k.toUpperCase()} (${K['n' + k]})`, nomeB = op(r.barata || 'a'), nomeC = op(r.cara || 'b'), l = (x, n = 6) => x.slice(0, n).map(j => j.nome).join(', ') + (x.length > n ? ` e mais ${x.length - n}` : ''), ex = R$(r.extra || 0), perde = r.desce && r.desce.length ? ` Em troca, deixa de atender ${l(r.desce)}.` : r.selPiora && r.selPiora.length ? ` Em troca, piora em ${l(r.selPiora)}.` : '', leve = r.leve ? ` Antes de gastar: ${nomeB} já atende ${r.sel.length > 1 ? 'todos eles' : 'esse jogo'} em ${metaTxt(r.leve)}.` : '', perto = r.selPerto && r.selPerto.length ? ` ${l(r.selPerto)} ${r.selPerto.length > 1 ? 'melhoram' : 'melhora'}, sem chegar à meta.` : '';
   switch (r.tipo){

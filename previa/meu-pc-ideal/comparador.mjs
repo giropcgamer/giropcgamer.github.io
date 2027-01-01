@@ -1,13 +1,13 @@
 // Comparador: duas montagens nas mesmas condições, e a pergunta "vale gastar mais?". Só conta, sem tela.
-import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=5';
-import { avalia } from './compat.mjs?v=5';
-import { total, limpa, mesmasPecas } from './montagem.mjs?v=5';
-import { estima, jogos, bloqueio, homologacao } from './desempenho.mjs?v=5';
-import { degraus } from './orcamento.mjs?v=5';
+import { SLOTS, peca, daCategoria } from '../giro-hardware/catalogo.mjs?v=6';
+import { avalia } from './compat.mjs?v=6';
+import { total, limpa, mesmasPecas } from './montagem.mjs?v=6';
+import { estima, jogos, bloqueio, homologacao } from './desempenho.mjs?v=6';
+import { degraus } from './orcamento.mjs?v=6';
 const cent = v => Math.round(v * 100) / 100;
 export const MIN_JOGOS = 3; // ganho menor que isto, fora dos jogos escolhidos, não justifica gastar mais
 const NUM = [['cpu', 'nucleos', 'núcleos'], ['gpu', 'vram', 'GB de memória de vídeo'], ['ram', 'gb', 'GB de memória'], ['ssd', 'gb', 'de armazenamento'], ['psu', 'watts', 'W de fonte'], ['case', 'fans', 'ventoinhas no gabinete']];
-export const beneficios = (a, b) => [...NUM.map(([s, c, t]) => { const x = (peca(a[s]) || {})[c] || 0, y = (peca(b[s]) || {})[c] || 0; const f = v => s === 'ssd' && v >= 1000 ? v / 1000 + ' TB' : s === 'ssd' ? v + ' GB' : v; return y > x ? `${f(y)} ${t}, em vez de ${f(x) || 'nenhum'}` : null; }), (x => x('ssd', b) === 'NVMe' && x('ssd', a) === 'SATA' ? 'SSD NVMe em vez de SATA' : null)((s, m) => (peca(m[s]) || {}).tipo)].filter(Boolean);
+export const beneficios = (a, b) => [...NUM.map(([s, c, t]) => { if ([a, b].some(m => peca(m[s]) && peca(m[s])[c] === null)) return null; const x = (peca(a[s]) || {})[c] || 0, y = (peca(b[s]) || {})[c] || 0; const f = v => s === 'ssd' && v >= 1000 ? v / 1000 + ' TB' : s === 'ssd' ? v + ' GB' : v; return y > x ? `${f(y)} ${t}, em vez de ${f(x) || 'nenhum'}` : null; }), (x => x('ssd', b) === 'NVMe' && x('ssd', a) === 'SATA' ? 'SSD NVMe em vez de SATA' : null)((s, m) => (peca(m[s]) || {}).tipo)].filter(Boolean);
 export function compara(a0, b0, ids, meta){
   const a = limpa(a0), b = limpa(b0), ta = total(a), tb = total(b), lado = (m, t) => { const v = avalia(m); return { m, t, pronta: v.pronta, geral: v.geral, trava: v.geral === 'erro' ? 'tem peças que não combinam' : v.faltam.length ? 'está incompleta' : t.falta.length ? 'tem peça sem preço' : '', jogos: bloqueio(m) }; };
   const A = lado(a, ta), B = lado(b, tb), mudou = SLOTS.filter(s => a[s.k] !== b[s.k]).map(s => s.k), r = { A, B, mudou, ids, meta, dif: A.trava || B.trava ? null : cent(tb.valor - ta.valor), iguais: mesmasPecas(a, b), homologacao: homologacao(a) || homologacao(b) };
