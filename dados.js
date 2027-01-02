@@ -33,7 +33,8 @@ window.GIRO = {
         { titulo: "Qual peça trocar primeiro? O upgrade certo para cada PC (vídeo completo)", yt: "xrR-pscrnVo" },
         { titulo: "Qual peça trocar primeiro? Seu PC já mostra", yt: "gYIHLRV2SsY" },
         { titulo: "PC de 5, 8 ou 16 mil: qual roda melhor?", yt: "IPwaSDKI2RA" },
-        { titulo: "Montar um PC Gamer em 2027 virou LUXO? (vídeo completo)", yt: "hX7LQGkmy7I" }
+        { titulo: "Montar um PC Gamer em 2027 virou LUXO? (vídeo completo)", yt: "hX7LQGkmy7I" },
+        { titulo: "Sua placa de vídeo precisa mesmo ser trocada?", yt: "NVbRXbbyats" }
       ],
       dicas: [
         "1080p: 8 GB ainda roda, mas já aperta nos jogos novos",
